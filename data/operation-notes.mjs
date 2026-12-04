@@ -2266,6 +2266,31 @@ export const OPERATION_NOTES = {
       "Sent as POST with `X-HTTP-Method-Override: DELETE` by the plugin's own client."
     ]
   },
+  "course-reviews/post-save-reply": {
+    "summary": "Saves the course admin's public reply to one review, and returns the reply with its author profile.",
+    "details": "Course admins only: a member who wrote the review cannot reply to it. A review holds one reply, so a second call edits the reply instead of adding another. The reply is stored in `fcom_post_comments` under `type = course_review_reply`, with the review in `post_id`, and the message is rendered from Markdown to sanitised HTML. The work runs under the per-course lock and re-reads the review inside it, so a review a moderator hides at the same moment gets no public reply.",
+    "notes": [
+      "`message` is required and is capped at 5000 characters.",
+      "A reply to a review that is not published, or on a course whose reviews are off, returns 409.",
+      "The first save fires `fluent_community/course_review/replied`. An edit fires nothing."
+    ]
+  },
+  "course-reviews/delete-reply": {
+    "summary": "Deletes the course admin's reply to one review.",
+    "details": "Course admins only. The delete runs under the per-course lock, so it never lands between the read and the write of a reply that is being edited. The review itself is not changed. The call succeeds when there is no reply to delete.",
+    "notes": [
+      "The reply row is removed, not hidden. Nothing can be recovered.",
+      "No action fires on a delete."
+    ]
+  },
+  "course-reviews/post-unpublish-review": {
+    "summary": "Hides one published review and records a moderator report for it.",
+    "details": "Moderators only. The checks, the report and the hide share one course lock, so nothing can slip in between. The endpoint refuses a review that is already held or hidden, and one that has open member reports, with 409. A review that no longer exists returns 404. The new report carries the total number of reports for that review, and every existing row for the review is updated to the same total, so the moderation queue shows one number.",
+    "notes": [
+      "The review is hidden from the course, and the course rating is recalculated without it.",
+      "The report is created with the `pending` status under the moderator's own user id."
+    ]
+  },
   "course-reviews/list-all-reviews": {
     "summary": "Lists reviews across the courses the calling admin manages, for the moderation screen.",
     "details": "Scoped to the caller's own courses unless they manage every space. Unlike the student-facing list this one includes held and hidden reviews, and it includes reviews on courses whose reviews are switched off, so that they can still be cleared out. Filter by course or rating, and search the review text or the author's display name.",
@@ -2529,6 +2554,15 @@ export const OPERATION_NOTES = {
       'This route has no logged-in requirement of its own, so on a portal whose access level is public anonymous visitors can call it.',
     ],
   },
+  "media/post-get-fluent-player-content": {
+    "summary": "Renders the FluentPlayer markup for one media item, as the POST twin of the GET route.",
+    "details": "The two routes run the same method and return the same payload. POST exists so the title and the URLs travel in the body: a firewall such as BBQ inspects a query string and blocks a long one. A `media_id` that resolves to a stored media row is access-checked against its parent post, and an empty `html` string comes back when the caller may not view it. An id that matches nothing is treated as an external embed, and the player is built from the allowlisted `url`, `title`, `image`, `provider` and `type` values only.",
+    "notes": [
+      "Failure is signalled by an empty `html` string with a 200 status, not by an HTTP error.",
+      "Returns empty markup when FluentPlayer is not installed.",
+      "`settings` and `layers` sent by the caller are ignored, because they would let a caller inject shortcode layers into the renderer."
+    ]
+  },
   'media/post-update-audio-meta': {
     summary:
       'Updates the display title and poster thumbnail stored on an uploaded audio media item.',
@@ -2631,6 +2665,34 @@ export const OPERATION_NOTES = {
   // ---------------------------------------------------------------------------
   // invitations
   // ---------------------------------------------------------------------------
+  "migrations/get-courses": {
+    "summary": "Lists the LearnDash courses on this site with their counts, their migrated state, and the features this site can migrate.",
+    "details": "Each course carries its LearnDash id, title, post status, source statistics, and a `migrated` block with the id, title and edit URL of the FluentCommunity course when one exists. The `features` block reports which extra data this site can migrate: `quizzes`, `certificates`, `lesson_drip` and `reviews`. All four are false in the free plugin, and Pro turns on the ones its modules provide.",
+    "notes": [
+      "Super admins only.",
+      "The three LearnDash routes are registered only when LearnDash is active. Without it every path returns 404.",
+      "`features` comes from `fluent_community/learndash_migration/features`."
+    ]
+  },
+  "migrations/post-migrate-structure": {
+    "summary": "Migrates one LearnDash course, its sections and its lessons, and returns what the run created and what it left out.",
+    "details": "Call this once per course, before the students. The run is idempotent: it matches what it already migrated instead of duplicating it, so a rerun is safe. Send `options` as the switches the admin screen offers; every value is sanitised as text and a non-scalar is dropped. The response carries the destination `course` (id, title, edit URL), a `done` flag, the `created` counts for the course, the sections and the lessons, and `skipped` as a list of `{reason, count}`.",
+    "notes": [
+      "Super admins only.",
+      "A LearnDash course id that matches nothing returns an error with the message `The LearnDash course was not found.`",
+      "The run fires `fluent_community/learndash_migration/structure_migrated` on a first run and on a rerun."
+    ]
+  },
+  "migrations/post-migrate-students": {
+    "summary": "Migrates one time-boxed batch of the course students and returns the progress the next call needs.",
+    "details": "Migrate the structure first, or the call returns an error. Send `after_user_id` from the previous response's `next_user_id` to continue; send nothing, or `0`, to start. The first batch reads the whole roster and caches it, and the later batches reuse that cache. The response carries `total`, `processed`, `enrolled`, `lessons_completed`, `courses_completed`, `next_user_id`, `remaining`, `done`, plus `reviews` and `skipped`. Poll it until `done` is true.",
+    "notes": [
+      "Super admins only.",
+      "The batch stops when it approaches the server maximum run time, so `processed` differs between calls.",
+      "When a reviews listener is active, the batch that finishes the last student reports `done: false` on purpose. The next call migrates the reviews with the full time limit and reports `done: true`.",
+      "Each student fires `fluent_community/learndash_migration/student_migrated`, on a first run and on a rerun."
+    ]
+  },
   'invitations/list-invitations': {
     summary:
       'Returns the paginated invitations the current user has issued for one space, newest first, with a ready-to-share access URL on each one that is still valid.',

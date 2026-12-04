@@ -316,6 +316,109 @@
           "last_migrated_user_id": 0,
           "current_stage": "users"
         }
+      },
+      "get-courses": {
+        "method": "GET",
+        "path": "/migrations/learndash/courses",
+        "status": 200,
+        "source": "fluent-community/Modules/Migrations/Http/Controllers/LearnDashMigrationController.php:18",
+        "response": {
+          "courses": [
+            {
+              "id": 2451,
+              "title": "Advanced Bread Baking",
+              "status": "publish",
+              "stats": {
+                "lessons": 24,
+                "topics": 9,
+                "quizzes": 3,
+                "students": 418
+              },
+              "migrated": {
+                "id": 41,
+                "title": "Advanced Bread Baking",
+                "url": "https://yourwebsite.com/portal/admin/manage-courses/edit/41"
+              }
+            },
+            {
+              "id": 2612,
+              "title": "Sourdough Starters",
+              "status": "draft",
+              "stats": {
+                "lessons": 8,
+                "topics": 2,
+                "quizzes": 0,
+                "students": 0
+              },
+              "migrated": null
+            }
+          ],
+          "features": {
+            "quizzes": true,
+            "certificates": true,
+            "lesson_drip": true,
+            "reviews": false,
+            "certificate_templates": [
+              {
+                "id": 77,
+                "title": "Course completion (classic)"
+              }
+            ]
+          }
+        }
+      },
+      "post-migrate-structure": {
+        "method": "POST",
+        "path": "/migrations/learndash/courses/2451/structure",
+        "status": 200,
+        "source": "fluent-community/Modules/Migrations/Http/Controllers/LearnDashMigrationController.php:54",
+        "body": {
+          "options": {
+            "quizzes": "yes",
+            "certificates": "yes",
+            "lesson_drip": "yes"
+          }
+        },
+        "response": {
+          "course": {
+            "id": 41,
+            "title": "Advanced Bread Baking",
+            "url": "https://yourwebsite.com/portal/admin/manage-courses/edit/41"
+          },
+          "done": true,
+          "created": {
+            "course": 1,
+            "sections": 9,
+            "lessons": 24
+          },
+          "skipped": [
+            {
+              "reason": "quiz_question_type_unsupported",
+              "count": 2
+            }
+          ]
+        }
+      },
+      "post-migrate-students": {
+        "method": "POST",
+        "path": "/migrations/learndash/courses/2451/students",
+        "status": 200,
+        "source": "fluent-community/Modules/Migrations/Http/Controllers/LearnDashMigrationController.php:81",
+        "body": {
+          "after_user_id": 0
+        },
+        "response": {
+          "total": 418,
+          "processed": 120,
+          "enrolled": 118,
+          "lessons_completed": 942,
+          "courses_completed": 37,
+          "next_user_id": 1204,
+          "done": false,
+          "reviews": 0,
+          "skipped": [],
+          "remaining": 298
+        }
       }
     },
     "media": {
@@ -387,6 +490,19 @@
               "poster_is_custom": true
             }
           }
+        }
+      },
+      "post-get-fluent-player-content": {
+        "method": "POST",
+        "path": "/fluent-player/video-content/812",
+        "status": 200,
+        "source": "fluent-community/Modules/Integrations/FluentPlayer/Http/Controllers/MediaController.php:232",
+        "body": {
+          "player_instance_key": "feed_812",
+          "share_url": "https://yourwebsite.com/portal/feed/welcome-tour"
+        },
+        "response": {
+          "html": "<div id=\"fcom_812_feed_812\" class=\"fluent-player-wrapper\">...player markup...</div>"
         }
       }
     },
@@ -612,6 +728,80 @@
           "plugins_url": "https://example.com/wp-admin/plugins.php",
           "current_user_login": "community-admin",
           "is_local_dev": false
+        }
+      }
+    },
+    "course-reviews": {
+      "post-save-reply": {
+        "method": "POST",
+        "path": "/courses/41/reviews/94/reply",
+        "status": 200,
+        "source": "fluent-community-pro/app/Modules/CourseReview/Http/Controllers/CourseReviewController.php:104",
+        "body": {
+          "message": "Thank you for the detailed feedback. The audio of lesson 4 is re-recorded."
+        },
+        "response": {
+          "message": "Your reply has been saved",
+          "reply": {
+            "id": 118,
+            "post_id": 94,
+            "user_id": 3,
+            "message": "Thank you for the detailed feedback. The audio of lesson 4 is re-recorded.",
+            "message_rendered": "<p>Thank you for the detailed feedback. The audio of lesson 4 is re-recorded.</p>",
+            "status": "published",
+            "type": "course_review_reply",
+            "created_at": "2026-11-18 09:42:11",
+            "updated_at": "2026-11-18 09:42:11",
+            "xprofile": {
+              "user_id": 3,
+              "username": "maria",
+              "display_name": "Maria Chen",
+              "avatar": "https://yourwebsite.com/wp-content/uploads/fluent-community/avatar-maria.png"
+            }
+          }
+        }
+      },
+      "delete-reply": {
+        "method": "DELETE",
+        "path": "/courses/41/reviews/94/reply",
+        "status": 200,
+        "source": "fluent-community-pro/app/Modules/CourseReview/Http/Controllers/CourseReviewController.php:125",
+        "response": {
+          "message": "The reply has been deleted",
+          "reply": null
+        }
+      },
+      "post-unpublish-review": {
+        "method": "POST",
+        "path": "/admin/course-reviews/94/unpublish",
+        "status": 200,
+        "source": "fluent-community-pro/app/Modules/CourseReview/Http/Controllers/CourseReviewAdminController.php:96",
+        "response": {
+          "report": {
+            "id": 57,
+            "user_id": 1,
+            "post_id": 94,
+            "content_type": "course_review",
+            "status": "unpublished",
+            "reports_count": 1,
+            "reactions_count": 1,
+            "meta": {
+              "updated_by": 1
+            },
+            "created_at": "2026-11-18 10:05:40",
+            "updated_at": "2026-11-18 10:05:40"
+          },
+          "content": {
+            "id": 94,
+            "space_id": 41,
+            "user_id": 12,
+            "type": "course_review",
+            "status": "unpublished",
+            "rating": 2,
+            "message": "The audio of lesson 4 is too quiet.",
+            "created_at": "2026-11-16 14:03:02"
+          },
+          "message": "The review is hidden and no longer counts toward the course rating."
         }
       }
     }

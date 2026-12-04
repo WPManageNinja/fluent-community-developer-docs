@@ -17,9 +17,232 @@
  *   since    version string, only if genuinely known
  */
 export const HOOK_NOTES = {
-  "fluent_community/' . $contentType . '_report_added_async": {
-    "summary": "The dynamic scheduling site behind the two report notification tasks.",
-    "details": "This entry documents the `as_schedule_single_action()` call in Pro's moderation handler, where the action name is built from the report's `content_type` — the extractor could not resolve the concatenation, which is why the name appears literally. In practice it only ever produces `fluent_community/comment_report_added_async` or `fluent_community/post_report_added_async`; hook those, not this. The task is queued immediately with the report ID and a starting user ID of 0.",
+  "fluent_community/comment_email_subject": {
+    "summary": "Sets the subject of a comment or reply email.",
+    "details": "The `role` says why the member gets the email: `post_author`, `parent_author`, `mentioned` or `thread`. The subject is reduced to one plain line afterwards. The filter runs once per recipient.",
+    "related": [
+      "fluent_community/post_email_subject"
+    ]
+  },
+  "fluent_community/course_review/replied": {
+    "summary": "Fires when a course admin's reply to a review is saved for the first time.",
+    "details": "A review holds one reply, so a second save edits the existing reply and this action does not fire again. The action fires after the course lock is released, which means the reply row is written and readable. A deleted reply fires nothing.",
+    "related": [
+      "fluent_community/course_review/created",
+      "fluent_community/course_review/updated"
+    ]
+  },
+  "fluent_community/default_lesson_email_notification": {
+    "summary": "Sets the default subject and message of the lesson unlock email.",
+    "details": "The value is an array with `subject` and `message`, and both accept the lesson smart codes. These are defaults: a course that has its own saved text uses that text instead. The shipped message depends on the base plugin. With the shared layout it is one line, because the email itself adds the lesson button and the sign-off. Without the layout it is the longer text that carries the lesson link.",
+    "related": [
+      "fluent_community/lesson_smart_codes",
+      "fluent_community/default_course_email_notification"
+    ]
+  },
+  "fluent_community/emails/post_attachment_html": {
+    "summary": "Supplies the attachment block of a post email for a post type the core emails do not know.",
+    "details": "Core builds this block for a poll, files, an image grid, a video and a link preview. For any other post type the HTML starts empty and this filter is the place to build it. Write email-safe markup: tables and inline styles, and escape your own values. The `$url` is the link to the post.",
+    "related": [
+      "fluent_community/emails/post_title"
+    ]
+  },
+  "fluent_community/emails/post_call_to_action": {
+    "summary": "Sets the label of the main button in a post email.",
+    "details": "Return an empty string to keep the built-in label. The label applies to every post email, announcements included, so an add-on post type can say `RSVP` where the built-in text says `View post`. The label is read once per post, not once per recipient.",
+    "related": [
+      "fluent_community/emails/post_title",
+      "fluent_community/emails/post_attachment_html"
+    ]
+  },
+  "fluent_community/emails/post_preheader": {
+    "summary": "Sets the preview line an inbox shows after the subject of a post email.",
+    "details": "The `role` tells you which email is being built: `space`, `mentioned`, `announcement` or `follower`. An add-on can put the facts that belong in a preview here, for example the date of an event post.",
+    "related": [
+      "fluent_community/post_email_subject"
+    ]
+  },
+  "fluent_community/emails/post_title": {
+    "summary": "Sets the heading of a post email.",
+    "details": "The value starts as the post's own title. A post without a title gets an empty string, and an add-on post type can supply one here: the event emails use this to show the event title. The result is trimmed before the email uses it.",
+    "params": [
+      {
+        "name": "title",
+        "type": "string",
+        "desc": "The post's own title, `''` when it has none."
+      },
+      {
+        "name": "feed",
+        "type": "Feed",
+        "desc": "The post the email is about."
+      }
+    ],
+    "related": [
+      "fluent_community/emails/post_call_to_action",
+      "fluent_community/emails/post_preheader"
+    ]
+  },
+  "fluent_community/emails/registry": {
+    "summary": "Lists the emails that use the shared layout, so a module can add its own or change one that ships.",
+    "details": "Each entry is keyed by its registry key and holds `title` (shown to an administrator), `class` (a `BaseEmail` subclass) and `sections` (the section titles the email can show). Pro adds `follower_post`, `moderation_report`, `quiz_graded` and `certificate` through this filter. The settings screens and the Pro email editor read this list, so an email that is not in it cannot be edited there.",
+    "related": [
+      "fluent_community/emails/render",
+      "fluent_community/emails/sections"
+    ]
+  },
+  "fluent_community/emails/render": {
+    "summary": "Replaces one built-in email with your own subject, HTML and preview text.",
+    "details": "The filter runs before the email builds its sections, so it is the cheapest place to take an email over. Return an array with `subject`, `html` and `preview_text` to replace the email. Return `null` to keep the built-in email. An empty `html` cancels the email: nothing is sent. The placeholders the email offers (for example the post link) are replaced in your HTML too, each one escaped as a URL.",
+    "related": [
+      "fluent_community/emails/sections",
+      "fluent_community/emails/registry"
+    ]
+  },
+  "fluent_community/emails/sections": {
+    "summary": "Adds, removes or reorders the sections of a built-in email.",
+    "details": "The sections arrive as `[ key => html ]` in display order, and the order of the array you return is the order in the email. A section whose value is an empty string or is not a string is dropped. If no section is left, the email is not sent. The registry entry for each email lists the section keys it ships with.",
+    "related": [
+      "fluent_community/emails/render",
+      "fluent_community/emails/registry"
+    ]
+  },
+  "fluent_community/emails/theme": {
+    "summary": "Changes the colours, the font and the spacing of every email built on the shared layout.",
+    "details": "The theme is one flat array of literal CSS values: `bg`, `ink`, `muted`, `line`, `card`, `accent`, `accent_ink`, `font`, `radius`, `radius_sm`, `width` and `pad`. The accent colour comes from the portal primary button colour. Every value you return is sanitised against the defaults, so a colour must be a hex value and a size must be `Npx`; `width` is a plain number. An unknown value falls back to its default instead of reaching the email. The theme is built once per request and cached, so the filter runs once however many emails the request sends.",
+    "related": [
+      "fluent_community/emails/sections",
+      "fluent_community/emails/render"
+    ]
+  },
+  "fluent_community/feed/human_excerpt": {
+    "summary": "Filters the short plain-text excerpt of a post.",
+    "details": "The excerpt comes from the post title, or from the message when the post has no title, cut to `$length` characters (40 by default). Emails, notifications and the moderation lists all read it, so a change here shows in several places at once.",
+    "params": [
+      {
+        "name": "excerpt",
+        "type": "string",
+        "desc": "The excerpt core built."
+      },
+      {
+        "name": "feed",
+        "type": "Feed",
+        "desc": "The post."
+      },
+      {
+        "name": "length",
+        "type": "int",
+        "desc": "The requested length in characters."
+      }
+    ]
+  },
+  "fluent_community/learndash_migration/create_quiz": {
+    "summary": "Creates the quiz lesson for a migrated LearnDash quiz.",
+    "details": "Core finds the LearnDash quizzes of a course but builds no quiz itself, so the value starts as `null` and the lesson is skipped. Pro's Quiz module returns a `CourseLesson`, or a `WP_Error` when it cannot map the questions. The filter runs once per quiz, inside the structure run, with the destination course and section already created.",
+    "related": [
+      "fluent_community/learndash_migration/skipped",
+      "fluent_community/learndash_migration/features"
+    ]
+  },
+  "fluent_community/learndash_migration/features": {
+    "summary": "Reports which LearnDash data this site can migrate beyond courses, lessons and students.",
+    "details": "The admin screen reads this list and shows one switch per feature. The four flags are `quizzes`, `certificates`, `lesson_drip` and `reviews`, and they are all `false` in the free plugin. Pro turns on the ones its own modules provide and adds `certificate_templates` as a list of `{id, title}` for the template picker. A flag you turn on here must also be acted on in the matching migration filter, or the switch does nothing.",
+    "related": [
+      "fluent_community/learndash_migration/create_quiz",
+      "fluent_community/learndash_migration/reviews"
+    ]
+  },
+  "fluent_community/learndash_migration/lesson_drip": {
+    "summary": "Stores the drip date of a migrated lesson.",
+    "details": "Core reads the LearnDash drip value but stores nothing, so the value starts as `false`. Return `true` when you store it. The `$drip` array carries `days` for a structured course and `date` (site-local `Y-m-d H:i:s`) for a scheduled one. Pro's LessonDrip module writes it into the lesson meta.",
+    "related": [
+      "fluent_community/lesson/patch_meta"
+    ]
+  },
+  "fluent_community/learndash_migration/reviews": {
+    "summary": "Copies the reviews of a migrated LearnDash course.",
+    "details": "The value starts as `[ 'added' => 0, 'skipped' => [] ]`, and a listener returns the same shape with its own numbers. Pro copies the reviews into its course reviews when the course reviews feature is on. The reviews run in a batch of their own, after the last student, so they get the full time limit of one request.",
+    "related": [
+      "fluent_community/learndash_migration/student_migrated"
+    ]
+  },
+  "fluent_community/learndash_migration/skipped": {
+    "summary": "Adds to the report of what one migration run left out, as reason to count.",
+    "details": "Core counts the lessons and the topics it could not migrate. A listener adds its own reasons, for example the quiz question types that have no match in FluentCommunity. The counts reach the admin screen and are shown next to the course. The filter runs once per structure run.",
+    "related": [
+      "fluent_community/learndash_migration/create_quiz"
+    ]
+  },
+  "fluent_community/learndash_migration/structure_migrated": {
+    "summary": "Fires after the structure of a LearnDash course is migrated, on a first run and on a rerun.",
+    "details": "The `$map` holds the ids of what was created or matched: `course`, `sections` and `items`. The `$options` are the switches the administrator sent, so a listener can see which features the run was asked for. Pro sets up the course certificate here.",
+    "related": [
+      "fluent_community/learndash_migration/student_migrated",
+      "fluent_community/learndash_migration/features"
+    ]
+  },
+  "fluent_community/learndash_migration/student_migrated": {
+    "summary": "Fires after one student's enrolment and progress are migrated, on a first run and on a rerun.",
+    "details": "The action fires once per student, inside a time-boxed batch, so a listener must stay cheap. `$completedAt` is a unix timestamp, or `0` when the student has not completed the course. Pro copies the quiz results and issues the certificate here.",
+    "related": [
+      "fluent_community/learndash_migration/structure_migrated",
+      "fluent_community/learndash_migration/reviews"
+    ]
+  },
+  "fluent_community/lesson/patch_meta": {
+    "summary": "Lets an add-on store its own meta keys on a lesson when an administrator saves it.",
+    "details": "Core applies no key here. The lesson's current meta arrives as `$meta`, and the keys the request sent arrive as `$input`, raw. The listener that owns a key validates it, sanitises it and writes it into the array it returns. A key nobody claims is dropped. Lesson drip stores its own dates through this filter.",
+    "related": [
+      "fluent_community/course/lesson_access_info"
+    ]
+  },
+  "fluent_community/lesson_smart_codes": {
+    "summary": "Lists the smart codes the lesson email editor offers, as code to label.",
+    "details": "The shipped codes are `{{lesson.title}}`, `{{lesson.url}}`, `{{section.title}}`, `{{course.title}}`, `{{user.display_name}}`, `{{community.name}}` and `{{community.name_with_url}}`. The list drives the editor only. A code you add here is offered to the author, so also parse it where the email text is rendered, or it reaches the member as literal text.",
+    "related": [
+      "fluent_community/default_lesson_email_notification",
+      "fluent_community/course_smart_codes"
+    ]
+  },
+  "fluent_community/post_email_subject": {
+    "summary": "Sets the subject of a new post email or an announcement email.",
+    "details": "The `role` says which email this is: `space`, `mentioned`, `announcement` or `follower`. The subject is reduced to one plain line afterwards, so a line break or HTML in your value is removed. The filter runs once per recipient, so the subject can carry the recipient's name.",
+    "related": [
+      "fluent_community/comment_email_subject",
+      "fluent_community/emails/post_preheader"
+    ]
+  },
+  "fluent_community/pro/use_email_layout": {
+    "summary": "Sends the older Pro emails on a site that has the shared email layout.",
+    "details": "Pro runs on a base plugin that has no `app/Services/Emails`, so every Pro sender asks whether the shared layout is there. Return `false` to send the older emails even when it is. Returning `true` on a base plugin without the layout does nothing: the layout must exist.",
+    "related": [
+      "fluent_community/emails/registry"
+    ]
+  },
+  "fluent_community/text_emoticons": {
+    "summary": "Switches the conversion of text emoticons into emoji in the portal on or off.",
+    "details": "The default follows the emoji module: the conversion is on when the module is on. The value is sent to the portal in `portal_vars`, so it is read once when the portal boots, not per message.",
+    "params": [
+      {
+        "name": "enabled",
+        "type": "bool",
+        "desc": "Whether the emoji module is on."
+      }
+    ]
+  },
+  "fluent_community/webhooks/can_manage": {
+    "summary": "Decides who may manage the incoming webhooks.",
+    "details": "The default is the WordPress `create_users` capability, which is an administrator on a single site. The check guards the webhook screens and the webhook endpoints together, so a filter that returns `true` opens both.",
+    "params": [
+      {
+        "name": "canManage",
+        "type": "bool",
+        "desc": "Whether the current user has `create_users`."
+      }
+    ]
+  },
+  "fluent_community/{contentType}_report_added_async": {
+    "summary": "The one scheduling site behind the two report notification tasks.",
+    "details": "Pro's moderation handler schedules this with `as_schedule_single_action()`, and builds the name from the report's `content_type`. The name is a placeholder: it only ever becomes `fluent_community/comment_report_added_async` or `fluent_community/post_report_added_async`. Hook one of those two, not this. The task is queued immediately with the report ID and a starting user ID of 0.",
     "params": [
       {
         "name": "reportId",
@@ -2010,7 +2233,7 @@ export const HOOK_NOTES = {
     ]
   },
   "fluent_community/comment_notification/email_sections": {
-    "page": "notifications",
+    "page": "emails",
     "summary": "Filters extra HTML injected into the \"new comment\" notification email.",
     "details": "Same marker mechanism as the post notifications, but the third argument is the comment rather than the post — reach the post through `$comment->post` if you need it. Applied once per recipient inside the batched send loop.",
     "params": [
@@ -3341,7 +3564,7 @@ export const HOOK_NOTES = {
     ]
   },
   "fluent_community/digest_notification/email_sections": {
-    "page": "notifications",
+    "page": "emails",
     "summary": "Filters extra HTML injected into a member's daily digest email.",
     "details": "The only one of the four section filters with a two-argument signature — there is no single post or comment to pass, since a digest aggregates many. It is applied while composing one recipient's digest, after the logo and footer have been added, and immediately before `fluent_community/digest_email_body` sees the finished HTML.",
     "params": [
@@ -3495,7 +3718,7 @@ export const HOOK_NOTES = {
     ]
   },
   "fluent_community/email_notify_users_everyone_tag": {
-    "page": "notifications",
+    "page": "emails",
     "summary": "Action Scheduler task that broadcasts a post to every member of its space.",
     "details": "Queued five minutes after a space admin or moderator publishes a post carrying the everyone tag. It is the wide-reach path and it deliberately ignores per-space post subscriptions — the only opt-out honoured is a member having turned off mention mail. The handler pages through recipients and re-queues itself with the cursor in the second argument, so it fires many times for one post, and it bails immediately if the corresponding `space_feed/created` notification row cannot be found.",
     "params": [
@@ -5663,7 +5886,7 @@ export const HOOK_NOTES = {
     ]
   },
   "fluent_community/new_feed_everybody_notification/email_sections": {
-    "page": "notifications",
+    "page": "emails",
     "summary": "The same email-section injection for posts announced to every member with the \"everyone\" tag.",
     "details": "A separate call site from the space notification with an identical signature, because the two emails are assembled by different routines. A callback that should apply to both has to be attached to both hooks. Same marker substitution and the same per-recipient loop.",
     "params": [
@@ -5689,7 +5912,7 @@ export const HOOK_NOTES = {
     ]
   },
   "fluent_community/new_feed_notification/email_sections": {
-    "page": "notifications",
+    "page": "emails",
     "summary": "Filters extra HTML injected into the per-space \"new post\" notification email.",
     "details": "The two strings are substituted into the `<!--email_content_before-->` and `<!--email_content_after-->` markers in the assembled template, so an empty value leaves the marker in place as an HTML comment. It is applied once per recipient inside the sending loop, with that recipient's user model, which makes per-user personalisation possible but also means the callback runs hundreds of times for a busy space — keep it cheap. The output is not escaped.",
     "params": [
@@ -8590,6 +8813,13 @@ export const HOOK_NOTES = {
     "related": [
       "fluent_community/user_points_updated",
       "fluent_community_daily_jobs"
+    ]
+  },
+  "fluent_communuty/block_templates_post_types": {
+    "summary": "Lists the WordPress post types that can use the FluentCommunity block template.",
+    "details": "The template `fluent-community//frame-template` renders WordPress content inside the portal frame. It is offered for `page` and `post`, and this filter adds or removes a post type. The filter runs on a block theme only, and only where WordPress provides `register_block_template()`.",
+    "notes": [
+      "The prefix of this hook name is misspelled in the source: `fluent_communuty`, not `fluent_community`. Register your callback against the misspelling. A fix would break every site that already hooks it."
     ]
   },
   "fluent_communuty/add_sitemap_provider": {
