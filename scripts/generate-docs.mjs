@@ -72,13 +72,75 @@ function loadExampleFixtures(sources) {
 }
 
 /**
+ * A recorded sample carries the method and the path it was recorded on. The route
+ * being documented must agree with both, or the sample belongs to another endpoint.
+ * A route placeholder matches any one value, because the harness recorded a real id.
+ */
+function exampleMatchesRoute(example, route) {
+  if (!example || !route || !example.path) {
+    return false
+  }
+  if (String(example.method || '').toUpperCase() !== String(route.httpMethod || '').toUpperCase()) {
+    return false
+  }
+  const trim = (value) => String(value || '').replace(/^\/+|\/+$/g, '').split('/')
+  const routeSegments = trim(route.routePath)
+  const exampleSegments = trim(example.path)
+  if (routeSegments.length !== exampleSegments.length) {
+    return false
+  }
+  return routeSegments.every(
+    (segment, index) => /^\{.*\}$/.test(segment) || segment === exampleSegments[index],
+  )
+}
+
+const rejectedSlugExamples = []
+
+/**
  * The capture harness groups operations by its own idea of a module, which
  * occasionally differs from classifyRoute() — `get-exportable-students` is a
- * course concern but lives under the admin route prefix, for instance. Fall
- * back to the slug alone, which is unique across the generated operation set.
+ * course concern but lives under the admin route prefix, for instance. So a lookup
+ * falls back to the slug alone.
+ *
+ * That fallback is only safe while the slug means the same endpoint in both. It did
+ * not: `migrations/get-courses` (the LearnDash courses on the site) published
+ * `profile/get-courses` (a member's enrolled courses) as its sample, and the OpenAPI
+ * schema is derived from the sample, so the spec and the playground were wrong too.
+ * A slug-only match now has to agree with the route's method and path.
  */
-function getCapturedExample(module, slug) {
-  return capturedExamples.byModuleSlug[`${module}/${slug}`] || capturedExamples.bySlug[slug] || null
+function getCapturedExample(module, slug, route) {
+  const exact = capturedExamples.byModuleSlug[`${module}/${slug}`]
+  if (exact) {
+    return exact
+  }
+
+  const bySlug = capturedExamples.bySlug[slug]
+  if (!bySlug) {
+    return null
+  }
+  if (exampleMatchesRoute(bySlug, route)) {
+    return bySlug
+  }
+
+  rejectedSlugExamples.push({
+    operation: `${module}/${slug}`,
+    route: `${route?.httpMethod || '?'} ${route?.routePath || '?'}`,
+    example: `${bySlug.method || '?'} ${bySlug.path || '?'}`,
+  })
+  return null
+}
+
+function reportRejectedSlugExamples() {
+  if (!rejectedSlugExamples.length) {
+    return
+  }
+  console.log(
+    `\n${rejectedSlugExamples.length} recorded sample(s) share a slug with an operation on a different route, so they were not used:`,
+  )
+  for (const entry of rejectedSlugExamples) {
+    console.log(`  ${entry.operation}: route ${entry.route}, sample ${entry.example}`)
+  }
+  console.log('  Re-key the entry in data/response-examples.json, or add one under the right module.')
 }
 
 /**
@@ -150,6 +212,7 @@ const MODEL_GROUPS = [
       'CourseLesson',
       'QuizModel',
       'CourseReview',
+      'CourseReviewReply',
       'Certificate',
       'CertificateTemplate',
       'SpacePageModel',
@@ -206,6 +269,7 @@ const MODEL_SLUGS = {
   SpaceUserPivot: 'space-user-pivot',
   Certificate: 'certificate',
   CourseReview: 'course-review',
+  CourseReviewReply: 'course-review-reply',
   CertificateTemplate: 'certificate-template',
   Invitation: 'invitation',
   QuizModel: 'quiz-model',
@@ -267,6 +331,8 @@ const MODEL_SUMMARIES = {
     'An issued certificate, course or manual. Shares `fcom_posts` under `type = course_certificate`, with the credential ID in `slug`, the holder in `user_id`, the course in `space_id` and the template version in `parent_id`.',
   CourseReview:
     "A student's review of a course. Shares `fcom_posts` under `type = course_review`, with the course in `space_id`, the author in `user_id` and the 1-5 rating in `priority`, read as `rating`.",
+  CourseReviewReply:
+    "A course admin's public reply to a review. Shares `fcom_post_comments` under `type = course_review_reply`, with the review in `post_id`. One reply per review: a second save edits it. Core reads `type = comment` only, so a reply never reaches the feed or Insights.",
   CertificateTemplate:
     'A certificate design, sharing `fcom_posts` under `type = certificate_template`. Publishing copies the working design into an immutable version row, so editing a template never alters a certificate already issued from it.',
   Invitation:
@@ -550,11 +616,13 @@ const HOOK_PAGE_ORDER = [
   'members',
   'courses',
   'notifications',
+  'emails',
   'media',
   'auth',
   'permissions',
   'moderation',
   'integrations',
+  'migrations',
   'rendering',
   'settings',
   'insights',
@@ -587,6 +655,9 @@ const HOOK_PATH_RULES = [
   [/\/app\/Modules\/DocumentLibrary\/|\/app\/Modules\/MediaGallery\//, 'media'],
   [/\/Services\/Insights\/|InsightsController\.php/, 'insights'],
   [/\/app\/Modules\/Certificates\//, 'certificates'],
+  // The redesigned email stack (theme, parts, layout, registry, one class per email).
+  [/\/Services\/Emails\//, 'emails'],
+  [/\/Modules\/Migrations\/|\/app\/Modules\/LearnDashMigration\//, 'migrations'],
 ]
 
 /**
@@ -623,6 +694,10 @@ const PRO_MODULE_PURPOSES = {
   Giphy: 'GIF search in the composer, rate limited per member.',
   Integrations: 'Paymattic and the other commerce bridges that gate paid access.',
   LeaderBoard: 'Point scoring, leaderboard periods and the ranking screens.',
+  LearnDashMigration:
+    "Adds quizzes, certificates, lesson drip and reviews to the free plugin's LearnDash import.",
+  LessonDrip:
+    'Lessons that unlock a set number of days after enrolment or on a fixed date, with their unlock emails.',
   Mcp: "Pro's tools on the free plugin's MCP server, handed over through `fluent_community/mcp/tools`.",
   MediaGallery: "A space's photo, video and audio gallery, built from what members already posted.",
   Pwa: 'The installable progressive web app: manifest, service worker and install prompts.',
@@ -5498,7 +5573,7 @@ function buildRoutes(controllerIndex, classIndex, frontendConsumers, models) {
     const inferredRequestBodySchema = buildRequestBodySchemaFromParams(params.body)
 
     // A recorded sample beats the statically inferred shape whenever we have one.
-    const captured = getCapturedExample(module, operation.slug)
+    const captured = getCapturedExample(module, operation.slug, route)
     const responseExample = captured?.response ?? inferredResponseExample
     const requestBodyExample = captured?.request ?? inferredRequestBodyExample
 
@@ -5638,6 +5713,11 @@ function categorizeHook(hookName, filePath) {
   // Certificate hooks name the thing they act on, so several would land under
   // members (badge, profile) or courses before reaching a certificates page.
   if (/^certificate\//.test(path)) return 'certificates'
+  // Email hooks are named for the message or the piece of it they change, never for
+  // "email" as a feature, so the 2.17.0 email stack scattered over feeds, courses,
+  // rendering and miscellaneous. Smart codes and the digest belong to the same surface.
+  if (/email|smartcode|smart_codes|digest/.test(path)) return 'emails'
+  if (/^(learndash_)?migration\//.test(path)) return 'migrations'
   if (/permission|capability|can_view|can_access|can_create|is_allowed/.test(path)) return 'permissions'
   if (/moderation|report|content_flagged|block(ed|ing)_user/.test(path)) return 'moderation'
   // Everything that shapes what the portal renders or how it boots, including the
@@ -5689,38 +5769,66 @@ function extractHookDocblock(content, matchIndex) {
     return null
   }
 
-  const open = preceding.lastIndexOf('/**')
+  // Take the nearest comment opener, `/*` as well as `/**`: the 2.17.0 email stack
+  // documents every one of its hooks right above the call, with @param lines, in
+  // single-asterisk blocks. Reading only `/**` dropped all of that prose silently.
+  const open = preceding.lastIndexOf('/*')
   if (open === -1) {
     return null
   }
-  // A single-asterisk block comment also ends in `*/`. Without this check the
-  // scan walks back past it to the previous real docblock and swallows every
-  // line in between — one `/* translators: */` pulled in 265 lines of source.
-  if (preceding.slice(open + 3, preceding.length - 2).includes('*/')) {
+  // Nothing may close in between, or the block above is not this call's comment and
+  // the scan swallows every line to the previous docblock — one `/* translators: */`
+  // pulled in 265 lines of source that way.
+  if (preceding.slice(open + 2, preceding.length - 2).includes('*/')) {
     return null
   }
 
   const body = preceding
-    .slice(open + 3, preceding.length - 2)
+    .slice(open + 2, preceding.length - 2)
+    .replace(/^\*(?!\s*@)/, '')
     .split('\n')
     .map((line) => line.replace(/^\s*\*\s?/, '').trim())
+
+  // A translators note sits above a string, not above a hook, and says nothing about
+  // the hook it happens to precede.
+  if (/^translators:/i.test(body.find((line) => line) || '')) {
+    return null
+  }
 
   const summary = []
   const params = []
   let since = null
 
+  // A @param description often wraps onto the next line. Such a line is not part of
+  // the summary, and reading it as one put half of `emails/render`'s first parameter
+  // into "When it fires". Everything after the first tag belongs to that tag.
+  let lastParam = null
+  let inTags = false
+
   for (const line of body) {
     const paramMatch = line.match(/^@param\s+(\S+)\s+\$(\w+)\s*(.*)$/)
     if (paramMatch) {
-      params.push({ type: paramMatch[1], name: paramMatch[2], desc: paramMatch[3].trim() })
+      lastParam = { type: paramMatch[1], name: paramMatch[2], desc: paramMatch[3].trim() }
+      params.push(lastParam)
+      inTags = true
       continue
     }
     const sinceMatch = line.match(/^@since\s+(\S+)/)
     if (sinceMatch) {
       since = sinceMatch[1]
+      lastParam = null
+      inTags = true
       continue
     }
     if (line.startsWith('@')) {
+      lastParam = null
+      inTags = true
+      continue
+    }
+    if (inTags) {
+      if (lastParam && line) {
+        lastParam.desc = `${lastParam.desc} ${line}`.trim()
+      }
       continue
     }
     if (line || summary.length) {
@@ -5748,7 +5856,45 @@ function extractHookDocblock(content, matchIndex) {
  * misspelled, so it sits outside the namespace entirely and evades any
  * prefix-based tooling, this generator included.
  */
-const MISSPELLED_HOOK_NAMES = new Set(['fluent_communuty/add_sitemap_provider'])
+const MISSPELLED_HOOK_NAMES = new Set([
+  'fluent_communuty/add_sitemap_provider',
+  // Same typo, in the block editor's post-type list. It went undocumented for every
+  // release until a prefix near-miss scan looked for it (see nearMissHookNames).
+  'fluent_communuty/block_templates_post_types',
+])
+
+/**
+ * A hook whose prefix is misspelled passes no prefix check, so it is invisible to
+ * this generator and to every other tool, while remaining public surface that a
+ * site may already hook. The whitelist above is kept by hand, so a run also looks
+ * for names that are nearly the prefix and reports the ones nobody listed.
+ */
+const nearMissHookNames = new Map()
+
+function recordNearMissHook(expression, file, line) {
+  for (const match of expression.matchAll(/'(fluent_[^']*)'|"(fluent_[^"]*)"/g)) {
+    const name = match[1] || match[2]
+    if (isFluentCommunityHook(name) || !/^fluent_[a-z]*c[o0]m+[a-z]*un/i.test(name)) {
+      continue
+    }
+    if (!nearMissHookNames.has(name)) {
+      nearMissHookNames.set(name, `${file}:${line}`)
+    }
+  }
+}
+
+function reportNearMissHooks() {
+  if (!nearMissHookNames.size) {
+    return
+  }
+  console.warn(
+    `\n${nearMissHookNames.size} hook name(s) nearly match the FluentCommunity prefix and are documented nowhere:`,
+  )
+  for (const [name, where] of nearMissHookNames) {
+    console.warn(`  ${name}\n    ${where}`)
+  }
+  console.warn('  Add each to MISSPELLED_HOOK_NAMES, or fix the typo in the plugin.')
+}
 
 // Public editor filters that ship under a legacy `fluent_com_editor/` prefix.
 const OFF_PREFIX_HOOK_NAMES = new Set([
@@ -5784,6 +5930,13 @@ const HOOK_NAME_RESOLUTIONS = {
     'fluent_community/certificate/reinstated',
     'fluent_community/certificate/revoked',
   ],
+  // Pro schedules the report email under a name built from the content type. Both
+  // halves also exist as literals elsewhere in the same file, so this adds the
+  // scheduler's call site to them instead of leaving it on the placeholder alone.
+  'fluent_community/{contentType}_report_added_async': [
+    'fluent_community/post_report_added_async',
+    'fluent_community/comment_report_added_async',
+  ],
   'fluent_community/bulk_members/{filterTag}': [
     'fluent_community/bulk_members/crm_tag_students_resolve_response',
     'fluent_community/bulk_members/crm_tag_members_resolve_response',
@@ -5818,12 +5971,15 @@ function extractScheduledActionHooks(content, file, source) {
     if (!hookArg) {
       continue
     }
-    const hookName = stripQuotes(normalizeWhitespace(hookArg))
+    // Read it the way the do_action path does. stripQuotes() only removes the outer
+    // pair, so a concatenated name ('fluent_community/' . $contentType . '_report_added_async')
+    // kept its PHP in the middle and the docs published that text as a hook name.
+    const hookName = expressionToHookName(normalizeWhitespace(hookArg))
     if (!isFluentCommunityHook(hookName)) {
       continue
     }
 
-    hooks.push({
+    const entry = {
       name: hookName,
       kind: 'action',
       deprecated: false,
@@ -5836,7 +5992,16 @@ function extractScheduledActionHooks(content, file, source) {
       category: categorizeHook(hookName, file),
       docblock: null,
       params: [],
-    })
+    }
+
+    hooks.push(entry)
+
+    // A scheduled name is assembled from a variable as often as a do_action() one,
+    // so it needs the same resolution table; without this the concrete names kept
+    // the scheduler's call site hidden behind the placeholder.
+    for (const resolved of HOOK_NAME_RESOLUTIONS[hookName] || []) {
+      hooks.push({ ...entry, name: resolved, resolvedFrom: hookName, category: categorizeHook(resolved, file) })
+    }
   }
 
   return hooks
@@ -5921,6 +6086,7 @@ function extractHookCalls() {
         hookNames.push(...inlineHookLiterals(args[0] || ''))
       }
       if (!hookNames.length) {
+        recordNearMissHook(args[0] || '', displaySourcePath(file), getLineNumber(content, match.index))
         continue
       }
 
@@ -5994,6 +6160,19 @@ function extractHookCalls() {
     }
 
     hooks.push(...extractScheduledActionHooks(content, file, source))
+  }
+
+  // A name the reader could not resolve keeps its PHP (quotes, `$var`, the dots
+  // between them), and the page built from it documents a hook nobody can hook:
+  // `fluent_community/' . $contentType . '_report_added_async` shipped for releases.
+  // Real names, placeholders included, are only word characters, `/`, `-` and `{}`.
+  const malformed = hooks.filter((hook) => !/^[A-Za-z0-9_/{}-]+$/.test(hook.name))
+  if (malformed.length) {
+    throw new Error(
+      `${malformed.length} hook name(s) still carry PHP source:\n` +
+        malformed.map((hook) => `  ${hook.name}\n    ${hook.file}:${hook.line}`).join('\n') +
+        '\nRead the expression in expressionToHookName(), then map the placeholder in HOOK_NAME_RESOLUTIONS.',
+    )
   }
 
   return hooks.sort((a, b) => a.name.localeCompare(b.name) || a.file.localeCompare(b.file))
@@ -7501,6 +7680,9 @@ function main() {
       `  Still inferred: ${inferred.map((route) => `${route.module}/${route.slug}`).join(', ')}`,
     )
   }
+
+  reportRejectedSlugExamples()
+  reportNearMissHooks()
 }
 
 main()
