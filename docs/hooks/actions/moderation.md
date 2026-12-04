@@ -5,29 +5,29 @@ description: "Moderation action hooks for FluentCommunity."
 
 # Moderation Actions
 
-8 unique action hooks currently map to this category, across 17 call sites.
+8 unique action hooks currently map to this category, across 19 call sites.
 
 ## Hook Inventory
 
 | Hook | Edition | Call Sites | First Source |
 | --- | --- | --- | --- |
-| [`fluent_community/' . $contentType . '_report_added_async`](#fluent-community-' . contentType . '-report-added-async) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:321` |
-| [`fluent_community/comment_report_added_async`](#fluent-community-comment-report-added-async) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:659` |
-| [`fluent_community/content_flagged`](#fluent-community-content-flagged) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:233` |
-| [`fluent_community/content_moderation/created`](#fluent-community-content-moderation-created) | <span class="pro-badge">PRO</span> | 7 | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:84` |
-| [`fluent_community/post_report_added_async`](#fluent-community-post-report-added-async) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:718` |
+| [`fluent_community/{contentType}_report_added_async`](#fluent-community-contentType-report-added-async) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:324` |
+| [`fluent_community/comment_report_added_async`](#fluent-community-comment-report-added-async) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:324` |
+| [`fluent_community/content_flagged`](#fluent-community-content-flagged) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:236` |
+| [`fluent_community/content_moderation/created`](#fluent-community-content-moderation-created) | <span class="pro-badge">PRO</span> | 7 | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:87` |
+| [`fluent_community/post_report_added_async`](#fluent-community-post-report-added-async) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:324` |
 | [`fluent_community/report/{status}`](#fluent-community-report-status) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Http/Controllers/ModerationController.php:309` |
 | [`fluent_community/report/after_delete`](#fluent-community-report-after-delete) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/ModerationController.php:343` |
 | [`fluent_community/report/before_delete`](#fluent-community-report-before-delete) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Http/Controllers/ModerationController.php:339` |
 
-<a id="fluent-community-' . contentType . '-report-added-async"></a>
+<a id="fluent-community-contentType-report-added-async"></a>
 
-## `fluent_community/' . $contentType . '_report_added_async`
+## `fluent_community/{contentType}_report_added_async`
 
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** The dynamic scheduling site behind the two report notification tasks.
+- **When it fires:** The one scheduling site behind the two report notification tasks.
 
 ::: info Scheduled job
 This action is not fired inline. It is registered as a recurring background job
@@ -35,7 +35,7 @@ and runs on a schedule, so the source below is where the job is *scheduled*, not
 where it fires. Hook it with `add_action()` as usual.
 :::
 
-This entry documents the `as_schedule_single_action()` call in Pro's moderation handler, where the action name is built from the report's `content_type` — the extractor could not resolve the concatenation, which is why the name appears literally. In practice it only ever produces `fluent_community/comment_report_added_async` or `fluent_community/post_report_added_async`; hook those, not this. The task is queued immediately with the report ID and a starting user ID of 0.
+Pro's moderation handler schedules this with `as_schedule_single_action()`, and builds the name from the report's `content_type`. The name is a placeholder: it only ever becomes `fluent_community/comment_report_added_async` or `fluent_community/post_report_added_async`. Hook one of those two, not this. The task is queued immediately with the report ID and a starting user ID of 0.
 
 ### Parameters
 
@@ -48,12 +48,12 @@ This entry documents the `as_schedule_single_action()` call in Pro's moderation 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:321` | No parameters |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:324` | No parameters |
 
 ### Example
 
 ```php
-add_action('fluent_community/' . $contentType . '_report_added_async', function ($reportId, $lastUserId) {
+add_action('fluent_community/{contentType}_report_added_async', function ($reportId, $lastUserId) {
 }, 10, 2);
 ```
 
@@ -65,13 +65,18 @@ add_action('fluent_community/' . $contentType . '_report_added_async', function 
 
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
-- **Call sites:** 1
+- **Call sites:** 2
 - **When it fires:** Action Scheduler task that emails moderators about a reported or auto-flagged comment.
 
 ::: info Scheduled job
 This action is not fired inline. It is registered as a recurring background job
 and runs on a schedule, so the source below is where the job is *scheduled*, not
 where it fires. Hook it with `add_action()` as usual.
+:::
+
+::: info Resolved name
+The source assembles this name at runtime from `fluent_community/{contentType}_report_added_async`. This
+is the concrete name to hook; the pattern is documented under that placeholder.
 :::
 
 The comment-side twin of `fluent_community/post_report_added_async`, with the same batching and resume behaviour and the same recipient rules. The email body is the rendered comment with a "Review the comment" button, and the link carries a `comment_id` query parameter so the portal scrolls to it. Pro-only.
@@ -87,7 +92,8 @@ The comment-side twin of `fluent_community/post_report_added_async`, with the sa
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:659` | No parameters |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:324` | No parameters |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:667` | No parameters |
 
 ### Example
 
@@ -120,8 +126,8 @@ Only reached when content moderation is enabled, a positive `flag_after_threshol
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:233` | `$report` (mixed)<br>`$held` (mixed) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:263` | `$report` (mixed)<br>`$content` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:236` | `$report` (mixed)<br>`$held` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:266` | `$report` (mixed)<br>`$content` (mixed) |
 
 ### Example
 
@@ -155,13 +161,13 @@ Covers both member-submitted reports and automatic profanity or first-post flags
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:84` | `$report` (mixed)<br>`$feed` (Feed) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:151` | `$report` (mixed)<br>`$comment` (Comment) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:539` | `$report` (mixed)<br>`$feed` (Feed) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:598` | `$report` (mixed)<br>`$comment` (Comment) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:87` | `$report` (mixed)<br>`$feed` (Feed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:154` | `$report` (mixed)<br>`$comment` (Comment) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:542` | `$report` (mixed)<br>`$feed` (Feed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:601` | `$report` (mixed)<br>`$comment` (Comment) |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ModerationController.php:195` | `$report` (mixed)<br>`$content` (mixed)<br>`$data['content_type']` (array) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:297` | `$report` (mixed)<br>`$review` (mixed) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:384` | `$report` (mixed)<br>`$review` (mixed)<br>`CourseReview::TYPE` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:311` | `$report` (mixed)<br>`$review` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:398` | `$report` (mixed)<br>`$review` (mixed)<br>`CourseReview::TYPE` (mixed) |
 
 ### Example
 
@@ -178,13 +184,18 @@ add_action('fluent_community/content_moderation/created', function ($report, $co
 
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
-- **Call sites:** 1
+- **Call sites:** 2
 - **When it fires:** Action Scheduler task that emails moderators about a reported or auto-flagged post.
 
 ::: info Scheduled job
 This action is not fired inline. It is registered as a recurring background job
 and runs on a schedule, so the source below is where the job is *scheduled*, not
 where it fires. Hook it with `add_action()` as usual.
+:::
+
+::: info Resolved name
+The source assembles this name at runtime from `fluent_community/{contentType}_report_added_async`. This
+is the concrete name to hook; the pattern is documented under that placeholder.
 :::
 
 Queued in the `fluent-community` group as soon as the report is created, and re-queued by its own handler whenever the send loop approaches its run-time budget — so it can fire several times for one report, each time resuming after `$lastUserId`. Recipients are community admins and moderators with an active profile, and the reporting user is excluded. It returns silently if the report or its post has since been deleted. Pro-only.
@@ -200,7 +211,8 @@ Queued in the `fluent-community` group as soon as the report is created, and re-
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:718` | No parameters |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:324` | No parameters |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:731` | No parameters |
 
 ### Example
 
@@ -234,7 +246,7 @@ The placeholder is one of `published`, `unpublished`, `pending`, `rejected`, `fl
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ModerationController.php:309` | `$report` (mixed)<br>`$content` (mixed) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:418` | `$report` (mixed)<br>`$review` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:477` | `$report` (mixed)<br>`$review` (mixed) |
 
 ### Example
 
@@ -299,7 +311,7 @@ The last point at which the report and its relations can be read. Deleting a rep
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ModerationController.php:339` | `$report` (mixed) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:623` | `$report` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:771` | `$report` (mixed) |
 
 ### Example
 

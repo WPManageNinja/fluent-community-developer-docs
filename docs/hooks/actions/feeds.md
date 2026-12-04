@@ -5,14 +5,13 @@ description: "Feeds action hooks for FluentCommunity."
 
 # Feeds Actions
 
-24 unique action hooks currently map to this category, across 44 call sites.
+22 unique action hooks currently map to this category, across 40 call sites.
 
 ## Hook Inventory
 
 | Hook | Edition | Call Sites | First Source |
 | --- | --- | --- | --- |
 | [`fluent_community/check_rate_limit/create_post`](#fluent-community-check-rate-limit-create-post) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:286` |
-| [`fluent_community/email_notify_new_posts`](#fluent-community-email-notify-new-posts) | Core | 2 | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:89` |
 | [`fluent_community/feed_mentioned`](#fluent-community-feed-mentioned) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:420` |
 | [`fluent_community/feed_mentioned_user_ids`](#fluent-community-feed-mentioned-user-ids) | Core | 1 | `fluent-community/app/Hooks/Handlers/NotificationEventHandler.php:706` |
 | [`fluent_community/feed/before_deleted`](#fluent-community-feed-before-deleted) | Core | 3 | `fluent-community/app/Http/Controllers/FeedsController.php:949` |
@@ -20,8 +19,8 @@ description: "Feeds action hooks for FluentCommunity."
 | [`fluent_community/feed/deleted`](#fluent-community-feed-deleted) | Core | 3 | `fluent-community/app/Http/Controllers/FeedsController.php:952` |
 | [`fluent_community/feed/just_created_type_{formContentType}`](#fluent-community-feed-just-created-type-formContentType) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:424` |
 | [`fluent_community/feed/new_feed_{feed}`](#fluent-community-feed-new-feed-feed) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:458` |
-| [`fluent_community/feed/react_added`](#fluent-community-feed-react-added) | Core | 1 | `fluent-community/app/Http/Controllers/ReactionController.php:198` |
-| [`fluent_community/feed/react_removed`](#fluent-community-feed-react-removed) | Core | 1 | `fluent-community/app/Http/Controllers/ReactionController.php:142` |
+| [`fluent_community/feed/react_added`](#fluent-community-feed-react-added) | Core | 1 | `fluent-community/app/Http/Controllers/ReactionController.php:205` |
+| [`fluent_community/feed/react_removed`](#fluent-community-feed-react-removed) | Core | 1 | `fluent-community/app/Http/Controllers/ReactionController.php:149` |
 | [`fluent_community/feed/rescheduled`](#fluent-community-feed-rescheduled) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/SchedulePostsController.php:162` |
 | [`fluent_community/feed/scheduled`](#fluent-community-feed-scheduled) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:446` |
 | [`fluent_community/feed/scheduled_publish`](#fluent-community-feed-scheduled-publish) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Hooks/Handlers/SchedulePostHandler.php:54` |
@@ -30,10 +29,9 @@ description: "Feeds action hooks for FluentCommunity."
 | [`fluent_community/feed/updating_content_type_old_{existingContentType}`](#fluent-community-feed-updating-content-type-old-existingContentType) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:587` |
 | [`fluent_community/feed/updating_content_type_old_document`](#fluent-community-feed-updating-content-type-old-document) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:587` |
 | [`fluent_community/feeds_query`](#fluent-community-feeds-query) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:118` |
-| [`fluent_community/notify_profile_feed_new_post`](#fluent-community-notify-profile-feed-new-post) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Hooks/Handlers/FollowHandler.php:206` |
+| [`fluent_community/notify_profile_feed_new_post`](#fluent-community-notify-profile-feed-new-post) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Hooks/Handlers/FollowHandler.php:210` |
 | [`fluent_community/profile_feed/created`](#fluent-community-profile-feed-created) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:473` |
 | [`fluent_community/space_feed/created`](#fluent-community-space-feed-created) | Core <span class="edition-note">(also fired by Pro)</span> | 5 | `fluent-community-pro/app/Hooks/Handlers/SchedulePostHandler.php:114` |
-| [`fluent_community/space_feed/email_notify_sub_query`](#fluent-community-space-feed-email-notify-sub-query) | Core | 2 | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:82` |
 | [`fluent_community/space_feed/updated`](#fluent-community-space-feed-updated) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:733` |
 
 <a id="fluent-community-check-rate-limit-create-post"></a>
@@ -69,45 +67,6 @@ add_action('fluent_community/check_rate_limit/create_post', function ($user) {
 
 **Related:** [`fluent_community/rate_limit/posts_per_5_minutes`](/hooks/filters/feeds#fluent-community-rate-limit-posts-per-5-minutes) · [`fluent_community/check_rate_limit/create_comment`](/hooks/actions/comments#fluent-community-check-rate-limit-create-comment)
 
-<a id="fluent-community-email-notify-new-posts"></a>
-
-## `fluent_community/email_notify_new_posts`
-
-- **Type:** action
-- **Edition:** Core
-- **Call sites:** 2
-- **When it fires:** Action Scheduler task that emails a space's subscribers about one newly published post.
-
-::: info Scheduled job
-This action is not fired inline. It is registered as a recurring background job
-and runs on a schedule, so the source below is where the job is *scheduled*, not
-where it fires. Hook it with `add_action()` as usual.
-:::
-
-Scheduled two minutes after a space post is published, and only when the space actually has mail subscribers or the post mentions somebody. The handler walks recipients 60 at a time and re-schedules this same action when it runs out of time budget, tracking its position in the post's `_last_email_user_id` custom meta — so it fires repeatedly for one post. The single argument is the post ID, although the handler also accepts a `Feed` model because it calls itself recursively.
-
-### Parameters
-
-| # | Name | Type | Description |
-| --- | --- | --- | --- |
-| 1 | `$feedId` | `int` | ID of the post to notify about. |
-
-### Call Sites
-
-| Edition | Source | Parameters |
-| --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:89` | No parameters |
-| Core | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:228` | No parameters |
-
-### Example
-
-```php
-add_action('fluent_community/email_notify_new_posts', function ($feedId) {
-}, 10, 1);
-```
-
-**Related:** [`fluent_community/space_feed/created`](#fluent-community-space-feed-created) · [`fluent_community/email_notify_users_everyone_tag`](/hooks/actions/notifications#fluent-community-email-notify-users-everyone-tag)
-
 <a id="fluent-community-feed-mentioned"></a>
 
 ## `fluent_community/feed_mentioned`
@@ -131,7 +90,7 @@ Fired from `FeedsController::store()` and from `FeedsHelper::createFeed()`, in b
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:420` | `$feed` (Feed)<br>`Arr::get($mentions, 'users')` (array) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:655` | `$feed` (Feed)<br>`$mentions['users']` (array) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:703` | `$feed` (Feed)<br>`$mentions['users']` (array) |
 
 ### Example
 
@@ -234,7 +193,7 @@ Fired from `FeedsHelper::createFeed()` and from `FeedsController::createFeed()`,
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ModerationController.php:302` | `$content` (mixed) |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/SchedulePostsController.php:100` | `$feed` (Feed) |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:468` | `$feed` (Feed) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:667` | `$feed` (Feed) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:715` | `$feed` (Feed) |
 
 ### Example
 
@@ -366,7 +325,7 @@ Only likes reach it — bookmarks are stored through the same endpoint but skip 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ReactionController.php:198` | `$react` (mixed)<br>`$feed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/ReactionController.php:205` | `$react` (mixed)<br>`$feed` (Feed) |
 
 ### Example
 
@@ -398,7 +357,7 @@ Passes the post only — the reaction row is already deleted, so there is no way
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ReactionController.php:142` | `$feed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/ReactionController.php:149` | `$feed` (Feed) |
 
 ### Example
 
@@ -542,7 +501,7 @@ add_action('fluent_community/feed/scheduling_everyone_tag', function ($feed) {
 }, 10, 1);
 ```
 
-**Related:** [`fluent_community/email_notify_users_everyone_tag`](/hooks/actions/notifications#fluent-community-email-notify-users-everyone-tag) · [`fluent_community/email_notify_new_posts`](#fluent-community-email-notify-new-posts)
+**Related:** [`fluent_community/email_notify_users_everyone_tag`](/hooks/actions/emails#fluent-community-email-notify-users-everyone-tag) · [`fluent_community/email_notify_new_posts`](/hooks/actions/emails#fluent-community-email-notify-new-posts)
 
 <a id="fluent-community-feed-updated"></a>
 
@@ -701,8 +660,8 @@ Pro-only, part of the Followers module. Scheduled two minutes after a profile po
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/FollowHandler.php:206` | No parameters |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/FollowHandler.php:279` | No parameters |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/FollowHandler.php:210` | No parameters |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/FollowHandler.php:292` | No parameters |
 
 ### Example
 
@@ -770,7 +729,7 @@ Always fires immediately after `fluent_community/feed/created` and only when `$f
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ModerationController.php:304` | `$content` (mixed) |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/SchedulePostsController.php:103` | `$feed` (Feed) |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:471` | `$feed` (Feed) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:670` | `$feed` (Feed) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:718` | `$feed` (Feed) |
 
 ### Example
 
@@ -780,42 +739,6 @@ add_action('fluent_community/space_feed/created', function ($feed) {
 ```
 
 **Related:** [`fluent_community/feed/created`](#fluent-community-feed-created)
-
-<a id="fluent-community-space-feed-email-notify-sub-query"></a>
-
-## `fluent_community/space_feed/email_notify_sub_query`
-
-- **Type:** action
-- **Edition:** Core
-- **Call sites:** 2
-- **When it fires:** Passes the recipient sub-query for space post emails by reference so extra recipients can be added.
-
-Fired with `do_action_ref_array()` from two places that must stay in step: the cheap `exists()` probe that decides whether to queue the mail job at all, and the batch job that actually selects recipients. Adding recipients in only one of them either mails nobody or probes wrongly, so always register a single callback for both. The query at this point is an `orWhere`-friendly inner group over `User`; the surrounding query additionally requires an active space membership and an active profile, which your added recipients cannot escape.
-
-### Parameters
-
-| # | Name | Type | Description |
-| --- | --- | --- | --- |
-| 1 | `$query` | `\FluentCommunity\Framework\Database\Orm\Builder` | The recipient sub-query, passed by reference. |
-| 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post being notified about. |
-| 3 | `$space` | `\FluentCommunity\App\Models\Space` | The space the post belongs to. |
-| 4 | `$types` | `array` | Notification type keys being matched, `np_by_member_mail` plus `np_by_admin_mail` when the author is a space admin or moderator. |
-
-### Call Sites
-
-| Edition | Source | Parameters |
-| --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:82` | `&$query` (mixed)<br>`$feed` (Feed)<br>`$space` (Space)<br>`$events` (mixed) |
-| Core | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:142` | `&$query` (mixed)<br>`$feed` (Feed)<br>`$space` (Space)<br>`$events` (mixed) |
-
-### Example
-
-```php
-add_action('fluent_community/space_feed/email_notify_sub_query', function ($query, $feed, $space, $types) {
-}, 10, 4);
-```
-
-**Related:** [`fluent_community/email_notify_new_posts`](#fluent-community-email-notify-new-posts)
 
 <a id="fluent-community-space-feed-updated"></a>
 

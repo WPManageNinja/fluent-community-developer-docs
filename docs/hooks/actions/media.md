@@ -16,8 +16,8 @@ description: "Media action hooks for FluentCommunity."
 | [`fluent_community/check_rate_limit/oembed`](#fluent-community-check-rate-limit-oembed) | Core | 3 | `fluent-community/app/Http/Controllers/FeedsController.php:1613` |
 | [`fluent_community/cloud_storage_upload_failed`](#fluent-community-cloud-storage-upload-failed) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/CloudStorage/CloudStorageModule.php:100` |
 | [`fluent_community/delete_remote_media_{this}`](#fluent-community-delete-remote-media-this) | Core | 1 | `fluent-community/app/Models/Media.php:154` |
-| [`fluent_community/document/local_file_access`](#fluent-community-document-local-file-access) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:305` |
-| [`fluent_community/feed/media_deleted`](#fluent-community-feed-media-deleted) | <span class="pro-badge">PRO</span> | 4 | `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:33` |
+| [`fluent_community/document/local_file_access`](#fluent-community-document-local-file-access) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:331` |
+| [`fluent_community/feed/media_deleted`](#fluent-community-feed-media-deleted) | <span class="pro-badge">PRO</span> | 4 | `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:34` |
 | [`fluent_community/maybe_delete_draft_medias`](#fluent-community-maybe-delete-draft-medias) | Core | 1 | `fluent-community/app/Hooks/Handlers/Scheduler.php:18` |
 | [`fluent_community/remote_media_delete_failed`](#fluent-community-remote-media-delete-failed) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Modules/CloudStorage/CloudStorageModule.php:113` |
 | [`fluent_community/remove_medias_by_url`](#fluent-community-remove-medias-by-url) | Core <span class="edition-note">(also fired by Pro)</span> | 7 | `fluent-community-pro/app/Modules/Quiz/QuizHelper.php:187` |
@@ -77,7 +77,7 @@ Core attaches `RateLimitHandler::maybeLimitMediaUpload()`, which throws once the
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:1108` | `$user` (User) |
-| Core | `fluent-community/Modules/Mcp/Support/PostImages.php:187` | `Helper::getCurrentUser()` (mixed) |
+| Core | `fluent-community/Modules/Mcp/Support/PostImages.php:188` | `Helper::getCurrentUser()` (mixed) |
 
 ### Example
 
@@ -101,7 +101,7 @@ add_action('fluent_community/check_rate_limit/media_upload', function ($user) {
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:1613` | `$currentUser` (User) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:924` | `$user` (User) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:972` | `$user` (User) |
 | Core | `fluent-community/Modules/FeaturesHandler.php:104` | `$user` (User) |
 
 ### Example
@@ -198,7 +198,7 @@ Runs after the permission check has passed, on the local-driver path only — do
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:305` | `$document` (mixed)<br>`$forceDownload` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:331` | `$document` (mixed)<br>`$forceDownload` (mixed) |
 
 ### Example
 
@@ -228,9 +228,9 @@ Despite the name this is a request to clean up, not a notification that a delete
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:33` | `$documents` (mixed) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:172` | `$documents` (mixed) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:188` | `$deletedDocuments` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:34` | `$documents` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:180` | `$documents` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:207` | `$deletedDocuments` (mixed) |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/DocumentLibrary/Http/DocumentController.php:206` | `$media` (mixed) |
 
 ### Example
@@ -314,7 +314,7 @@ This is an action rather than a filter, and the work is done by core's `CleanupH
 | --- | --- | --- |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Quiz/QuizHelper.php:187` | `$dropped` (mixed)<br>`[ 'sub_object_id' => $lessonId, ]` (array) |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Quiz/QuizHelper.php:292` | `$deleteMediaUrls` (mixed)<br>`[ 'sub_object_id' => $lessonId, ]` (array) |
-| Core | `fluent-community/app/Http/Controllers/ProfileController.php:249` | `$deletedMedias` (mixed)<br>`array (2 keys: user_id, object_sources)` (array) |
+| Core | `fluent-community/app/Http/Controllers/ProfileController.php:250` | `$deletedMedias` (mixed)<br>`array (2 keys: user_id, object_sources)` (array) |
 | Core | `fluent-community/app/Models/BaseSpace.php:395` | `$deletePhotos` (mixed)<br>`[ 'sub_object_id' => $this->id, ]` (array) |
 | Core | `fluent-community/app/Models/SpaceGroup.php:131` | `$deletePhotos` (mixed)<br>`[ 'sub_object_id' => $this->id, ]` (array) |
 | Core | `fluent-community/app/Services/Helper.php:918` | `[ $url ]` (array)<br>`[ 'sub_object_id' => $subObjectId, ]` (array) |

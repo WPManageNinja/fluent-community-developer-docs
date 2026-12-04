@@ -46,6 +46,8 @@ A student's review of a course. Shares `fcom_posts` under `type = course_review`
 | Method | Type | Target | Notes |
 | --- | --- | --- | --- |
 | `xprofile()` | `belongsTo` | `XProfile` | Signature: `—` |
+| `reply()` | `hasOne` | `CourseReviewReply` | Signature: `—` |
+| `latestReport()` | `hasOne` | `Moderation` | Signature: `—` |
 
 ## Scopes
 

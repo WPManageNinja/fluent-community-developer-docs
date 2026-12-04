@@ -58,6 +58,8 @@ does not mean it is running.
 | `Giphy` | GIF search in the composer, rate limited per member. |
 | `Integrations` | Paymattic and the other commerce bridges that gate paid access. |
 | `LeaderBoard` | Point scoring, leaderboard periods and the ranking screens. |
+| `LearnDashMigration` | Adds quizzes, certificates, lesson drip and reviews to the free plugin's LearnDash import. |
+| `LessonDrip` | Lessons that unlock a set number of days after enrolment or on a fixed date, with their unlock emails. |
 | `Mcp` | Pro's tools on the free plugin's MCP server, handed over through `fluent_community/mcp/tools`. |
 | `MediaGallery` | A space's photo, video and audio gallery, built from what members already posted. |
 | `Pwa` | The installable progressive web app: manifest, service worker and install prompts. |

@@ -15,7 +15,7 @@ Pass `type=lists` for lists; anything else is treated as tags. For tags, each op
 - **Path:** `/profile/{username}/crm-options`
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Controller:** `CrmProfileController@getOptions`
-- **Route source:** `fluent-community-pro/app/Http/Routes/api.php:123`
+- **Route source:** `fluent-community-pro/app/Http/Routes/api.php:125`
 - **Controller source:** `fluent-community-pro/app/Http/Controllers/CrmProfileController.php`
 
 - At most 50 options come back, ordered by title, with no paging — `search` is the only way to reach anything past the first 50.

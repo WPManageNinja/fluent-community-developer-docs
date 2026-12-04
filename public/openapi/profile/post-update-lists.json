@@ -27,7 +27,7 @@
       "post": {
         "operationId": "postUpdateLists",
         "summary": "POST Post Update Lists",
-        "description": "Attaches and detaches FluentCRM lists on a member's contact.\n\nController: `CrmProfileController@updateLists`\nRoute source: `fluent-community-pro/app/Http/Routes/api.php:125`",
+        "description": "Attaches and detaches FluentCRM lists on a member's contact.\n\nController: `CrmProfileController@updateLists`\nRoute source: `fluent-community-pro/app/Http/Routes/api.php:127`",
         "tags": [
           "Profile"
         ],

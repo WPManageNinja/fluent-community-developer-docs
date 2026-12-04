@@ -27,7 +27,7 @@
       "get": {
         "operationId": "getContact",
         "summary": "GET Get Contact",
-        "description": "Returns the member's FluentCRM contact for the profile widget: status, engagement stats, lifetime value, lists and tags.\n\nController: `CrmProfileController@getContact`\nRoute source: `fluent-community-pro/app/Http/Routes/api.php:122`",
+        "description": "Returns the member's FluentCRM contact for the profile widget: status, engagement stats, lifetime value, lists and tags.\n\nController: `CrmProfileController@getContact`\nRoute source: `fluent-community-pro/app/Http/Routes/api.php:124`",
         "tags": [
           "Profile"
         ],

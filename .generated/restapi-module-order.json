@@ -131,6 +131,7 @@
     "delete-media-preview",
     "upload-video",
     "get-video-content",
+    "post-get-fluent-player-content",
     "post-update-audio-meta",
     "list-gallery-media"
   ],
@@ -279,7 +280,10 @@
     "list-available-migrations",
     "get-buddypress-migration-config",
     "start-buddypress-migration",
-    "get-buddypress-migration-status"
+    "get-buddypress-migration-status",
+    "get-courses",
+    "post-migrate-structure",
+    "post-migrate-students"
   ],
   "invitations": [
     "list-invitations",
@@ -309,10 +313,13 @@
     "list-course-reviews",
     "save-course-review",
     "delete-course-review",
+    "post-save-reply",
+    "delete-reply",
     "list-all-reviews",
     "list-reviewed-courses",
     "get-review-settings",
-    "save-review-settings"
+    "save-review-settings",
+    "post-unpublish-review"
   ],
   "certificates": [
     "get-list-templates",

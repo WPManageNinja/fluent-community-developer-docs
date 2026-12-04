@@ -27,7 +27,7 @@
       "post": {
         "operationId": "uploadDocument",
         "summary": "POST Upload Document",
-        "description": "Uploads a document file into a space document library, or — when `lesson_id` is given — attaches it directly to a course lesson.\n\nController: `DocumentController@upload`\nRoute source: `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:42`",
+        "description": "Uploads a document file into a space document library, or — when `lesson_id` is given — attaches it directly to a course lesson.\n\nController: `DocumentController@upload`\nRoute source: `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:43`",
         "tags": [
           "Documents"
         ],

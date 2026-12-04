@@ -15,7 +15,7 @@ A delta rather than a replacement: `attach_ids` and `detach_ids` are each compar
 - **Path:** `/profile/{username}/crm-contact/tags`
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Controller:** `CrmProfileController@updateTags`
-- **Route source:** `fluent-community-pro/app/Http/Routes/api.php:124`
+- **Route source:** `fluent-community-pro/app/Http/Routes/api.php:126`
 - **Controller source:** `fluent-community-pro/app/Http/Controllers/CrmProfileController.php`
 
 - Attaching a tag fires FluentCRM's own hooks, so it can start an automation.

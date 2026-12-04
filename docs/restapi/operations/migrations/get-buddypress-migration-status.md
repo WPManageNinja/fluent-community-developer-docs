@@ -15,7 +15,7 @@ Each call processes group members, posts and comments, or user profiles dependin
 - **Path:** `/migrations/buddypress/status`
 - **Edition:** Core
 - **Controller:** `BPMigrationController@getPollingStatus`
-- **Route source:** `fluent-community/Modules/Migrations/Http/migration_api.php:16`
+- **Route source:** `fluent-community/Modules/Migrations/Http/migration_api.php:18`
 - **Controller source:** `fluent-community/Modules/Migrations/Http/Controllers/BPMigrationController.php`
 
 - Requires the FluentCommunity community-admin permission (or a WordPress super admin).

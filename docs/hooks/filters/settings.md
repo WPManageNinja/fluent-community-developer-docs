@@ -5,19 +5,18 @@ description: "Settings filter hooks for FluentCommunity."
 
 # Settings Filters
 
-24 unique filter hooks currently map to this category, across 24 call sites.
+23 unique filter hooks currently map to this category, across 23 call sites.
 
 ## Hook Inventory
 
 | Hook | Edition | Call Sites | First Source |
 | --- | --- | --- | --- |
-| [`fluent_community/{scope}_color`](#fluent-community-scope-color) | Core | 1 | `fluent-community/app/Functions/Utility.php:1768` |
+| [`fluent_community/{scope}_color`](#fluent-community-scope-color) | Core | 1 | `fluent-community/app/Functions/Utility.php:1779` |
 | [`fluent_community/color_config_api_response`](#fluent-community-color-config-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/SettingController.php:618` |
-| [`fluent_community/color_schmea_config`](#fluent-community-color-schmea-config) | Core | 1 | `fluent-community/app/Functions/Utility.php:1712` |
+| [`fluent_community/color_schmea_config`](#fluent-community-color-schmea-config) | Core | 1 | `fluent-community/app/Functions/Utility.php:1723` |
 | [`fluent_community/crm_tagging_config_api_response`](#fluent-community-crm-tagging-config-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/SettingController.php:733` |
 | [`fluent_community/customization_settings`](#fluent-community-customization-settings) | Core | 1 | `fluent-community/app/Functions/Utility.php:316` |
 | [`fluent_community/customization_settings_api_response`](#fluent-community-customization-settings-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/SettingController.php:488` |
-| [`fluent_community/email_settings_api_response`](#fluent-community-email-settings-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/AdminController.php:269` |
 | [`fluent_community/features_api_response`](#fluent-community-features-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/SettingController.php:37` |
 | [`fluent_community/general_settings_api_response`](#fluent-community-general-settings-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/AdminController.php:41` |
 | [`fluent_community/has_color_scheme`](#fluent-community-has-color-scheme) | Core | 1 | `fluent-community/app/Services/Helper.php:169` |
@@ -34,7 +33,7 @@ description: "Settings filter hooks for FluentCommunity."
 | [`fluent_community/pwa/orientation`](#fluent-community-pwa-orientation) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Pwa/PwaHelper.php:136` |
 | [`fluent_community/pwa/theme_color`](#fluent-community-pwa-theme-color) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Pwa/PwaHelper.php:296` |
 | [`fluent_community/storage_settings_response`](#fluent-community-storage-settings-response) | Core | 1 | `fluent-community/app/Http/Controllers/AdminController.php:366` |
-| [`fluent_community/suggested_colors`](#fluent-community-suggested-colors) | Core | 1 | `fluent-community/app/Functions/Utility.php:1822` |
+| [`fluent_community/suggested_colors`](#fluent-community-suggested-colors) | Core | 1 | `fluent-community/app/Functions/Utility.php:1833` |
 
 <a id="fluent-community-scope-color"></a>
 
@@ -59,7 +58,7 @@ Two scopes are used in the shipped code: `theme`, which resolves the primary but
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Functions/Utility.php:1768` | `$color` (mixed) |
+| Core | `fluent-community/app/Functions/Utility.php:1779` | `$color` (mixed) |
 
 ### Example
 
@@ -131,7 +130,7 @@ The hook name contains a typo — "schmea" — that has to be reproduced exactly
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Functions/Utility.php:1712` | `array (5 keys: light_schema, dark_schema, light_config, …)` (array)<br>`$context` (mixed) |
+| Core | `fluent-community/app/Functions/Utility.php:1723` | `array (5 keys: light_schema, dark_schema, light_config, …)` (array)<br>`$context` (mixed) |
 
 ### Example
 
@@ -247,42 +246,6 @@ add_filter('fluent_community/customization_settings_api_response', function ($da
 ```
 
 **Related:** [`fluent_community/customization_settings`](#fluent-community-customization-settings)
-
-<a id="fluent-community-email-settings-api-response"></a>
-
-## `fluent_community/email_settings_api_response`
-
-- **Type:** filter
-- **Edition:** Core
-- **Call sites:** 1
-- **When it fires:** Filters the email notification settings screen payload.
-
-When no email logo has been set, the general site logo is added as `global_logo` so the form can preview a fallback — the two are distinct keys and only `logo` is saved. Note that changing the digest day or time through the save endpoint unschedules every pending digest run, so a callback that rewrites those values has a side effect on Action Scheduler.
-
-### Parameters
-
-| # | Name | Type | Description |
-| --- | --- | --- | --- |
-| 1 | `$data` | `array` | A single `email_settings` key. |
-| 2 | `$requestData` | `array` | The full request payload. |
-
-**Return:** `array` — the response body.
-
-### Call Sites
-
-| Edition | Source | Parameters |
-| --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/AdminController.php:269` | `$data` (mixed)<br>`$request->all()` (array) |
-
-### Example
-
-```php
-add_filter('fluent_community/email_settings_api_response', function ($data, $requestData) {
-    return $data;
-}, 10, 2);
-```
-
-**Related:** [`fluent_community/verified_email_senders`](/hooks/filters/notifications#fluent-community-verified-email-senders)
 
 <a id="fluent-community-features-api-response"></a>
 
@@ -827,7 +790,7 @@ The defaults come from the active theme's `editor-color-palette` support, with C
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Functions/Utility.php:1822` | `$colors` (mixed) |
+| Core | `fluent-community/app/Functions/Utility.php:1833` | `$colors` (mixed) |
 
 ### Example
 

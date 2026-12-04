@@ -5,29 +5,30 @@ description: "Courses action hooks for FluentCommunity."
 
 # Courses Actions
 
-43 unique action hooks currently map to this category, across 63 call sites.
+44 unique action hooks currently map to this category, across 65 call sites.
 
 ## Hook Inventory
 
 | Hook | Edition | Call Sites | First Source |
 | --- | --- | --- | --- |
-| [`fluent_community/course`](#fluent-community-course) | Core | 2 | `fluent-community/app/Http/Controllers/ProfileController.php:743` |
-| [`fluent_community/course_review/created`](#fluent-community-course-review-created) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Services/CourseReviewService.php:306` |
-| [`fluent_community/course_review/deleted`](#fluent-community-course-review-deleted) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/CourseReviewService.php:507` |
-| [`fluent_community/course_review/updated`](#fluent-community-course-review-updated) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Services/CourseReviewService.php:306` |
+| [`fluent_community/course`](#fluent-community-course) | Core | 2 | `fluent-community/app/Http/Controllers/ProfileController.php:749` |
+| [`fluent_community/course_review/created`](#fluent-community-course-review-created) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Services/CourseReviewService.php:320` |
+| [`fluent_community/course_review/deleted`](#fluent-community-course-review-deleted) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/CourseReviewService.php:643` |
+| [`fluent_community/course_review/replied`](#fluent-community-course-review-replied) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/CourseReviewService.php:565` |
+| [`fluent_community/course_review/updated`](#fluent-community-course-review-updated) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Services/CourseReviewService.php:320` |
 | [`fluent_community/course/{courseType}/unschedule_notification`](#fluent-community-course-courseType-unschedule-notification) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Hooks/Handlers/CourseEmailNotificationHandler.php:125` |
 | [`fluent_community/course/{prevType}/unschedule_notification`](#fluent-community-course-prevType-unschedule-notification) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Hooks/Handlers/CourseEmailNotificationHandler.php:115` |
 | [`fluent_community/course/before_create`](#fluent-community-course-before-create) | Core | 2 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:149` |
 | [`fluent_community/course/before_delete`](#fluent-community-course-before-delete) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:438` |
-| [`fluent_community/course/before_progress_reset`](#fluent-community-course-before-progress-reset) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:682` |
-| [`fluent_community/course/completed`](#fluent-community-course-completed) | Core | 2 | `fluent-community/Modules/Course/Services/CourseHelper.php:658` |
+| [`fluent_community/course/before_progress_reset`](#fluent-community-course-before-progress-reset) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:684` |
+| [`fluent_community/course/completed`](#fluent-community-course-completed) | Core | 2 | `fluent-community/Modules/Course/Services/CourseHelper.php:660` |
 | [`fluent_community/course/created`](#fluent-community-course-created) | Core | 2 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:184` |
 | [`fluent_community/course/deleted`](#fluent-community-course-deleted) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:471` |
 | [`fluent_community/course/enrolled`](#fluent-community-course-enrolled) | Core | 3 | `fluent-community/app/Services/Helper.php:2495` |
-| [`fluent_community/course/enrollment_scheduled`](#fluent-community-course-enrollment-scheduled) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:125` |
-| [`fluent_community/course/lesson_completed`](#fluent-community-course-lesson-completed) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:591` |
-| [`fluent_community/course/lesson_marked_incomplete`](#fluent-community-course-lesson-marked-incomplete) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:570` |
-| [`fluent_community/course/progress_reset`](#fluent-community-course-progress-reset) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:703` |
+| [`fluent_community/course/enrollment_scheduled`](#fluent-community-course-enrollment-scheduled) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:126` |
+| [`fluent_community/course/lesson_completed`](#fluent-community-course-lesson-completed) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:593` |
+| [`fluent_community/course/lesson_marked_incomplete`](#fluent-community-course-lesson-marked-incomplete) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:572` |
+| [`fluent_community/course/progress_reset`](#fluent-community-course-progress-reset) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:705` |
 | [`fluent_community/course/published`](#fluent-community-course-published) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:354` |
 | [`fluent_community/course/scheduled_enrollment_removed`](#fluent-community-course-scheduled-enrollment-removed) | Core | 1 | `fluent-community/app/Services/Helper.php:2564` |
 | [`fluent_community/course/scheduled/init_notification`](#fluent-community-course-scheduled-init-notification) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Hooks/Handlers/CourseEmailNotificationHandler.php:228` |
@@ -37,23 +38,23 @@ description: "Courses action hooks for FluentCommunity."
 | [`fluent_community/course/structured/send_notification_async`](#fluent-community-course-structured-send-notification-async) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Hooks/Handlers/CourseEmailNotificationHandler.php:154` |
 | [`fluent_community/course/structured/unschedule_notification`](#fluent-community-course-structured-unschedule-notification) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Hooks/Handlers/CourseEmailNotificationHandler.php:237` |
 | [`fluent_community/course/student_left`](#fluent-community-course-student-left) | Core | 1 | `fluent-community/app/Services/Helper.php:2583` |
-| [`fluent_community/course/topic_completed`](#fluent-community-course-topic-completed) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:608` |
+| [`fluent_community/course/topic_completed`](#fluent-community-course-topic-completed) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:610` |
 | [`fluent_community/course/update_meta_settings_{metaProvider}`](#fluent-community-course-update-meta-settings-metaProvider) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:368` |
 | [`fluent_community/course/updated`](#fluent-community-course-updated) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:352` |
-| [`fluent_community/course/welcome_banner_updated`](#fluent-community-course-welcome-banner-updated) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:549` |
-| [`fluent_community/lesson/additional_media_updated`](#fluent-community-lesson-additional-media-updated) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1218` |
+| [`fluent_community/course/welcome_banner_updated`](#fluent-community-course-welcome-banner-updated) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:574` |
+| [`fluent_community/lesson/additional_media_updated`](#fluent-community-lesson-additional-media-updated) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1226` |
 | [`fluent_community/lesson/before_deleted`](#fluent-community-lesson-before-deleted) | Core | 3 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:457` |
 | [`fluent_community/lesson/created`](#fluent-community-lesson-created) | Core | 4 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:422` |
-| [`fluent_community/lesson/duplicated`](#fluent-community-lesson-duplicated) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1371` |
-| [`fluent_community/lesson/published`](#fluent-community-lesson-published) | Core | 2 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1214` |
-| [`fluent_community/lesson/updated`](#fluent-community-lesson-updated) | Core | 2 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1211` |
+| [`fluent_community/lesson/duplicated`](#fluent-community-lesson-duplicated) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1409` |
+| [`fluent_community/lesson/published`](#fluent-community-lesson-published) | Core | 2 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1222` |
+| [`fluent_community/lesson/updated`](#fluent-community-lesson-updated) | Core | 3 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:842` |
 | [`fluent_community/lesson/video_watched`](#fluent-community-lesson-video-watched) | Core | 1 | `fluent-community/Modules/Course/Services/LessonVideoGateService.php:158` |
-| [`fluent_community/quiz/graded`](#fluent-community-quiz-graded) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:357` |
-| [`fluent_community/quiz/submitted`](#fluent-community-quiz-submitted) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:264` |
+| [`fluent_community/quiz/graded`](#fluent-community-quiz-graded) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:369` |
+| [`fluent_community/quiz/submitted`](#fluent-community-quiz-submitted) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:276` |
 | [`fluent_community/section/before_deleted`](#fluent-community-section-before-deleted) | Core | 2 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:454` |
 | [`fluent_community/section/created`](#fluent-community-section-created) | Core | 3 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:412` |
-| [`fluent_community/section/reactions_count_updated`](#fluent-community-section-reactions-count-updated) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:968` |
-| [`fluent_community/section/scheduled_at_updated`](#fluent-community-section-scheduled-at-updated) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:965` |
+| [`fluent_community/section/reactions_count_updated`](#fluent-community-section-reactions-count-updated) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:976` |
+| [`fluent_community/section/scheduled_at_updated`](#fluent-community-section-scheduled-at-updated) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:973` |
 
 <a id="fluent-community-course"></a>
 
@@ -76,7 +77,7 @@ Fired with `do_action_ref_array()`, so a callback declared as `function (&$cours
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ProfileController.php:743` | `&$course` (Course) |
+| Core | `fluent-community/app/Http/Controllers/ProfileController.php:749` | `&$course` (Course) |
 | Core | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:96` | `&$course` (Course) |
 
 ### Example
@@ -110,8 +111,8 @@ It marks a review going live, not a student pressing save. A review held by cont
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:306` | `$review` (mixed)<br>`$course` (Course) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:608` | `$review` (mixed)<br>`Course::find($review->space_id)` (int) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:320` | `$review` (mixed)<br>`$course` (Course) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:756` | `$review` (mixed)<br>`Course::find($review->space_id)` (int) |
 
 ### Example
 
@@ -143,7 +144,7 @@ By the time it runs the row is gone, its moderation reports are gone and the cou
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:507` | `$review` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:643` | `$review` (mixed) |
 
 ### Example
 
@@ -153,6 +154,39 @@ add_action('fluent_community/course_review/deleted', function ($review) {
 ```
 
 **Related:** [`fluent_community/course_review/created`](#fluent-community-course-review-created) · [`fluent_community/member/content_purged`](/hooks/actions/members#fluent-community-member-content-purged)
+
+<a id="fluent-community-course-review-replied"></a>
+
+## `fluent_community/course_review/replied`
+
+- **Type:** action
+- **Edition:** <span class="pro-badge">PRO</span>
+- **Call sites:** 1
+- **When it fires:** Fires when a course admin's reply to a review is saved for the first time.
+
+A review holds one reply, so a second save edits the existing reply and this action does not fire again. The action fires after the course lock is released, which means the reply row is written and readable. A deleted reply fires nothing.
+
+### Parameters
+
+| # | Name | Type | Description |
+| --- | --- | --- | --- |
+| 1 | `$review` | `\FluentCommunityPro\App\Modules\CourseReview\Models\CourseReview` | — |
+| 2 | `$course` | `\FluentCommunity\Modules\Course\Model\Course` | — |
+
+### Call Sites
+
+| Edition | Source | Parameters |
+| --- | --- | --- |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:565` | `$review` (mixed)<br>`$course` (Course) |
+
+### Example
+
+```php
+add_action('fluent_community/course_review/replied', function ($review, $course) {
+}, 10, 2);
+```
+
+**Related:** [`fluent_community/course_review/created`](#fluent-community-course-review-created) · [`fluent_community/course_review/updated`](#fluent-community-course-review-updated)
 
 <a id="fluent-community-course-review-updated"></a>
 
@@ -176,8 +210,8 @@ One student edit can produce no event or one, at an unpredictable time: an edit 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:306` | `$review` (mixed)<br>`$course` (Course) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:608` | `$review` (mixed)<br>`Course::find($review->space_id)` (int) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:320` | `$review` (mixed)<br>`$course` (Course) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:756` | `$review` (mixed)<br>`Course::find($review->space_id)` (int) |
 
 ### Example
 
@@ -341,7 +375,7 @@ The completion and course-completed rows still exist here, so this is the point 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:682` | `$course` (Course)<br>`$userId` (int) |
+| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:684` | `$course` (Course)<br>`$userId` (int) |
 
 ### Example
 
@@ -374,8 +408,8 @@ Evaluated after each lesson completion and backed by a `course_completed` activi
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:658` | `$course` (Course)<br>`$userId` (int) |
-| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:670` | `$course` (Course)<br>`$userId` (int) |
+| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:660` | `$course` (Course)<br>`$userId` (int) |
+| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:672` | `$course` (Course)<br>`$userId` (int) |
 
 ### Example
 
@@ -477,7 +511,7 @@ The course equivalent of `fluent_community/space/joined`; courses never fire the
 | --- | --- | --- |
 | Core | `fluent-community/app/Services/Helper.php:2495` | `$space` (Space)<br>`$userId` (int)<br>`$by` (mixed)<br>`$exist` (mixed) |
 | Core | `fluent-community/app/Services/Helper.php:2519` | `$space` (Space)<br>`$userId` (int)<br>`$by` (mixed)<br>`$created` (mixed) |
-| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:180` | `$course` (Course)<br>`(int) $enrollment->user_id` (int)<br>`$by` (mixed)<br>`$enrollment` (mixed) |
+| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:181` | `$course` (Course)<br>`(int) $enrollment->user_id` (int)<br>`$by` (mixed)<br>`$enrollment` (mixed) |
 
 ### Example
 
@@ -513,7 +547,7 @@ The enrollment row is written by the time this runs, with its status set to sche
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:125` | `$course` (Course)<br>`$userId` (int)<br>`$startsAt` (mixed)<br>`$by` (mixed)<br>`$existing` (mixed) |
+| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:126` | `$course` (Course)<br>`$userId` (int)<br>`$startsAt` (mixed)<br>`$by` (mixed)<br>`$existing` (mixed) |
 
 ### Example
 
@@ -546,7 +580,7 @@ Tied to the creation of the completion record, not to the act of marking complet
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:591` | `$lesson` (CourseLesson)<br>`$userId` (int) |
+| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:593` | `$lesson` (CourseLesson)<br>`$userId` (int) |
 
 ### Example
 
@@ -579,7 +613,7 @@ The completion row is kept and its `type` flipped to `incomplete` rather than de
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:570` | `$lesson` (CourseLesson)<br>`$userId` (int) |
+| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:572` | `$lesson` (CourseLesson)<br>`$userId` (int) |
 
 ### Example
 
@@ -612,7 +646,7 @@ Only reached when the delete transaction succeeded. Both `completed` and `incomp
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:703` | `$course` (Course)<br>`$userId` (int) |
+| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:705` | `$course` (Course)<br>`$userId` (int) |
 
 ### Example
 
@@ -750,7 +784,7 @@ Queued in the `fluent-community` group for the section's release moment, convert
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/CourseEmailNotificationHandler.php:186` | No parameters |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/CourseEmailNotificationHandler.php:320` | No parameters |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/CourseEmailNotificationHandler.php:323` | No parameters |
 
 ### Example
 
@@ -957,7 +991,7 @@ Evaluated inside the lesson-completion routine, immediately after `fluent_commun
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:608` | `$topic` (mixed)<br>`$userId` (int)<br>`$lesson` (CourseLesson) |
+| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:610` | `$topic` (mixed)<br>`$userId` (int)<br>`$lesson` (CourseLesson) |
 
 ### Example
 
@@ -1057,7 +1091,7 @@ Runs once the settings are persisted, so it is the right place to bust a cache. 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:549` | `$course` (Course)<br>`$settings` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:574` | `$course` (Course)<br>`$settings` (mixed) |
 
 ### Example
 
@@ -1091,7 +1125,7 @@ Fires on every save of the lesson editor, including ones where nothing changed a
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1218` | `$request->all()` (array)<br>`$lesson` (CourseLesson)<br>`$updateData` (mixed) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1226` | `$request->all()` (array)<br>`$lesson` (CourseLesson)<br>`$updateData` (mixed) |
 
 ### Example
 
@@ -1124,8 +1158,8 @@ Fires from three places: deleting a single lesson, deleting a section (once per 
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:457` | `$courseLesson` (CourseLesson) |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1044` | `$lesson` (CourseLesson) |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1311` | `$lesson` (CourseLesson) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1052` | `$lesson` (CourseLesson) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1349` | `$lesson` (CourseLesson) |
 
 ### Example
 
@@ -1149,9 +1183,9 @@ add_action('fluent_community/lesson/before_deleted', function ($lesson) {
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:422` | `$newLesson` (CourseLesson)<br>`$newTopic` (mixed) |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1016` | `$newLesson` (CourseLesson)<br>`$newSection` (mixed) |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1130` | `$lesson` (CourseLesson)<br>`$topic` (mixed) |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1370` | `$newLesson` (CourseLesson)<br>`$newLesson->topic` (mixed) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1024` | `$newLesson` (CourseLesson)<br>`$newSection` (mixed) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1138` | `$lesson` (CourseLesson)<br>`$topic` (mixed) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1408` | `$newLesson` (CourseLesson)<br>`$newLesson->topic` (mixed) |
 
 ### Example
 
@@ -1182,7 +1216,7 @@ The copy is a full `replicate()` with a fresh slug, a unique "(Copy)" title and 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1371` | `$newLesson` (CourseLesson)<br>`$lesson` (CourseLesson) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1409` | `$newLesson` (CourseLesson)<br>`$lesson` (CourseLesson) |
 
 ### Example
 
@@ -1205,8 +1239,8 @@ add_action('fluent_community/lesson/duplicated', function ($newLesson, $lesson) 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1214` | `$lesson` (CourseLesson) |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1292` | `$lesson` (CourseLesson) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1222` | `$lesson` (CourseLesson) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1330` | `$lesson` (CourseLesson) |
 
 ### Example
 
@@ -1221,7 +1255,7 @@ add_action('fluent_community/lesson/published', function ($lesson) {
 
 - **Type:** action
 - **Edition:** Core
-- **Call sites:** 2
+- **Call sites:** 3
 - **When it fires:** Fires after a lesson is saved from the admin editor with at least one changed column.
 
 Guarded by a dirty check, so a save that changes nothing is silent — but note the companion action `fluent_community/lesson/additional_media_updated` fires unconditionally straight after, even on a no-op save. The third argument saves you comparing statuses yourself: it is `true` only when this save moved the lesson to `published` from something else.
@@ -1238,8 +1272,9 @@ Guarded by a dirty check, so a save that changes nothing is silent — but note 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1211` | `$lesson` (CourseLesson)<br>`$dirtyFields` (mixed)<br>`$isNewlyPublished` (mixed) |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1289` | `$lesson` (CourseLesson)<br>`$dirtyFields` (mixed)<br>`$isNewlyPublished` (mixed) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:842` | `$lesson` (CourseLesson)<br>`$dirtyFields` (mixed)<br>`false` (bool) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1219` | `$lesson` (CourseLesson)<br>`$dirtyFields` (mixed)<br>`$isNewlyPublished` (mixed) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1327` | `$lesson` (CourseLesson)<br>`$dirtyFields` (mixed)<br>`$isNewlyPublished` (mixed) |
 
 ### Example
 
@@ -1306,7 +1341,7 @@ It fires on the transition only: the result row is saved with its new answers, s
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:357` | `$result` (mixed)<br>`$quiz` (mixed)<br>`get_current_user_id()` (int) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:369` | `$result` (mixed)<br>`$quiz` (mixed)<br>`get_current_user_id()` (int) |
 
 ### Example
 
@@ -1340,7 +1375,7 @@ Fires on every submission, including re-attempts — the attempt counter lives i
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:264` | `$quizResult` (mixed)<br>`$user` (User)<br>`$quiz` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:276` | `$quizResult` (mixed)<br>`$user` (User)<br>`$quiz` (mixed) |
 
 ### Example
 
@@ -1373,7 +1408,7 @@ Ordering differs between the two call sites. Deleting a course fires this before
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:454` | `$courseTopic` (mixed) |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1034` | `$topic` (mixed) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1042` | `$topic` (mixed) |
 
 ### Example
 
@@ -1397,8 +1432,8 @@ add_action('fluent_community/section/before_deleted', function ($section) {
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:412` | `$newTopic` (mixed)<br>`$newCourse` (Course) |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:867` | `$section` (mixed)<br>`$course` (Course) |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1005` | `$newSection` (mixed)<br>`$toCourse` (Course) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:872` | `$section` (mixed)<br>`$course` (Course) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1013` | `$newSection` (mixed)<br>`$toCourse` (Course) |
 
 ### Example
 
@@ -1429,7 +1464,7 @@ Nothing to do with reactions. Structured courses release each section a number o
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:968` | `$course` (Course)<br>`$topic` (mixed) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:976` | `$course` (Course)<br>`$topic` (mixed)<br>`$prevTopic` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -1462,7 +1497,7 @@ Gated on `isDirty('scheduled_at')`, so it only fires when the date actually move
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:965` | `$course` (Course)<br>`$topic` (mixed) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:973` | `$course` (Course)<br>`$topic` (mixed)<br>`$prevTopic` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 

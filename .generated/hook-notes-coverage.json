@@ -1,8 +1,8 @@
 {
   "action/feeds": {
-    "hooks": 24,
-    "callSites": 44,
-    "documented": 23
+    "hooks": 22,
+    "callSites": 40,
+    "documented": 21
   },
   "action/comments": {
     "hooks": 19,
@@ -25,14 +25,19 @@
     "documented": 21
   },
   "action/courses": {
-    "hooks": 43,
-    "callSites": 63,
-    "documented": 40
+    "hooks": 44,
+    "callSites": 65,
+    "documented": 41
   },
   "action/notifications": {
-    "hooks": 4,
-    "callSites": 6,
-    "documented": 4
+    "hooks": 1,
+    "callSites": 1,
+    "documented": 1
+  },
+  "action/emails": {
+    "hooks": 5,
+    "callSites": 9,
+    "documented": 5
   },
   "action/media": {
     "hooks": 11,
@@ -46,13 +51,18 @@
   },
   "action/moderation": {
     "hooks": 8,
-    "callSites": 17,
+    "callSites": 19,
     "documented": 8
   },
   "action/integrations": {
     "hooks": 9,
     "callSites": 10,
     "documented": 9
+  },
+  "action/migrations": {
+    "hooks": 4,
+    "callSites": 4,
+    "documented": 2
   },
   "action/rendering": {
     "hooks": 46,
@@ -70,14 +80,14 @@
     "documented": 9
   },
   "action/miscellaneous": {
-    "hooks": 3,
-    "callSites": 3,
+    "hooks": 1,
+    "callSites": 1,
     "documented": 0
   },
   "filter/feeds": {
-    "hooks": 39,
-    "callSites": 46,
-    "documented": 37
+    "hooks": 40,
+    "callSites": 47,
+    "documented": 38
   },
   "filter/comments": {
     "hooks": 14,
@@ -100,14 +110,19 @@
     "documented": 38
   },
   "filter/courses": {
-    "hooks": 48,
-    "callSites": 49,
-    "documented": 44
+    "hooks": 47,
+    "callSites": 48,
+    "documented": 43
   },
   "filter/notifications": {
-    "hooks": 20,
-    "callSites": 22,
-    "documented": 14
+    "hooks": 7,
+    "callSites": 7,
+    "documented": 3
+  },
+  "filter/emails": {
+    "hooks": 31,
+    "callSites": 33,
+    "documented": 29
   },
   "filter/media": {
     "hooks": 26,
@@ -134,15 +149,20 @@
     "callSites": 10,
     "documented": 10
   },
+  "filter/migrations": {
+    "hooks": 5,
+    "callSites": 5,
+    "documented": 5
+  },
   "filter/rendering": {
-    "hooks": 43,
-    "callSites": 45,
-    "documented": 38
+    "hooks": 44,
+    "callSites": 46,
+    "documented": 39
   },
   "filter/settings": {
-    "hooks": 24,
-    "callSites": 24,
-    "documented": 21
+    "hooks": 23,
+    "callSites": 23,
+    "documented": 20
   },
   "filter/insights": {
     "hooks": 9,
@@ -155,13 +175,13 @@
     "documented": 9
   },
   "filter/admin": {
-    "hooks": 1,
-    "callSites": 1,
-    "documented": 1
+    "hooks": 2,
+    "callSites": 2,
+    "documented": 2
   },
   "filter/miscellaneous": {
-    "hooks": 26,
-    "callSites": 30,
-    "documented": 17
+    "hooks": 25,
+    "callSites": 29,
+    "documented": 16
   }
 }

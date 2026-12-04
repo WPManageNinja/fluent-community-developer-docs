@@ -72,6 +72,10 @@
         "link": "/database/models/course-review"
       },
       {
+        "text": "CourseReviewReply",
+        "link": "/database/models/course-review-reply"
+      },
+      {
         "text": "Certificate",
         "link": "/database/models/certificate"
       },

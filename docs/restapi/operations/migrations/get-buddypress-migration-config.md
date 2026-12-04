@@ -15,7 +15,7 @@ Returns everything the migration wizard needs before it starts: the BuddyPress g
 - **Path:** `/migrations/buddypress/config`
 - **Edition:** Core
 - **Controller:** `BPMigrationController@getMigrationConfig`
-- **Route source:** `fluent-community/Modules/Migrations/Http/migration_api.php:14`
+- **Route source:** `fluent-community/Modules/Migrations/Http/migration_api.php:16`
 - **Controller source:** `fluent-community/Modules/Migrations/Http/Controllers/BPMigrationController.php`
 
 - Requires the FluentCommunity community-admin permission (or a WordPress super admin).

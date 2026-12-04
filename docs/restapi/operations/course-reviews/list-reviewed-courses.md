@@ -15,7 +15,7 @@ Built from the stored rating summaries rather than from the reviews themselves, 
 - **Path:** `/admin/course-reviews/courses`
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Controller:** `FluentCommunityPro\App\Modules\CourseReview\Http\Controllers\CourseReviewAdminController@getCourses`
-- **Route source:** `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:16`
+- **Route source:** `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:18`
 
 - The breakdown is returned whatever the course's own display setting says, because this is an admin view.
 - Paging happens in PHP over the whole in-scope set, so this is not a cheap endpoint on a site with many courses.

@@ -14,9 +14,9 @@ description: "Media filter hooks for FluentCommunity."
 | [`fluent_community/convert_image_to_webp`](#fluent-community-convert-image-to-webp) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:996` |
 | [`fluent_community/generated_upload_file_name`](#fluent-community-generated-upload-file-name) | Core | 1 | `fluent-community/app/Services/Libs/FileSystem.php:240` |
 | [`fluent_community/handle_remove_bulk_media`](#fluent-community-handle-remove-bulk-media) | Core | 2 | `fluent-community/app/Hooks/Handlers/CleanupHandler.php:152` |
-| [`fluent_community/has_inline_image_upload`](#fluent-community-has-inline-image-upload) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:549` |
-| [`fluent_community/has_video_embeder`](#fluent-community-has-video-embeder) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:548` |
-| [`fluent_community/media_limit_exempt`](#fluent-community-media-limit-exempt) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:170` |
+| [`fluent_community/has_inline_image_upload`](#fluent-community-has-inline-image-upload) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:554` |
+| [`fluent_community/has_video_embeder`](#fluent-community-has-video-embeder) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:553` |
+| [`fluent_community/media_limit_exempt`](#fluent-community-media-limit-exempt) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:206` |
 | [`fluent_community/media_public_url_{this}`](#fluent-community-media-public-url-this) | Core | 1 | `fluent-community/app/Models/Media.php:139` |
 | [`fluent_community/media_signed_public_url_{this}`](#fluent-community-media-signed-public-url-this) | Core | 1 | `fluent-community/app/Models/Media.php:144` |
 | [`fluent_community/media_upload_data`](#fluent-community-media-upload-data) | Core <span class="edition-note">(also fired by Pro)</span> | 4 | `fluent-community-pro/app/Modules/DocumentLibrary/Http/DocumentController.php:263` |
@@ -29,7 +29,7 @@ description: "Media filter hooks for FluentCommunity."
 | [`fluent_community/rate_limit/giphy_per_minute`](#fluent-community-rate-limit-giphy-per-minute) | Core | 1 | `fluent-community/app/Hooks/Handlers/RateLimitHandler.php:92` |
 | [`fluent_community/rate_limit/media_upload_per_minute`](#fluent-community-rate-limit-media-upload-per-minute) | Core | 1 | `fluent-community/app/Hooks/Handlers/RateLimitHandler.php:66` |
 | [`fluent_community/rate_limit/oembed_per_minute`](#fluent-community-rate-limit-oembed-per-minute) | Core | 1 | `fluent-community/app/Hooks/Handlers/RateLimitHandler.php:79` |
-| [`fluent_community/space_document_title_label`](#fluent-community-space-document-title-label) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:59` |
+| [`fluent_community/space_document_title_label`](#fluent-community-space-document-title-label) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:60` |
 | [`fluent_community/space_media_title_label`](#fluent-community-space-media-title-label) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/MediaGallery/MediaGalleryModule.php:32` |
 | [`fluent_community/space_media/api_response`](#fluent-community-space-media-api-response) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/MediaGallery/Http/MediaGalleryController.php:53` |
 | [`fluent_community/space_media/query`](#fluent-community-space-media-query) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/MediaGallery/Services/MediaGalleryService.php:148` |
@@ -170,7 +170,7 @@ A string flag, not a boolean: it surfaces as `features.has_inline_image_upload` 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:549` | `'yes'` (string) |
+| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:554` | `'yes'` (string) |
 
 ### Example
 
@@ -205,7 +205,7 @@ Surfaces as `features.video_embeder` in `portal_vars` and defaults to `true`. Th
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:548` | `true` (bool) |
+| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:553` | `true` (bool) |
 
 ### Example
 
@@ -241,7 +241,7 @@ The default exempts site administrators and community moderators. Returning anyt
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/FeedsHelper.php:170` | `$isExempt` (mixed)<br>`$user` (User) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:206` | `$isExempt` (mixed)<br>`$user` (User) |
 
 ### Example
 
@@ -390,7 +390,7 @@ Paired with `fluent_community/media_upload_max_file_unit`, which supplies `MB` o
 | --- | --- | --- |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:1144` | `100` (int) |
 | Core | `fluent-community/app/Services/UploadHelper.php:47` | `$options['max_size']` (array) |
-| Core | `fluent-community/Modules/Mcp/Support/PostImages.php:342` | `100` (int) |
+| Core | `fluent-community/Modules/Mcp/Support/PostImages.php:343` | `100` (int) |
 
 ### Example
 
@@ -427,7 +427,7 @@ Compared case-insensitively against `MB` and `GB`; anything else is treated as k
 | --- | --- | --- |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:1143` | `'MB'` (string) |
 | Core | `fluent-community/app/Services/UploadHelper.php:46` | `$options['size_unit']` (array) |
-| Core | `fluent-community/Modules/Mcp/Support/PostImages.php:341` | `'MB'` (string) |
+| Core | `fluent-community/Modules/Mcp/Support/PostImages.php:342` | `'MB'` (string) |
 
 ### Example
 
@@ -701,7 +701,7 @@ Only reached for spaces whose permissions grant can_view_documents, i.e. where t
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:59` | `__('Documents', 'fluent-community-pro')` (mixed)<br>`$space` (Space) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:60` | `__('Documents', 'fluent-community-pro')` (mixed)<br>`$space` (Space) |
 
 ### Example
 
@@ -907,7 +907,7 @@ Applied at two upload entry points whose defaults are not identical: `FeedsContr
 | --- | --- | --- |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:1115` | `array (6 items)` (array) |
 | Core | `fluent-community/app/Services/UploadHelper.php:35` | `array (7 items)` (array) |
-| Core | `fluent-community/Modules/Mcp/Support/PostImages.php:214` | `self::IMAGE_TYPES` (mixed) |
+| Core | `fluent-community/Modules/Mcp/Support/PostImages.php:215` | `self::IMAGE_TYPES` (mixed) |
 
 ### Example
 

@@ -27,7 +27,7 @@
       "get": {
         "operationId": "listAllReviews",
         "summary": "GET List All Reviews",
-        "description": "Lists reviews across the courses the calling admin manages, for the moderation screen.\n\nController: `FluentCommunityPro\\App\\Modules\\CourseReview\\Http\\Controllers\\CourseReviewAdminController@getReviews`\nRoute source: `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:15`",
+        "description": "Lists reviews across the courses the calling admin manages, for the moderation screen.\n\nController: `FluentCommunityPro\\App\\Modules\\CourseReview\\Http\\Controllers\\CourseReviewAdminController@getReviews`\nRoute source: `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:17`",
         "tags": [
           "Course Reviews"
         ],

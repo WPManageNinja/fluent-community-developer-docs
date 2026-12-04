@@ -15,7 +15,7 @@ Reading needs both community administrator rights and FluentCRM's own read permi
 - **Path:** `/profile/{username}/crm-contact`
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Controller:** `CrmProfileController@getContact`
-- **Route source:** `fluent-community-pro/app/Http/Routes/api.php:122`
+- **Route source:** `fluent-community-pro/app/Http/Routes/api.php:124`
 - **Controller source:** `fluent-community-pro/app/Http/Controllers/CrmProfileController.php`
 
 - The route only exists when FluentCRM is installed; without it the call is a plain 404.

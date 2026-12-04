@@ -5,24 +5,25 @@ description: "Feeds filter hooks for FluentCommunity."
 
 # Feeds Filters
 
-39 unique filter hooks currently map to this category, across 46 call sites.
+40 unique filter hooks currently map to this category, across 47 call sites.
 
 ## Hook Inventory
 
 | Hook | Edition | Call Sites | First Source |
 | --- | --- | --- | --- |
 | [`fluent_community/bookmarks_api_response`](#fluent-community-bookmarks-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:278` |
-| [`fluent_community/create_post_default_space`](#fluent-community-create-post-default-space) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:778` |
+| [`fluent_community/create_post_default_space`](#fluent-community-create-post-default-space) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:792` |
 | [`fluent_community/disable_duplicate_post_check`](#fluent-community-disable-duplicate-post-check) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:896` |
-| [`fluent_community/disable_self_post_react`](#fluent-community-disable-self-post-react) | Core | 1 | `fluent-community/app/Http/Controllers/ReactionController.php:110` |
+| [`fluent_community/disable_self_post_react`](#fluent-community-disable-self-post-react) | Core | 1 | `fluent-community/app/Http/Controllers/ReactionController.php:117` |
 | [`fluent_community/feed_api_response`](#fluent-community-feed-api-response) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:183` |
-| [`fluent_community/feed_general_config`](#fluent-community-feed-general-config) | Core | 2 | `fluent-community/app/Services/FeedsHelper.php:1326` |
+| [`fluent_community/feed_general_config`](#fluent-community-feed-general-config) | Core | 2 | `fluent-community/app/Services/FeedsHelper.php:1374` |
 | [`fluent_community/feed_links_api_response`](#fluent-community-feed-links-api-response) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:840` |
 | [`fluent_community/feed_oembed_api_response`](#fluent-community-feed-oembed-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:1628` |
-| [`fluent_community/feed_seo_title`](#fluent-community-feed-seo-title) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:808` |
+| [`fluent_community/feed_seo_title`](#fluent-community-feed-seo-title) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:856` |
 | [`fluent_community/feed_ticker`](#fluent-community-feed-ticker) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:1335` |
-| [`fluent_community/feed_view_json_ld`](#fluent-community-feed-view-json-ld) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1267` |
+| [`fluent_community/feed_view_json_ld`](#fluent-community-feed-view-json-ld) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1283` |
 | [`fluent_community/feed/filterable_statuses`](#fluent-community-feed-filterable-statuses) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:46` |
+| [`fluent_community/feed/human_excerpt`](#fluent-community-feed-human-excerpt) | Core | 1 | `fluent-community/app/Models/Feed.php:625` |
 | [`fluent_community/feed/message_required`](#fluent-community-feed-message-required) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:881` |
 | [`fluent_community/feed/new_feed_data`](#fluent-community-feed-new-feed-data) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:373` |
 | [`fluent_community/feed/new_feed_data_type_{formContentType}`](#fluent-community-feed-new-feed-data-type-formContentType) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:378` |
@@ -34,15 +35,15 @@ description: "Feeds filter hooks for FluentCommunity."
 | [`fluent_community/feed/update_feed_data_type_{filterType}`](#fluent-community-feed-update-feed-data-type-filterType) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:595` |
 | [`fluent_community/feed/update_feed_data_type_document`](#fluent-community-feed-update-feed-data-type-document) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:595` |
 | [`fluent_community/feed/update_feed_response`](#fluent-community-feed-update-feed-response) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:742` |
-| [`fluent_community/feed/uploaded_feed_medias`](#fluent-community-feed-uploaded-feed-medias) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:1219` |
+| [`fluent_community/feed/uploaded_feed_medias`](#fluent-community-feed-uploaded-feed-medias) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:1267` |
 | [`fluent_community/feeds_api_response`](#fluent-community-feeds-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:155` |
 | [`fluent_community/get_welcome_banner_settings`](#fluent-community-get-welcome-banner-settings) | Core | 1 | `fluent-community/app/Http/Controllers/AdminController.php:500` |
 | [`fluent_community/has_global_post`](#fluent-community-has-global-post) | Core | 1 | `fluent-community/app/Services/Helper.php:1005` |
-| [`fluent_community/has_post_title`](#fluent-community-has-post-title) | Core | 1 | `fluent-community/app/Functions/Utility.php:691` |
+| [`fluent_community/has_post_title`](#fluent-community-has-post-title) | Core | 1 | `fluent-community/app/Functions/Utility.php:702` |
 | [`fluent_community/last_activity_date_for_unread_feeds`](#fluent-community-last-activity-date-for-unread-feeds) | Core | 1 | `fluent-community/app/Services/Helper.php:1574` |
-| [`fluent_community/max_media_per_post`](#fluent-community-max-media-per-post) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:174` |
-| [`fluent_community/max_post_length`](#fluent-community-max-post-length) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:153` |
-| [`fluent_community/pinned_posts_api_response`](#fluent-community-pinned-posts-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/ActivityController.php:206` |
+| [`fluent_community/max_media_per_post`](#fluent-community-max-media-per-post) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:210` |
+| [`fluent_community/max_post_length`](#fluent-community-max-post-length) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:189` |
+| [`fluent_community/pinned_posts_api_response`](#fluent-community-pinned-posts-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/ActivityController.php:220` |
 | [`fluent_community/post_order_options`](#fluent-community-post-order-options) | Core | 1 | `fluent-community/app/Services/Helper.php:3074` |
 | [`fluent_community/rate_limit/posts_per_5_minutes`](#fluent-community-rate-limit-posts-per-5-minutes) | Core | 1 | `fluent-community/app/Hooks/Handlers/RateLimitHandler.php:33` |
 | [`fluent_community/scheduled_posts_api_response`](#fluent-community-scheduled-posts-api-response) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/SchedulePostsController.php:53` |
@@ -110,7 +111,7 @@ Surfaces as `portal_vars.default_post_space` and takes a space slug. The compose
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:778` | `''` (string) |
+| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:792` | `''` (string) |
 
 ### Example
 
@@ -183,7 +184,7 @@ Like its comment twin the name inverts the default: it is `false`, so self-react
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ReactionController.php:110` | `false` (bool)<br>`$feed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/ReactionController.php:117` | `false` (bool)<br>`$feed` (Feed) |
 
 ### Example
 
@@ -257,8 +258,8 @@ Two call sites with incompatible trailing arguments: `transformFeed()` passes a 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/FeedsHelper.php:1326` | `array (4 keys: user_id, interactions, comment_like_ids, …)` (array)<br>`$feed` (Feed)<br>`$userId` (int) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:1383` | `array (4 keys: user_id, interactions, comment_like_ids, …)` (array)<br>`$feeds` (mixed)<br>`$feedIds` (int[]) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:1374` | `array (4 keys: user_id, interactions, comment_like_ids, …)` (array)<br>`$feed` (Feed)<br>`$userId` (int) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:1431` | `array (4 keys: user_id, interactions, comment_like_ids, …)` (array)<br>`$feeds` (mixed)<br>`$feedIds` (int[]) |
 
 ### Example
 
@@ -353,7 +354,7 @@ add_filter('fluent_community/feed_oembed_api_response', function ($data, $reques
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/FeedsHelper.php:808` | `$seoTitle` (mixed)<br>`$feed` (Feed) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:856` | `$seoTitle` (mixed)<br>`$feed` (Feed) |
 
 ### Example
 
@@ -424,7 +425,7 @@ Starts as an empty array and is only reached on server-rendered post views, so i
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1267` | `[]` (array)<br>`$feed` (Feed)<br>`$data` (mixed) |
+| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1283` | `[]` (array)<br>`$feed` (Feed)<br>`$data` (mixed) |
 
 ### Example
 
@@ -468,6 +469,39 @@ add_filter('fluent_community/feed/filterable_statuses', function ($statuses) {
 ```
 
 **Related:** [`fluent_community/feed/save_status`](#fluent-community-feed-save-status)
+
+<a id="fluent-community-feed-human-excerpt"></a>
+
+## `fluent_community/feed/human_excerpt`
+
+- **Type:** filter
+- **Edition:** Core
+- **Call sites:** 1
+- **When it fires:** Filters the short plain-text excerpt of a post.
+
+The excerpt comes from the post title, or from the message when the post has no title, cut to `$length` characters (40 by default). Emails, notifications and the moderation lists all read it, so a change here shows in several places at once.
+
+### Parameters
+
+| # | Name | Type | Description |
+| --- | --- | --- | --- |
+| 1 | `$excerpt` | `string` | The excerpt core built. |
+| 2 | `$feed` | `Feed` | The post. |
+| 3 | `$length` | `int` | The requested length in characters. |
+
+### Call Sites
+
+| Edition | Source | Parameters |
+| --- | --- | --- |
+| Core | `fluent-community/app/Models/Feed.php:625` | `Helper::getHumanExcerpt($content, $length)` (mixed)<br>`$this` (mixed)<br>`$length` (mixed) |
+
+### Example
+
+```php
+add_filter('fluent_community/feed/human_excerpt', function ($excerpt, $feed, $length) {
+    return $excerpt;
+}, 10, 3);
+```
 
 <a id="fluent-community-feed-message-required"></a>
 
@@ -529,7 +563,7 @@ The main pre-save hook for posts, applied by both `FeedsController::store()` and
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:373` | `$data` (mixed)<br>`$requestData` (array) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:644` | `$feedData` (mixed)<br>`$allData` (mixed) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:692` | `$feedData` (mixed)<br>`$allData` (mixed) |
 
 ### Example
 
@@ -887,7 +921,7 @@ Applied at the end of `FeedsHelper::processFeedMetaData()`, which runs on both c
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/FeedsHelper.php:1219` | `$uplaodedDocs` (mixed)<br>`$requestData` (array) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:1267` | `$uplaodedDocs` (mixed)<br>`$requestData` (array) |
 
 ### Example
 
@@ -1025,7 +1059,7 @@ Despite the boolean-sounding name this is a string preference: `optional`, `requ
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Functions/Utility.php:691` | `$pref` (mixed) |
+| Core | `fluent-community/app/Functions/Utility.php:702` | `$pref` (mixed) |
 
 ### Example
 
@@ -1092,7 +1126,7 @@ Applied twice with the same default from the customiser settings (4): once insid
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/FeedsHelper.php:174` | `Utility::getCustomizationSetting('max_media_per_post')` (mixed) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:210` | `Utility::getCustomizationSetting('max_media_per_post')` (mixed) |
 
 ### Example
 
@@ -1127,7 +1161,7 @@ Defaults to 15000 and is enforced server-side in `FeedsHelper::sanitizeAndValida
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/FeedsHelper.php:153` | `15000` (int) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:189` | `15000` (int) |
 
 ### Example
 
@@ -1164,7 +1198,7 @@ The first argument is a flat list of at most five items, each with `id`, `messag
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ActivityController.php:206` | `$formattedActivities` (mixed)<br>`$spaceId` (int)<br>`$isTrending` (mixed) |
+| Core | `fluent-community/app/Http/Controllers/ActivityController.php:220` | `$formattedActivities` (mixed)<br>`$spaceId` (int)<br>`$isTrending` (mixed) |
 
 ### Example
 
