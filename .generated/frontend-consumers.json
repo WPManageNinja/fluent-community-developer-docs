@@ -9,7 +9,7 @@
     "responseKeys": [],
     "sourceId": "core",
     "file": "fluent-community/src/App.vue",
-    "line": 339
+    "line": 352
   },
   {
     "method": "POST",
@@ -23,7 +23,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/App.vue",
-    "line": 410
+    "line": 423
   },
   {
     "method": "GET",
@@ -38,7 +38,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/App.vue",
-    "line": 435
+    "line": 448
   },
   {
     "method": "GET",
@@ -161,7 +161,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/ManageSpaceLinks.vue",
-    "line": 49
+    "line": 50
   },
   {
     "method": "GET",
@@ -245,7 +245,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/MediaEmbeder.vue",
-    "line": 157
+    "line": 178
   },
   {
     "method": "GET",
@@ -261,7 +261,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/MilkDownEditor/CrepeEditor.vue",
-    "line": 513
+    "line": 521
   },
   {
     "method": "POST",
@@ -347,7 +347,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/ReportReviewModal.vue",
-    "line": 139
+    "line": 147
   },
   {
     "method": "PUT",
@@ -365,7 +365,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/ReportReviewModal.vue",
-    "line": 158
+    "line": 166
   },
   {
     "method": "PUT",
@@ -383,7 +383,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/ReportReviewModal.vue",
-    "line": 181
+    "line": 189
   },
   {
     "method": "GET",
@@ -404,7 +404,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/SearchBar.vue",
-    "line": 812
+    "line": 856
   },
   {
     "method": "GET",
@@ -838,13 +838,44 @@
     "routeExpression": "'admin/course-reviews'",
     "payloadKeys": [],
     "responseKeys": [
-      "reviews.data",
       "reviews.total",
-      "courses"
+      "reviews.data",
+      "courses",
+      "counts"
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Manage/AllCourseReviews.vue",
-    "line": 157
+    "line": 198
+  },
+  {
+    "method": "PUT",
+    "routePatterns": [
+      "moderation/reports/{id}"
+    ],
+    "routeExpression": "'moderation/reports/' + review.reports.id",
+    "payloadKeys": [
+      "status"
+    ],
+    "responseKeys": [
+      "message"
+    ],
+    "sourceId": "core",
+    "file": "fluent-community/src/Modules/Courses/Manage/AllCourseReviews.vue",
+    "line": 316
+  },
+  {
+    "method": "POST",
+    "routePatterns": [
+      "admin/course-reviews/{id}/unpublish"
+    ],
+    "routeExpression": "'admin/course-reviews/' + review.id + '/unpublish'",
+    "payloadKeys": [],
+    "responseKeys": [
+      "message"
+    ],
+    "sourceId": "core",
+    "file": "fluent-community/src/Modules/Courses/Manage/AllCourseReviews.vue",
+    "line": 356
   },
   {
     "method": "DELETE",
@@ -858,7 +889,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Manage/AllCourseReviews.vue",
-    "line": 229
+    "line": 372
   },
   {
     "method": "GET",
@@ -1037,7 +1068,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Manage/Customizer/CourseLockscreen.vue",
-    "line": 53
+    "line": 54
   },
   {
     "method": "PUT",
@@ -1053,7 +1084,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Manage/Customizer/CourseLockscreen.vue",
-    "line": 73
+    "line": 74
   },
   {
     "method": "GET",
@@ -1253,14 +1284,33 @@
   {
     "method": "PATCH",
     "routePatterns": [
+      "admin/courses/{id}/lessons/{id}"
+    ],
+    "routeExpression": "'admin/courses/' + this.course.id + '/lessons/' + this.lesson.id",
+    "payloadKeys": [
+      "meta"
+    ],
+    "responseKeys": [
+      "lesson.meta",
+      "lesson.meta.email_enabled"
+    ],
+    "sourceId": "core",
+    "file": "fluent-community/src/Modules/Courses/Manage/_LessonScheduler.vue",
+    "line": 166
+  },
+  {
+    "method": "PATCH",
+    "routePatterns": [
       "admin/courses/{id}/sections/{id}"
     ],
     "routeExpression": "'admin/courses/' + this.course.id + '/sections/' + this.section.id",
     "payloadKeys": [],
-    "responseKeys": [],
+    "responseKeys": [
+      "topic.lessons"
+    ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Manage/_SectionSecheduler.vue",
-    "line": 116
+    "line": 133
   },
   {
     "method": "PATCH",
@@ -1276,7 +1326,23 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Manage/_SectionSechedulerEmail.vue",
-    "line": 140
+    "line": 197
+  },
+  {
+    "method": "PATCH",
+    "routePatterns": [
+      "admin/courses/{id}/lessons/{id}"
+    ],
+    "routeExpression": "'admin/courses/' + this.course.id + '/lessons/' + this.lesson.id",
+    "payloadKeys": [
+      "meta"
+    ],
+    "responseKeys": [
+      "lesson.meta"
+    ],
+    "sourceId": "core",
+    "file": "fluent-community/src/Modules/Courses/Manage/_SectionSechedulerEmail.vue",
+    "line": 221
   },
   {
     "method": "POST",
@@ -1632,11 +1698,26 @@
       "reviews.total",
       "my_review",
       "can_review",
-      "can_view_list"
+      "can_view_list",
+      "can_moderate"
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Reviews/CourseReviewList.vue",
-    "line": 158
+    "line": 173
+  },
+  {
+    "method": "POST",
+    "routePatterns": [
+      "admin/course-reviews/{id}/unpublish"
+    ],
+    "routeExpression": "'admin/course-reviews/' + review.id + '/unpublish'",
+    "payloadKeys": [],
+    "responseKeys": [
+      "message"
+    ],
+    "sourceId": "core",
+    "file": "fluent-community/src/Modules/Courses/Reviews/CourseReviewList.vue",
+    "line": 274
   },
   {
     "method": "DELETE",
@@ -1653,7 +1734,38 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Reviews/CourseReviewList.vue",
-    "line": 247
+    "line": 290
+  },
+  {
+    "method": "POST",
+    "routePatterns": [
+      "{url}"
+    ],
+    "routeExpression": "this.url",
+    "payloadKeys": [
+      "message"
+    ],
+    "responseKeys": [
+      "message",
+      "reply"
+    ],
+    "sourceId": "core",
+    "file": "fluent-community/src/Modules/Courses/Reviews/CourseReviewReply.vue",
+    "line": 117
+  },
+  {
+    "method": "DELETE",
+    "routePatterns": [
+      "{url}"
+    ],
+    "routeExpression": "this.url",
+    "payloadKeys": [],
+    "responseKeys": [
+      "message"
+    ],
+    "sourceId": "core",
+    "file": "fluent-community/src/Modules/Courses/Reviews/CourseReviewReply.vue",
+    "line": 134
   },
   {
     "method": "POST",
@@ -1667,7 +1779,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/ViewCourse.vue",
-    "line": 421
+    "line": 433
   },
   {
     "method": "DELETE",
@@ -1681,7 +1793,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/ViewCourse.vue",
-    "line": 451
+    "line": 463
   },
   {
     "method": "GET",
@@ -1731,7 +1843,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/ViewLesson.vue",
-    "line": 364
+    "line": 463
   },
   {
     "method": "POST",
@@ -1745,7 +1857,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/ViewLesson.vue",
-    "line": 412
+    "line": 517
   },
   {
     "method": "GET",
@@ -1855,7 +1967,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Feeds/Parts/Comment/SingleComent.vue",
-    "line": 296
+    "line": 300
   },
   {
     "method": "GET",
@@ -1959,7 +2071,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Feeds/Parts/Comment/__FeedComments.vue",
-    "line": 174
+    "line": 176
   },
   {
     "method": "GET",
@@ -1988,7 +2100,7 @@
     "responseKeys": [],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Feeds/Parts/Feed.vue",
-    "line": 491
+    "line": 492
   },
   {
     "method": "PATCH",
@@ -2004,7 +2116,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Feeds/Parts/Feed.vue",
-    "line": 513
+    "line": 514
   },
   {
     "method": "POST",
@@ -2018,7 +2130,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Feeds/Parts/Feed.vue",
-    "line": 529
+    "line": 530
   },
   {
     "method": "POST",
@@ -2175,7 +2287,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Feeds/Parts/_FeedAction.vue",
-    "line": 159
+    "line": 162
   },
   {
     "method": "PATCH",
@@ -2191,7 +2303,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Feeds/Parts/_FeedAction.vue",
-    "line": 184
+    "line": 187
   },
   {
     "method": "PATCH",
@@ -2208,7 +2320,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Feeds/Parts/_FeedAction.vue",
-    "line": 208
+    "line": 211
   },
   {
     "method": "PATCH",
@@ -2224,7 +2336,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Feeds/Parts/_FeedAction.vue",
-    "line": 234
+    "line": 237
   },
   {
     "method": "DELETE",
@@ -2236,7 +2348,7 @@
     "responseKeys": [],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Feeds/Parts/_FeedAction.vue",
-    "line": 259
+    "line": 262
   },
   {
     "method": "POST",
@@ -2300,7 +2412,7 @@
     "line": 115
   },
   {
-    "method": "GET",
+    "method": "POST",
     "routePatterns": [
       "fluent-player/video-content/{id}"
     ],
@@ -2318,7 +2430,7 @@
     "responseKeys": [],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/FluentPlayer/FluentPlayerPreview.vue",
-    "line": 117
+    "line": 116
   },
   {
     "method": "GET",
@@ -2464,7 +2576,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Members/AllMembers.vue",
-    "line": 198
+    "line": 199
   },
   {
     "method": "PATCH",
@@ -2480,7 +2592,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Members/AllMembers.vue",
-    "line": 230
+    "line": 233
   },
   {
     "method": "PATCH",
@@ -2510,7 +2622,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Migrations/ManageMigrations.vue",
-    "line": 75
+    "line": 78
   },
   {
     "method": "GET",
@@ -2561,6 +2673,66 @@
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Migrations/_BuddyPress.vue",
     "line": 249
+  },
+  {
+    "method": "GET",
+    "routePatterns": [
+      "migrations/learndash/courses"
+    ],
+    "routeExpression": "'migrations/learndash/courses'",
+    "payloadKeys": [],
+    "responseKeys": [
+      "courses",
+      "features"
+    ],
+    "sourceId": "core",
+    "file": "fluent-community/src/Modules/Migrations/_LearnDash.vue",
+    "line": 136
+  },
+  {
+    "method": "POST",
+    "routePatterns": [
+      "migrations/learndash/courses/{id}/structure"
+    ],
+    "routeExpression": "'migrations/learndash/courses/' + course.id + '/structure'",
+    "payloadKeys": [
+      "options"
+    ],
+    "responseKeys": [
+      "done",
+      "created.course",
+      "created.sections",
+      "created.lessons",
+      "skipped",
+      "course.url"
+    ],
+    "sourceId": "core",
+    "file": "fluent-community/src/Modules/Migrations/_LearnDash.vue",
+    "line": 183
+  },
+  {
+    "method": "POST",
+    "routePatterns": [
+      "migrations/learndash/courses/{id}/students"
+    ],
+    "routeExpression": "'migrations/learndash/courses/' + course.id + '/students'",
+    "payloadKeys": [
+      "after_user_id"
+    ],
+    "responseKeys": [
+      "next_user_id",
+      "done",
+      "enrolled",
+      "lessons_completed",
+      "courses_completed",
+      "reviews",
+      "skipped",
+      "total",
+      "remaining"
+    ],
+    "sourceId": "core",
+    "file": "fluent-community/src/Modules/Migrations/_LearnDash.vue",
+    "line": 195
   },
   {
     "method": "GET",
@@ -3421,7 +3593,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/FluentPlayerSettings.vue",
-    "line": 61
+    "line": 97
   },
   {
     "method": "POST",
@@ -3438,7 +3610,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/FluentPlayerSettings.vue",
-    "line": 75
+    "line": 111
   },
   {
     "method": "GET",
@@ -4233,7 +4405,7 @@
     "responseKeys": [],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Space/AllCommunities.vue",
-    "line": 198
+    "line": 199
   },
   {
     "method": "GET",
@@ -4351,7 +4523,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Space/Media/SpaceMedia.vue",
-    "line": 214
+    "line": 216
   },
   {
     "method": "GET",
@@ -4375,7 +4547,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Space/Members.vue",
-    "line": 267
+    "line": 268
   },
   {
     "method": "POST",
@@ -4802,7 +4974,7 @@
     "responseKeys": [],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Space/_SpaceMenu.vue",
-    "line": 289
+    "line": 290
   },
   {
     "method": "DELETE",
@@ -4816,7 +4988,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Space/_SpaceMenu.vue",
-    "line": 427
+    "line": 428
   },
   {
     "method": "GET",
@@ -5971,7 +6143,7 @@
     ],
     "sourceId": "pro",
     "file": "fluent-community-pro/src/modules/crm-profile/CrmProfileWidget.vue",
-    "line": 200
+    "line": 205
   },
   {
     "method": "GET",
@@ -5988,7 +6160,7 @@
     ],
     "sourceId": "pro",
     "file": "fluent-community-pro/src/modules/crm-profile/CrmProfileWidget.vue",
-    "line": 272
+    "line": 283
   },
   {
     "method": "POST",
@@ -6006,6 +6178,6 @@
     ],
     "sourceId": "pro",
     "file": "fluent-community-pro/src/modules/crm-profile/CrmProfileWidget.vue",
-    "line": 301
+    "line": 312
   }
 ]

@@ -15,7 +15,7 @@ Files are stored privately and served through a download route rather than a pub
 - **Path:** `/documents/upload`
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Controller:** `DocumentController@upload`
-- **Route source:** `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:42`
+- **Route source:** `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:43`
 
 - The space route requires the `can_upload_documents` permission in that space; the lesson route requires course-admin access to the course that owns the lesson.
 - Requires FluentCommunity Pro.

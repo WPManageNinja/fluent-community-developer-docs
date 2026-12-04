@@ -93,10 +93,13 @@
     "/openapi/public/comments/patch-comment.json",
     "/openapi/public/comments/update-comment.json",
     "/openapi/public/course-reviews/delete-course-review.json",
+    "/openapi/public/course-reviews/delete-reply.json",
     "/openapi/public/course-reviews/get-review-settings.json",
     "/openapi/public/course-reviews/list-all-reviews.json",
     "/openapi/public/course-reviews/list-course-reviews.json",
     "/openapi/public/course-reviews/list-reviewed-courses.json",
+    "/openapi/public/course-reviews/post-save-reply.json",
+    "/openapi/public/course-reviews/post-unpublish-review.json",
     "/openapi/public/course-reviews/save-course-review.json",
     "/openapi/public/course-reviews/save-review-settings.json",
     "/openapi/public/courses/add-course-student.json",
@@ -194,6 +197,7 @@
     "/openapi/public/media/delete-media-preview.json",
     "/openapi/public/media/get-video-content.json",
     "/openapi/public/media/list-gallery-media.json",
+    "/openapi/public/media/post-get-fluent-player-content.json",
     "/openapi/public/media/post-handle-media-upload.json",
     "/openapi/public/media/post-update-audio-meta.json",
     "/openapi/public/media/upload-video.json",
@@ -211,7 +215,10 @@
     "/openapi/public/members/update-member.json",
     "/openapi/public/migrations/get-buddypress-migration-config.json",
     "/openapi/public/migrations/get-buddypress-migration-status.json",
+    "/openapi/public/migrations/get-courses.json",
     "/openapi/public/migrations/list-available-migrations.json",
+    "/openapi/public/migrations/post-migrate-structure.json",
+    "/openapi/public/migrations/post-migrate-students.json",
     "/openapi/public/migrations/start-buddypress-migration.json",
     "/openapi/public/notifications/list-notifications.json",
     "/openapi/public/notifications/list-unread-notifications.json",
@@ -323,5 +330,5 @@
     "/openapi/public/spaces/update-space-lockscreen-settings.json",
     "/openapi/public/spaces/update-space-page.json"
   ],
-  "generated": "2026-11-26T13:35:05.160Z"
+  "generated": "2026-12-04T14:50:33.984Z"
 }

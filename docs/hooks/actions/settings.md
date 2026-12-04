@@ -13,7 +13,7 @@ description: "Settings action hooks for FluentCommunity."
 | --- | --- | --- | --- |
 | [`fluent_community_daily_jobs`](#fluent-community-daily-jobs) | Core | 3 | `fluent-community/app/Hooks/Handlers/ActivationHandler.php:30` |
 | [`fluent_community_scheduled_hour_jobs`](#fluent-community-scheduled-hour-jobs) | Core | 3 | `fluent-community/app/Hooks/Handlers/ActivationHandler.php:26` |
-| [`fluent_community/recache_color_schema`](#fluent-community-recache-color-schema) | Core | 1 | `fluent-community/app/Functions/Utility.php:1735` |
+| [`fluent_community/recache_color_schema`](#fluent-community-recache-color-schema) | Core | 1 | `fluent-community/app/Functions/Utility.php:1746` |
 
 <a id="fluent-community-daily-jobs"></a>
 
@@ -81,7 +81,7 @@ add_action('fluent_community_scheduled_hour_jobs', function () {
 }, 10, 0);
 ```
 
-**Related:** [`fluent_community_daily_jobs`](#fluent-community-daily-jobs) · [`fluent_community_send_daily_digest`](/hooks/actions/notifications#fluent-community-send-daily-digest)
+**Related:** [`fluent_community_daily_jobs`](#fluent-community-daily-jobs) · [`fluent_community_send_daily_digest`](/hooks/actions/emails#fluent-community-send-daily-digest)
 
 <a id="fluent-community-recache-color-schema"></a>
 
@@ -98,7 +98,7 @@ Fired from `Utility::getColorCssVariables()` when a `cached_css` value exists bu
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Functions/Utility.php:1735` | No parameters |
+| Core | `fluent-community/app/Functions/Utility.php:1746` | No parameters |
 
 ### Example
 

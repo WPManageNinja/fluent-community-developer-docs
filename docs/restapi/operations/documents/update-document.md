@@ -15,7 +15,7 @@ Only the display title changes; the stored file and its real extension are untou
 - **Path:** `/documents/update`
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Controller:** `DocumentController@updateDocument`
-- **Route source:** `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:43`
+- **Route source:** `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:44`
 
 - Lesson documents require course-admin access; space documents require the `can_upload_documents` permission in that space, or ownership of the upload where it is not yet attached to a post.
 - Requires FluentCommunity Pro.

@@ -5,7 +5,7 @@ description: "Miscellaneous filter hooks for FluentCommunity."
 
 # Miscellaneous Filters
 
-26 unique filter hooks currently map to this category, across 30 call sites.
+25 unique filter hooks currently map to this category, across 29 call sites.
 
 ## Hook Inventory
 
@@ -13,17 +13,15 @@ description: "Miscellaneous filter hooks for FluentCommunity."
 | --- | --- | --- | --- |
 | [`fluent_community_pro/module_entries`](#fluent-community-pro-module-entries) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Hooks/Handlers/ModuleAssetsHandler.php:164` |
 | [`fluent_community/action_query_key`](#fluent-community-action-query-key) | Core | 1 | `fluent-community/app/Services/Helper.php:415` |
-| [`fluent_community/add_sitemap_provider`](#fluent-community-add-sitemap-provider) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SeoSiteMap/SeoSiteMapHandler.php:22` |
-| [`fluent_community/announcement_email/hold`](#fluent-community-announcement-email-hold) | Core | 1 | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:450` |
-| [`fluent_community/announcement_email/recipients_query`](#fluent-community-announcement-email-recipients-query) | Core | 1 | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:470` |
-| [`fluent_community/can_use_custom_js`](#fluent-community-can-use-custom-js) | Core <span class="edition-note">(also fired by Pro)</span> | 2 | `fluent-community-pro/app/Services/ProHelper.php:162` |
+| [`fluent_community/add_sitemap_provider`](#fluent-community-add-sitemap-provider) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SeoSiteMap/SeoSiteMapHandler.php:24` |
+| [`fluent_community/can_use_custom_js`](#fluent-community-can-use-custom-js) | Core <span class="edition-note">(also fired by Pro)</span> | 2 | `fluent-community-pro/app/Services/ProHelper.php:164` |
 | [`fluent_community/cloud_storage_strict`](#fluent-community-cloud-storage-strict) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/CloudStorage/StorageHelper.php:66` |
 | [`fluent_community/cloudflare_ip_ranges`](#fluent-community-cloudflare-ip-ranges) | Core | 1 | `fluent-community/app/Services/Helper.php:2821` |
-| [`fluent_community/custom_order_by`](#fluent-community-custom-order-by) | Core | 1 | `fluent-community/app/Models/Feed.php:438` |
+| [`fluent_community/custom_order_by`](#fluent-community-custom-order-by) | Core | 1 | `fluent-community/app/Models/Feed.php:440` |
 | [`fluent_community/getting_started_steps`](#fluent-community-getting-started-steps) | Core | 1 | `fluent-community/app/Services/GettingStartedService.php:107` |
 | [`fluent_community/license_grace_period_days`](#fluent-community-license-grace-period-days) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/LicenseController.php:113` |
 | [`fluent_community/lock_timeout`](#fluent-community-lock-timeout) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/NamedLock.php:33` |
-| [`fluent_community/max_execution_time`](#fluent-community-max-execution-time) | Core | 1 | `fluent-community/app/Functions/Utility.php:812` |
+| [`fluent_community/max_execution_time`](#fluent-community-max-execution-time) | Core | 1 | `fluent-community/app/Functions/Utility.php:823` |
 | [`fluent_community/max_per_page`](#fluent-community-max-per-page) | Core | 1 | `fluent-community/app/Services/Helper.php:311` |
 | [`fluent_community/mcp/single_result_copy`](#fluent-community-mcp-single-result-copy) | Core | 1 | `fluent-community/Modules/Mcp/McpModule.php:172` |
 | [`fluent_community/mcp/tools`](#fluent-community-mcp-tools) | Core | 1 | `fluent-community/Modules/Mcp/AbilitiesRegistrar.php:393` |
@@ -35,6 +33,7 @@ description: "Miscellaneous filter hooks for FluentCommunity."
 | [`fluent_community/search/api_response`](#fluent-community-search-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/SearchController.php:33` |
 | [`fluent_community/search/providers`](#fluent-community-search-providers) | Core | 1 | `fluent-community/app/Services/Search/SearchService.php:25` |
 | [`fluent_community/seo/pre_render`](#fluent-community-seo-pre-render) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SeoSiteMap/AbstractPortalPreRenderer.php:74` |
+| [`fluent_community/text_emoticons`](#fluent-community-text-emoticons) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:533` |
 | [`fluent_community/trusted_proxies`](#fluent-community-trusted-proxies) | Core | 1 | `fluent-community/app/Services/Helper.php:2766` |
 | [`fluent_community/undeliverable_crm_contact_statuses`](#fluent-community-undeliverable-crm-contact-statuses) | Core | 2 | `fluent-community/app/Services/Helper.php:3326` |
 
@@ -107,7 +106,7 @@ add_filter('fluent_community/action_query_key', function ($key) {
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SeoSiteMap/SeoSiteMapHandler.php:22` | `$enableSitemap` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SeoSiteMap/SeoSiteMapHandler.php:24` | `$enableSitemap` (mixed) |
 
 ### Example
 
@@ -116,79 +115,6 @@ add_filter('fluent_community/add_sitemap_provider', function ($enableSitemap) {
     return $enableSitemap;
 }, 10, 1);
 ```
-
-<a id="fluent-community-announcement-email-hold"></a>
-
-## `fluent_community/announcement_email/hold`
-
-- **Type:** filter
-- **Edition:** Core
-- **Call sites:** 1
-- **When it fires:** Return true to stop an announcement email run before any recipient is queried.
-
-It runs inside the background job that mails an announcement, after the post and its in-app notification have been confirmed and before the recipient query. Holding makes the job finish quietly: nothing is sent and, importantly, nothing is rescheduled. There is no automatic retry and no per-recipient record of who was already mailed, so a hold with no plan to resume drops the announcement for good.
-
-### Parameters
-
-| # | Name | Type | Description |
-| --- | --- | --- | --- |
-| 1 | `$hold` | `bool` | Whether to stop the run. False by default. |
-| 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The announcement post. |
-| 3 | `$lastSendUserId` | `int` | The last member mailed in the previous batch, 0 on the first batch. |
-
-**Return:** `bool` — tested for truthiness.
-
-### Call Sites
-
-| Edition | Source | Parameters |
-| --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:450` | `false` (bool)<br>`$feed` (Feed)<br>`(int) $lastSendUserId` (int) |
-
-### Example
-
-```php
-add_filter('fluent_community/announcement_email/hold', function ($hold, $feed, $lastSendUserId) {
-    return $hold;
-}, 10, 3);
-```
-
-**Related:** [`fluent_community/announcement_email/recipients_query`](#fluent-community-announcement-email-recipients-query)
-
-<a id="fluent-community-announcement-email-recipients-query"></a>
-
-## `fluent_community/announcement_email/recipients_query`
-
-- **Type:** filter
-- **Edition:** Core
-- **Call sites:** 1
-- **When it fires:** Narrows who receives an announcement email.
-
-The query arrives already carrying the rules that make an announcement safe to send: the member belongs to the announcement's space and is active in it, their community profile is active, and they have not opted out of announcement emails unless they opted back in for this space. Those clauses are the access control. Narrow the query with further conditions and return it; a listener that clears the conditions, or hands back a fresh query, mails a private space's announcement to every WordPress user on the site — and each message carries sign-in links built for its recipient.
-
-### Parameters
-
-| # | Name | Type | Description |
-| --- | --- | --- | --- |
-| 1 | `$recipients` | `\FluentCommunity\Framework\Database\Orm\Builder` | The recipient query. |
-| 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The announcement post. |
-
-**Return:** `\FluentCommunity\Framework\Database\Orm\Builder` — the query is used directly, so it must be returned.
-
-### Call Sites
-
-| Edition | Source | Parameters |
-| --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:470` | `$recipients` (mixed)<br>`$feed` (Feed) |
-
-### Example
-
-```php
-add_filter('fluent_community/announcement_email/recipients_query', function ($recipients, $feed) {
-    return $recipients;
-}, 10, 2);
-```
-
-**Related:** [`fluent_community/announcement_email/hold`](#fluent-community-announcement-email-hold)
 
 <a id="fluent-community-can-use-custom-js"></a>
 
@@ -214,7 +140,7 @@ The second argument says which of the three is being asked about: `save`, `ui` o
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/ProHelper.php:162` | `$default` (mixed)<br>`$context` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/ProHelper.php:164` | `$default` (mixed)<br>`$context` (mixed) |
 | Core | `fluent-community/app/Functions/Utility.php:509` | `$default` (mixed)<br>`$context` (mixed) |
 
 ### Example
@@ -319,7 +245,7 @@ Reachable only for keys you have added through `fluent_community/post_order_opti
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Models/Feed.php:438` | `$query` (mixed)<br>`$type` (mixed) |
+| Core | `fluent-community/app/Models/Feed.php:440` | `$query` (mixed)<br>`$type` (mixed) |
 
 ### Example
 
@@ -440,7 +366,7 @@ The default is derived from PHP's `max_execution_time`: unlimited or unreadable 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Functions/Utility.php:812` | `$maxRunTime` (mixed) |
+| Core | `fluent-community/app/Functions/Utility.php:823` | `$maxRunTime` (mixed) |
 
 ### Example
 
@@ -450,7 +376,7 @@ add_filter('fluent_community/max_execution_time', function ($maxRunTime) {
 }, 10, 1);
 ```
 
-**Related:** [`fluent_community_send_daily_digest`](/hooks/actions/notifications#fluent-community-send-daily-digest)
+**Related:** [`fluent_community_send_daily_digest`](/hooks/actions/emails#fluent-community-send-daily-digest)
 
 <a id="fluent-community-max-per-page"></a>
 
@@ -592,13 +518,13 @@ add_filter('fluent_community/module_import_map', function ($imports, $runtime) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Module scripts of add-ons built on the shared runtime. the page appends ?ver= to every script.
+- **When it fires:** Module scripts of add-ons built on the shared runtime.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$scripts` | `array` | Map of handle => ['url' => string]. No query string in the URL: |
+| 1 | `$scripts` | `array` | Map of handle => ['url' => string]. No query string in the URL: the page appends ?ver= to every script. |
 | 2 | `$runtime` | `string` | 'portal' or 'admin'. |
 
 ### Call Sites
@@ -817,6 +743,37 @@ add_filter('fluent_community/search/providers', function ($providers) {
 add_filter('fluent_community/seo/pre_render', function ($param1, $routeName) {
     return $param1;
 }, 10, 2);
+```
+
+<a id="fluent-community-text-emoticons"></a>
+
+## `fluent_community/text_emoticons`
+
+- **Type:** filter
+- **Edition:** Core
+- **Call sites:** 1
+- **When it fires:** Switches the conversion of text emoticons into emoji in the portal on or off.
+
+The default follows the emoji module: the conversion is on when the module is on. The value is sent to the portal in `portal_vars`, so it is read once when the portal boots, not per message.
+
+### Parameters
+
+| # | Name | Type | Description |
+| --- | --- | --- | --- |
+| 1 | `$enabled` | `bool` | Whether the emoji module is on. |
+
+### Call Sites
+
+| Edition | Source | Parameters |
+| --- | --- | --- |
+| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:533` | `Helper::isFeatureEnabled('emoji_module')` (mixed) |
+
+### Example
+
+```php
+add_filter('fluent_community/text_emoticons', function ($enabled) {
+    return $enabled;
+}, 10, 1);
 ```
 
 <a id="fluent-community-trusted-proxies"></a>

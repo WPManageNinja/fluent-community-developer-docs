@@ -14,7 +14,7 @@ description: "Certificates filter hooks for FluentCommunity."
 | [`fluent_community/certificate/before_manual_issue`](#fluent-community-certificate-before-manual-issue) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Certificates/Services/ManualCertificates.php:109` |
 | [`fluent_community/certificate/can_issue`](#fluent-community-certificate-can-issue) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Certificates/Services/CertificateIssuer.php:87` |
 | [`fluent_community/certificate/can_see_profile_certificates`](#fluent-community-certificate-can-see-profile-certificates) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Certificates/Services/CertificateOptions.php:88` |
-| [`fluent_community/certificate/issued_email`](#fluent-community-certificate-issued-email) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Certificates/Services/CertificateMailer.php:123` |
+| [`fluent_community/certificate/issued_email`](#fluent-community-certificate-issued-email) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Certificates/Services/CertificateMailer.php:97` |
 | [`fluent_community/certificate/linkedin_params`](#fluent-community-certificate-linkedin-params) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Certificates/Services/CertificatePresenter.php:193` |
 | [`fluent_community/certificate/max_image_bytes`](#fluent-community-certificate-max-image-bytes) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Certificates/Http/Controllers/CertificateTemplateController.php:206` |
 | [`fluent_community/certificate/merge_values`](#fluent-community-certificate-merge-values) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Certificates/Services/MergeValues.php:68` |
@@ -157,7 +157,7 @@ Return an array with a `subject` and a `body`; emptying either one cancels the s
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Certificates/Services/CertificateMailer.php:123` | `[ 'subject' => $subject, 'body' => $composer->getHtml(), ]` (array)<br>`$certificate` (mixed)<br>`$user` (User) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Certificates/Services/CertificateMailer.php:97` | `[ 'subject' => $rendered['subject'], 'body' => $rendered['html'], ]` (array)<br>`$certificate` (mixed)<br>`$user` (User) |
 
 ### Example
 

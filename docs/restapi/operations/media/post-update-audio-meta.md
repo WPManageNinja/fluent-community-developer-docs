@@ -15,7 +15,7 @@ Sending an empty `posterSrc` clears the custom poster and returns the player to 
 - **Path:** `/fluent-player/audio-media/{media_id}`
 - **Edition:** Core
 - **Controller:** `MediaController@updateAudioMeta`
-- **Route source:** `fluent-community/Modules/Integrations/FluentPlayer/Http/player_api.php:15`
+- **Route source:** `fluent-community/Modules/Integrations/FluentPlayer/Http/player_api.php:17`
 - **Controller source:** `fluent-community/Modules/Integrations/FluentPlayer/Http/Controllers/MediaController.php`
 
 - The route only requires a signed-in user; ownership is enforced in the controller, so only the uploader, a community moderator or a community admin may edit.

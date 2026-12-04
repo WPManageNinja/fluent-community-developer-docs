@@ -27,7 +27,7 @@
       "post": {
         "operationId": "postUpdateTags",
         "summary": "POST Post Update Tags",
-        "description": "Attaches and detaches FluentCRM tags on a member's contact.\n\nController: `CrmProfileController@updateTags`\nRoute source: `fluent-community-pro/app/Http/Routes/api.php:124`",
+        "description": "Attaches and detaches FluentCRM tags on a member's contact.\n\nController: `CrmProfileController@updateTags`\nRoute source: `fluent-community-pro/app/Http/Routes/api.php:126`",
         "tags": [
           "Profile"
         ],

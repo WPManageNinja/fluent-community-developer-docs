@@ -27,7 +27,7 @@
       "get": {
         "operationId": "getOptions",
         "summary": "GET Get Options",
-        "description": "Lists the tags or lists an administrator can choose from in the contact widget.\n\nController: `CrmProfileController@getOptions`\nRoute source: `fluent-community-pro/app/Http/Routes/api.php:123`",
+        "description": "Lists the tags or lists an administrator can choose from in the contact widget.\n\nController: `CrmProfileController@getOptions`\nRoute source: `fluent-community-pro/app/Http/Routes/api.php:125`",
         "tags": [
           "Profile"
         ],

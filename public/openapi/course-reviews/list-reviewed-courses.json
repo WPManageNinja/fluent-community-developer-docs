@@ -27,7 +27,7 @@
       "get": {
         "operationId": "listReviewedCourses",
         "summary": "GET List Reviewed Courses",
-        "description": "Lists the courses that have reviews, worst-rated first.\n\nController: `FluentCommunityPro\\App\\Modules\\CourseReview\\Http\\Controllers\\CourseReviewAdminController@getCourses`\nRoute source: `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:16`",
+        "description": "Lists the courses that have reviews, worst-rated first.\n\nController: `FluentCommunityPro\\App\\Modules\\CourseReview\\Http\\Controllers\\CourseReviewAdminController@getCourses`\nRoute source: `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:18`",
         "tags": [
           "Course Reviews"
         ],

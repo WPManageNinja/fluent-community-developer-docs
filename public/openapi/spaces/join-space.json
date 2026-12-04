@@ -154,7 +154,7 @@
             }
           },
           "422": {
-            "description": "You are not allowed to join this space",
+            "description": "This space does not accept join requests",
             "content": {
               "application/json": {
                 "schema": {
@@ -166,7 +166,7 @@
                   }
                 },
                 "example": {
-                  "message": "You are not allowed to join this space"
+                  "message": "This space does not accept join requests"
                 }
               }
             }

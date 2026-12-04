@@ -5,55 +5,56 @@ description: "Rendering filter hooks for FluentCommunity."
 
 # Rendering Filters
 
-43 unique filter hooks currently map to this category, across 45 call sites.
+44 unique filter hooks currently map to this category, across 46 call sites.
 
 ## Hook Inventory
 
 | Hook | Edition | Call Sites | First Source |
 | --- | --- | --- | --- |
-| [`fluent_com_editor/asset_listed_slugs`](#fluent-com-editor-asset-listed-slugs) | Core | 1 | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:635` |
-| [`fluent_com_editor/skip_no_conflict`](#fluent-com-editor-skip-no-conflict) | Core | 1 | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:629` |
-| [`fluent_community/allowed_block_types`](#fluent-community-allowed-block-types) | Core | 1 | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:872` |
+| [`fluent_com_editor/asset_listed_slugs`](#fluent-com-editor-asset-listed-slugs) | Core | 1 | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:638` |
+| [`fluent_com_editor/skip_no_conflict`](#fluent-com-editor-skip-no-conflict) | Core | 1 | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:632` |
+| [`fluent_community/allowed_block_types`](#fluent-community-allowed-block-types) | Core | 1 | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:875` |
 | [`fluent_community/allowed_html_tags`](#fluent-community-allowed-html-tags) | Core | 1 | `fluent-community/app/Services/CustomSanitizer.php:561` |
 | [`fluent_community/app_route_paths`](#fluent-community-app-route-paths) | Core | 1 | `fluent-community/app/Services/Helper.php:1073` |
 | [`fluent_community/app_vars_api_response`](#fluent-community-app-vars-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/OptionController.php:25` |
-| [`fluent_community/asset_listed_slugs`](#fluent-community-asset-listed-slugs) | Core | 1 | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:689` |
+| [`fluent_community/asset_listed_slugs`](#fluent-community-asset-listed-slugs) | Core | 1 | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:692` |
 | [`fluent_community/base_url`](#fluent-community-base-url) | Core | 1 | `fluent-community/app/Services/Helper.php:362` |
 | [`fluent_community/block_editor_context`](#fluent-community-block-editor-context) | Core | 1 | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:125` |
 | [`fluent_community/block_editor_post_types`](#fluent-community-block-editor-post-types) | Core | 1 | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:27` |
-| [`fluent_community/block_editor_settings`](#fluent-community-block-editor-settings) | Core | 1 | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:860` |
-| [`fluent_community/date_time_i18n`](#fluent-community-date-time-i18n) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:591` |
+| [`fluent_community/block_editor_settings`](#fluent-community-block-editor-settings) | Core | 1 | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:863` |
+| [`fluent_community/date_time_i18n`](#fluent-community-date-time-i18n) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:596` |
 | [`fluent_community/default_theme_mode`](#fluent-community-default-theme-mode) | Core | 1 | `fluent-community/app/Services/Helper.php:184` |
-| [`fluent_community/editor_i18n_strings`](#fluent-community-editor-i18n-strings) | Core | 1 | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:519` |
+| [`fluent_community/editor_i18n_strings`](#fluent-community-editor-i18n-strings) | Core | 1 | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:522` |
 | [`fluent_community/error_page_custom_css`](#fluent-community-error-page-custom-css) | Core | 1 | `fluent-community/app/Views/error_page.php:22` |
-| [`fluent_community/general_portal_vars`](#fluent-community-general-portal-vars) | Core | 2 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:814` |
-| [`fluent_community/header_vars`](#fluent-community-header-vars) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1354` |
-| [`fluent_community/image_size_names_choose`](#fluent-community-image-size-names-choose) | Core | 1 | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:524` |
+| [`fluent_community/general_portal_vars`](#fluent-community-general-portal-vars) | Core | 2 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:828` |
+| [`fluent_community/header_vars`](#fluent-community-header-vars) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1375` |
+| [`fluent_community/image_size_names_choose`](#fluent-community-image-size-names-choose) | Core | 1 | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:527` |
 | [`fluent_community/is_rtl`](#fluent-community-is-rtl) | Core | 1 | `fluent-community/app/Services/Helper.php:30` |
 | [`fluent_community/is_supported_theme`](#fluent-community-is-supported-theme) | Core | 2 | `fluent-community/Modules/Theming/templates/fluent-community-frame-full.php:36` |
-| [`fluent_community/portal_data_vars`](#fluent-community-portal-data-vars) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1110` |
-| [`fluent_community/portal_notices`](#fluent-community-portal-notices) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:493` |
+| [`fluent_community/portal_data_vars`](#fluent-community-portal-data-vars) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1126` |
+| [`fluent_community/portal_notices`](#fluent-community-portal-notices) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:496` |
 | [`fluent_community/portal_page_headless`](#fluent-community-portal-page-headless) | Core | 1 | `fluent-community/app/Services/Helper.php:158` |
-| [`fluent_community/portal_page_meta`](#fluent-community-portal-page-meta) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:965` |
+| [`fluent_community/portal_page_meta`](#fluent-community-portal-page-meta) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:979` |
 | [`fluent_community/portal_route_type`](#fluent-community-portal-route-type) | Core | 1 | `fluent-community/app/Services/Helper.php:148` |
 | [`fluent_community/portal_settings_menu_items`](#fluent-community-portal-settings-menu-items) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalSettingsHandler.php:69` |
 | [`fluent_community/portal_supported_query_params`](#fluent-community-portal-supported-query-params) | Core | 1 | `fluent-community/app/Services/Helper.php:2958` |
-| [`fluent_community/portal_vars`](#fluent-community-portal-vars) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:492` |
+| [`fluent_community/portal_vars`](#fluent-community-portal-vars) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:495` |
 | [`fluent_community/pro_upgrade_base_url`](#fluent-community-pro-upgrade-base-url) | Core | 1 | `fluent-community/app/Functions/Utility.php:576` |
-| [`fluent_community/render_default_touch_icon`](#fluent-community-render-default-touch-icon) | Core | 1 | `fluent-community/app/Views/portal_page.php:31` |
-| [`fluent_community/rendering_feed_model`](#fluent-community-rendering-feed-model) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:1287` |
+| [`fluent_community/render_default_touch_icon`](#fluent-community-render-default-touch-icon) | Core | 1 | `fluent-community/app/Views/portal_page.php:30` |
+| [`fluent_community/rendering_feed_model`](#fluent-community-rendering-feed-model) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:1335` |
 | [`fluent_community/seo/comment_limit`](#fluent-community-seo-comment-limit) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SeoSiteMap/FeedComments.php:37` |
 | [`fluent_community/seo/pre_render_comment_limit`](#fluent-community-seo-pre-render-comment-limit) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SeoSiteMap/AbstractPortalPreRenderer.php:428` |
 | [`fluent_community/seo/pre_render_feed_count`](#fluent-community-seo-pre-render-feed-count) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SeoSiteMap/SpacePreRenderer.php:157` |
 | [`fluent_community/seo/pre_render_max_page`](#fluent-community-seo-pre-render-max-page) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SeoSiteMap/SpacePreRenderer.php:150` |
-| [`fluent_community/sidebar_menu_groups_config`](#fluent-community-sidebar-menu-groups-config) | Core | 1 | `fluent-community/app/Functions/Utility.php:1876` |
+| [`fluent_community/sidebar_menu_groups_config`](#fluent-community-sidebar-menu-groups-config) | Core | 1 | `fluent-community/app/Functions/Utility.php:1887` |
 | [`fluent_community/sidebar_menu_html_api_response`](#fluent-community-sidebar-menu-html-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/OptionController.php:80` |
-| [`fluent_community/skip_no_conflict`](#fluent-community-skip-no-conflict) | Core | 1 | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:677` |
+| [`fluent_community/skip_no_conflict`](#fluent-community-skip-no-conflict) | Core | 1 | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:680` |
 | [`fluent_community/space_header_links`](#fluent-community-space-header-links) | Core | 1 | `fluent-community/app/Services/SpaceMenuService.php:119` |
 | [`fluent_community/template_slug`](#fluent-community-template-slug) | Core | 1 | `fluent-community/Modules/Theming/TemplateLoader.php:75` |
 | [`fluent_community/use_editor_block`](#fluent-community-use-editor-block) | Core | 1 | `fluent-community/Modules/FeaturesHandler.php:139` |
 | [`fluent_community/will_render_default_sidebar_items`](#fluent-community-will-render-default-sidebar-items) | Core | 1 | `fluent-community/app/Views/portal/main_sidebar.php:35` |
-| [`fluent_communuty/add_sitemap_provider`](#fluent-communuty-add-sitemap-provider) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SeoSiteMap/SeoSiteMapHandler.php:21` |
+| [`fluent_communuty/add_sitemap_provider`](#fluent-communuty-add-sitemap-provider) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SeoSiteMap/SeoSiteMapHandler.php:23` |
+| [`fluent_communuty/block_templates_post_types`](#fluent-communuty-block-templates-post-types) | Core | 1 | `fluent-community/Modules/Gutenberg/EditorBlock.php:94` |
 
 <a id="fluent-com-editor-asset-listed-slugs"></a>
 
@@ -78,7 +79,7 @@ Scripts are the only assets this affects; the stylesheet side is governed by the
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:635` | `[ '\/gutenberg\/', ]` (array) |
+| Core | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:638` | `[ '\/gutenberg\/', ]` (array) |
 
 ### Example
 
@@ -113,7 +114,7 @@ Return `true` and neither the script pass nor the stylesheet pass is registered,
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:629` | `false` (bool) |
+| Core | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:632` | `false` (bool) |
 
 ### Example
 
@@ -148,7 +149,7 @@ An explicit allowlist rather than a denylist, so a block that is not named is un
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:872` | `array (32 items)` (array) |
+| Core | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:875` | `array (32 items)` (array) |
 
 ### Example
 
@@ -287,7 +288,7 @@ Stylesheets are the only assets this affects. The list is joined into a regular 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:689` | `[ '\/gutenberg\/', ]` (array) |
+| Core | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:692` | `[ '\/gutenberg\/', ]` (array) |
 
 ### Example
 
@@ -346,7 +347,7 @@ add_filter('fluent_community/base_url', function ($baseUrl) {
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:125` | `array (5 keys: has_access, post_type, has_content, …)` (array)<br>`$context` (mixed)<br>`$data` (mixed) |
+| Core | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:125` | `array (6 keys: has_access, post_type, has_content, …)` (array)<br>`$context` (mixed)<br>`$data` (mixed) |
 
 ### Example
 
@@ -401,7 +402,7 @@ Applied last, after the editor styles, resolved assets, default styles and image
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:860` | `$editor_settings` (mixed) |
+| Core | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:863` | `$editor_settings` (mixed) |
 
 ### Example
 
@@ -436,7 +437,7 @@ Surfaces as `portal_vars.dateTime18n` and mixes two consumers. The `weekdays`, `
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:591` | `array (7 keys: /* translators: weekday. Please keep the serial and format */ 'weekdays', /* translators: Months Please keep the serial and format*/ 'months', /* translators: weekday short Please keep the serial and format*/ 'weekdaysShort', …)` (array) |
+| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:596` | `array (7 keys: /* translators: weekday. Please keep the serial and format */ 'weekdays', /* translators: Months Please keep the serial and format*/ 'months', /* translators: weekday short Please keep the serial and format*/ 'weekdaysShort', …)` (array) |
 
 ### Example
 
@@ -506,7 +507,7 @@ An English-keyed map: each key is the source string and each value its translati
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:519` | `$strings` (mixed) |
+| Core | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:522` | `$strings` (mixed) |
 
 ### Example
 
@@ -574,7 +575,7 @@ Localised as `fcom_portal_general` for the `portal_general.js` bundle, which han
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:814` | `array (10 keys: scope, theme, default_color, …)` (array) |
+| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:828` | `array (10 keys: scope, theme, default_color, …)` (array) |
 | Core | `fluent-community/app/Services/Helper.php:197` | `[ 'color_switch_cookie_name' => '' ]` (array) |
 
 ### Example
@@ -610,7 +611,7 @@ Applied in `PortalHandler::getPortalHeader()` just before the `portal.header` vi
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1354` | `array (10 keys: portal_url, logo, white_logo, …)` (array) |
+| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1375` | `array (10 keys: portal_url, logo, white_logo, …)` (array) |
 
 ### Example
 
@@ -645,7 +646,7 @@ A FluentCommunity-scoped analogue of WordPress's own `image_size_names_choose`, 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:524` | `array( 'thumbnail' => __('Thumbnail', 'fluent-community'), 'medium' => __('Me…` (mixed) |
+| Core | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:527` | `array( 'thumbnail' => __('Thumbnail', 'fluent-community'), 'medium' => __('Me…` (mixed) |
 
 ### Example
 
@@ -750,7 +751,7 @@ This is the server-side sibling of `fluent_community/portal_vars`, which it alre
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1110` | `$dataVars` (mixed) |
+| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1126` | `$dataVars` (mixed) |
 
 ### Example
 
@@ -785,7 +786,7 @@ Part of the `portal_vars` payload and empty by default. The Vue app renders each
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:493` | `[]` (array) |
+| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:496` | `[]` (array) |
 
 ### Example
 
@@ -845,7 +846,7 @@ add_filter('fluent_community/portal_page_headless', function ($isHeadless) {
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:965` | `$data` (mixed)<br>`$this->currentPath` (mixed)<br>`$this->preRenderContext` (mixed) |
+| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:979` | `$data` (mixed)<br>`$this->currentPath` (mixed)<br>`$this->preRenderContext` (mixed) |
 
 ### Example
 
@@ -983,7 +984,7 @@ The main extension point for the front end: everything the SPA knows about the c
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:492` | `array (55 keys: portal_notices, i18n, auth, …)` (array) |
+| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:495` | `array (55 keys: portal_notices, i18n, auth, …)` (array) |
 
 ### Example
 
@@ -1051,7 +1052,7 @@ Nested inside two conditions: it is only reached in headless rendering (where `w
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Views/portal_page.php:31` | `true` (bool) |
+| Core | `fluent-community/app/Views/portal_page.php:30` | `true` (bool) |
 
 ### Example
 
@@ -1087,7 +1088,7 @@ The final step of `FeedsHelper` post formatting, applied after the rendered HTML
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/FeedsHelper.php:1287` | `$feed` (Feed)<br>`$config` (mixed) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:1335` | `$feed` (Feed)<br>`$config` (mixed) |
 
 ### Example
 
@@ -1235,7 +1236,7 @@ Applied by `Utility::getPortalSidebarData()`, which feeds both the server-render
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Functions/Utility.php:1876` | `array (8 keys: primaryItems, spaceGroups, settingsItems, …)` (array)<br>`$userModel` (mixed) |
+| Core | `fluent-community/app/Functions/Utility.php:1887` | `array (8 keys: primaryItems, spaceGroups, settingsItems, …)` (array)<br>`$userModel` (mixed) |
 
 ### Example
 
@@ -1307,7 +1308,7 @@ Return `true` and no stylesheet is dequeued on the editor page, which is the esc
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:677` | `false` (bool)<br>`'styles'` (string) |
+| Core | `fluent-community/app/Hooks/Handlers/FluentBlockEditorHandler.php:680` | `false` (bool)<br>`'styles'` (string) |
 
 ### Example
 
@@ -1485,13 +1486,38 @@ Returning false on this filter stops wp_register_sitemap_provider() from running
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SeoSiteMap/SeoSiteMapHandler.php:21` | `true` (bool) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SeoSiteMap/SeoSiteMapHandler.php:23` | `true` (bool) |
 
 ### Example
 
 ```php
 add_filter('fluent_communuty/add_sitemap_provider', function ($shouldRegister) {
     return $shouldRegister;
+}, 10, 1);
+```
+
+<a id="fluent-communuty-block-templates-post-types"></a>
+
+## `fluent_communuty/block_templates_post_types`
+
+- **Type:** filter
+- **Edition:** Core
+- **Call sites:** 1
+- **When it fires:** Lists the WordPress post types that can use the FluentCommunity block template.
+
+The template `fluent-community//frame-template` renders WordPress content inside the portal frame. It is offered for `page` and `post`, and this filter adds or removes a post type. The filter runs on a block theme only, and only where WordPress provides `register_block_template()`.
+
+### Call Sites
+
+| Edition | Source | Parameters |
+| --- | --- | --- |
+| Core | `fluent-community/Modules/Gutenberg/EditorBlock.php:94` | `[ 'page', 'post' ]` (array) |
+
+### Example
+
+```php
+add_filter('fluent_communuty/block_templates_post_types', function ($param1) {
+    return $param1;
 }, 10, 1);
 ```
 

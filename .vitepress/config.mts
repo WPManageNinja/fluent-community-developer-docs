@@ -68,17 +68,32 @@ const HOOK_PAGE_LABELS: Record<string, string> = {
   members: 'Members',
   courses: 'Courses',
   notifications: 'Notifications',
+  emails: 'Emails',
   media: 'Media',
   auth: 'Auth',
   permissions: 'Permissions',
   moderation: 'Moderation',
   integrations: 'Integrations',
+  migrations: 'Migrations',
   rendering: 'Rendering & Theming',
   settings: 'Settings',
   insights: 'Insights',
   certificates: 'Certificates',
   admin: 'Admin',
   miscellaneous: 'Miscellaneous',
+}
+
+// A page the generator writes but nobody labelled still reaches the sidebar, under
+// its own slug in lower case ("emails"), which reads as a typo rather than an error.
+const unlabelledHookPages = [
+  ...new Set([...(HOOK_PAGE_ORDER.action || []), ...(HOOK_PAGE_ORDER.filter || [])]),
+].filter((page) => !HOOK_PAGE_LABELS[page])
+
+if (unlabelledHookPages.length) {
+  throw new Error(
+    `Hook page(s) with no sidebar label: ${unlabelledHookPages.join(', ')}. ` +
+      'Add each to HOOK_PAGE_LABELS in .vitepress/config.mts.',
+  )
 }
 
 function hookPagesFor(kind: 'action' | 'filter') {

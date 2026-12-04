@@ -15,7 +15,7 @@ Returns the paginated document posts of one space, newest first, each with its a
 - **Path:** `/documents`
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Controller:** `DocumentController@index`
-- **Route source:** `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:41`
+- **Route source:** `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:42`
 
 - Requires the `can_view_documents` permission in the space; failure comes back as an error carrying `permission_failed`.
 - Requires FluentCommunity Pro.

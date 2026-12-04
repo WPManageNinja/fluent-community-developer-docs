@@ -65,6 +65,9 @@
                 "properties": {
                   "message": {
                     "type": "string"
+                  },
+                  "meta": {
+                    "type": "object"
                   }
                 }
               },
@@ -295,7 +298,7 @@
             }
           },
           "422": {
-            "description": "Request validation or permission error.",
+            "description": "Error response",
             "content": {
               "application/json": {
                 "schema": {
@@ -307,7 +310,7 @@
                   }
                 },
                 "example": {
-                  "message": "Request validation or permission error."
+                  "message": "Error response"
                 }
               }
             }

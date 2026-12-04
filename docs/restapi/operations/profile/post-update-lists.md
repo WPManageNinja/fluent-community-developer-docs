@@ -15,7 +15,7 @@ The same delta behaviour as the tags endpoint, against the contact's lists. List
 - **Path:** `/profile/{username}/crm-contact/lists`
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Controller:** `CrmProfileController@updateLists`
-- **Route source:** `fluent-community-pro/app/Http/Routes/api.php:125`
+- **Route source:** `fluent-community-pro/app/Http/Routes/api.php:127`
 - **Controller source:** `fluent-community-pro/app/Http/Controllers/CrmProfileController.php`
 
 - Attaching or detaching fires FluentCRM's own list hooks, which can start an automation.

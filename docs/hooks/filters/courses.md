@@ -5,60 +5,59 @@ description: "Courses filter hooks for FluentCommunity."
 
 # Courses Filters
 
-48 unique filter hooks currently map to this category, across 49 call sites.
+47 unique filter hooks currently map to this category, across 48 call sites.
 
 ## Hook Inventory
 
 | Hook | Edition | Call Sites | First Source |
 | --- | --- | --- | --- |
 | [`fluent_community/admin_course_comments_api_response`](#fluent-community-admin-course-comments-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:518` |
-| [`fluent_community/admin_course_exportable_students_api_response`](#fluent-community-admin-course-exportable-students-api-response) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:992` |
-| [`fluent_community/admin_course_lesson_api_response`](#fluent-community-admin-course-lesson-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1089` |
-| [`fluent_community/admin_course_lessons_api_response`](#fluent-community-admin-course-lessons-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1073` |
-| [`fluent_community/admin_course_non_members_api_response`](#fluent-community-admin-course-non-members-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1428` |
-| [`fluent_community/admin_course_other_instructors_api_response`](#fluent-community-admin-course-other-instructors-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1501` |
+| [`fluent_community/admin_course_exportable_students_api_response`](#fluent-community-admin-course-exportable-students-api-response) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:1020` |
+| [`fluent_community/admin_course_lesson_api_response`](#fluent-community-admin-course-lesson-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1097` |
+| [`fluent_community/admin_course_lessons_api_response`](#fluent-community-admin-course-lessons-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1081` |
+| [`fluent_community/admin_course_non_members_api_response`](#fluent-community-admin-course-non-members-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1466` |
+| [`fluent_community/admin_course_other_instructors_api_response`](#fluent-community-admin-course-other-instructors-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1539` |
 | [`fluent_community/admin_course_section_api_response`](#fluent-community-admin-course-section-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:781` |
 | [`fluent_community/admin_course_sections_api_response`](#fluent-community-admin-course-sections-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:764` |
 | [`fluent_community/admin_course_students_api_response`](#fluent-community-admin-course-students-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:573` |
 | [`fluent_community/admin_courses_api_response`](#fluent-community-admin-courses-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:66` |
-| [`fluent_community/all_courses_api_response`](#fluent-community-all-courses-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:634` |
+| [`fluent_community/all_courses_api_response`](#fluent-community-all-courses-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:648` |
 | [`fluent_community/all_space_courses_api_response`](#fluent-community-all-space-courses-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/AdminController.php:709` |
 | [`fluent_community/course_api_response`](#fluent-community-course-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:164` |
 | [`fluent_community/course_info`](#fluent-community-course-info) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:212` |
 | [`fluent_community/course_lesson_api_response`](#fluent-community-course-lesson-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:219` |
-| [`fluent_community/course_lesson_fullscreen_default`](#fluent-community-course-lesson-fullscreen-default) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:776` |
-| [`fluent_community/course_section_collapse_default`](#fluent-community-course-section-collapse-default) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:775` |
-| [`fluent_community/course_smart_codes`](#fluent-community-course-smart-codes) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/ProHelper.php:290` |
-| [`fluent_community/course_view_json_ld`](#fluent-community-course-view-json-ld) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1196` |
-| [`fluent_community/course_welcome_banner`](#fluent-community-course-welcome-banner) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/ProHelper.php:346` |
-| [`fluent_community/course/access_message_html`](#fluent-community-course-access-message-html) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:1061` |
-| [`fluent_community/course/can_view_lesson`](#fluent-community-course-can-view-lesson) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:301` |
-| [`fluent_community/course/exportable_student_row`](#fluent-community-course-exportable-student-row) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:982` |
-| [`fluent_community/course/lesson_access_info`](#fluent-community-course-lesson-access-info) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:302` |
-| [`fluent_community/course/lesson_completion_response`](#fluent-community-course-lesson-completion-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:464` |
-| [`fluent_community/course/meta_fields`](#fluent-community-course-meta-fields) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1454` |
+| [`fluent_community/course_lesson_fullscreen_default`](#fluent-community-course-lesson-fullscreen-default) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:790` |
+| [`fluent_community/course_section_collapse_default`](#fluent-community-course-section-collapse-default) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:789` |
+| [`fluent_community/course_view_json_ld`](#fluent-community-course-view-json-ld) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1212` |
+| [`fluent_community/course_welcome_banner`](#fluent-community-course-welcome-banner) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/ProHelper.php:416` |
+| [`fluent_community/course/access_message_html`](#fluent-community-course-access-message-html) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:1072` |
+| [`fluent_community/course/can_view_lesson`](#fluent-community-course-can-view-lesson) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:302` |
+| [`fluent_community/course/exportable_student_row`](#fluent-community-course-exportable-student-row) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:1010` |
+| [`fluent_community/course/lesson_access_info`](#fluent-community-course-lesson-access-info) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:303` |
+| [`fluent_community/course/lesson_completion_response`](#fluent-community-course-lesson-completion-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:478` |
+| [`fluent_community/course/meta_fields`](#fluent-community-course-meta-fields) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1492` |
 | [`fluent_community/course/processed`](#fluent-community-course-processed) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:257` |
 | [`fluent_community/courses_api_response`](#fluent-community-courses-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:104` |
-| [`fluent_community/default_course_email_notification`](#fluent-community-default-course-email-notification) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/ProHelper.php:302` |
 | [`fluent_community/get_course_api_response`](#fluent-community-get-course-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:126` |
-| [`fluent_community/get_course_welcome_banner_settings`](#fluent-community-get-course-welcome-banner-settings) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:523` |
-| [`fluent_community/is_allowed_to_complete_lesson`](#fluent-community-is-allowed-to-complete-lesson) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:436` |
+| [`fluent_community/get_course_welcome_banner_settings`](#fluent-community-get-course-welcome-banner-settings) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:548` |
+| [`fluent_community/is_allowed_to_complete_lesson`](#fluent-community-is-allowed-to-complete-lesson) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:450` |
 | [`fluent_community/lesson_video_gate/auto_complete_delay`](#fluent-community-lesson-video-gate-auto-complete-delay) | Core | 1 | `fluent-community/Modules/Course/Services/LessonVideoGateService.php:78` |
 | [`fluent_community/lesson_video_gate/default_threshold`](#fluent-community-lesson-video-gate-default-threshold) | Core | 1 | `fluent-community/Modules/Course/Services/LessonVideoGateService.php:85` |
-| [`fluent_community/lesson_view_json_ld`](#fluent-community-lesson-view-json-ld) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1309` |
-| [`fluent_community/lesson/create_data`](#fluent-community-lesson-create-data) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1124` |
+| [`fluent_community/lesson_view_json_ld`](#fluent-community-lesson-view-json-ld) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1330` |
+| [`fluent_community/lesson/create_data`](#fluent-community-lesson-create-data) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1132` |
 | [`fluent_community/lesson/get_public_meta`](#fluent-community-lesson-get-public-meta) | Core | 1 | `fluent-community/Modules/Course/Model/CourseLesson.php:376` |
-| [`fluent_community/lesson/sanitize_meta`](#fluent-community-lesson-sanitize-meta) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:864` |
-| [`fluent_community/lesson/update_data`](#fluent-community-lesson-update-data) | Core | 2 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1203` |
-| [`fluent_community/profile_courses_api_response`](#fluent-community-profile-courses-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/ProfileController.php:750` |
+| [`fluent_community/lesson/patch_meta`](#fluent-community-lesson-patch-meta) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1310` |
+| [`fluent_community/lesson/sanitize_meta`](#fluent-community-lesson-sanitize-meta) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:867` |
+| [`fluent_community/lesson/update_data`](#fluent-community-lesson-update-data) | Core | 2 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1211` |
+| [`fluent_community/profile_courses_api_response`](#fluent-community-profile-courses-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/ProfileController.php:756` |
 | [`fluent_community/question_types`](#fluent-community-question-types) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Quiz/QuizHelper.php:14` |
-| [`fluent_community/quiz/exportable_result_row`](#fluent-community-quiz-exportable-result-row) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:422` |
-| [`fluent_community/quiz/exportable_result_rows`](#fluent-community-quiz-exportable-result-rows) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:434` |
-| [`fluent_community/quiz/send_graded_email`](#fluent-community-quiz-send-graded-email) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Quiz/QuizGradedNotifier.php:68` |
-| [`fluent_community/section/update_data`](#fluent-community-section-update-data) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:951` |
-| [`fluent_community/seo/course_offers`](#fluent-community-seo-course-offers) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SeoSiteMap/SeoSiteMapHandler.php:625` |
-| [`fluent_community/seo/course_workload`](#fluent-community-seo-course-workload) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SeoSiteMap/SeoSiteMapHandler.php:695` |
-| [`fluent_community/update_course_welcome_banner_settings`](#fluent-community-update-course-welcome-banner-settings) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:545` |
+| [`fluent_community/quiz/exportable_result_row`](#fluent-community-quiz-exportable-result-row) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:437` |
+| [`fluent_community/quiz/exportable_result_rows`](#fluent-community-quiz-exportable-result-rows) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:449` |
+| [`fluent_community/quiz/send_graded_email`](#fluent-community-quiz-send-graded-email) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Quiz/QuizGradedNotifier.php:70` |
+| [`fluent_community/section/update_data`](#fluent-community-section-update-data) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:959` |
+| [`fluent_community/seo/course_offers`](#fluent-community-seo-course-offers) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SeoSiteMap/SeoSiteMapHandler.php:627` |
+| [`fluent_community/seo/course_workload`](#fluent-community-seo-course-workload) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SeoSiteMap/SeoSiteMapHandler.php:708` |
+| [`fluent_community/update_course_welcome_banner_settings`](#fluent-community-update-course-welcome-banner-settings) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:570` |
 
 <a id="fluent-community-admin-course-comments-api-response"></a>
 
@@ -119,7 +118,7 @@ Runs once, after fluent_community/course/exportable_student_row has run for each
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:992` | `[ 'students' => $rows, ]` (array)<br>`$request->all()` (array)<br>`$courseId` (int) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:1020` | `[ 'students' => $rows, ]` (array)<br>`$request->all()` (array)<br>`$courseId` (int) |
 
 ### Example
 
@@ -155,7 +154,7 @@ The lesson comes back with its `topic` and `course` relations loaded and its met
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1089` | `$data` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1097` | `$data` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -191,7 +190,7 @@ Ordered by `priority` then ID, and optionally narrowed to one section with a `to
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1073` | `$data` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1081` | `$data` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -227,7 +226,7 @@ Feeds the "add student" picker. `user_email` is only among the selected columns 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1428` | `$data` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1466` | `$data` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -263,7 +262,7 @@ A plain search across WordPress users capped at 100 rows, with no filtering by r
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1501` | `$data` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1539` | `$data` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -443,7 +442,7 @@ Unlike the directory listing, each entry here has been through `CourseController
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:634` | `[ 'courses' => $formattedCourses, 'total' => $courses->total(), ]` (array)<br>`$request->all()` (array) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:648` | `[ 'courses' => $formattedCourses, 'total' => $courses->total(), ]` (array)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -620,7 +619,7 @@ Surfaces as `portal_vars.course_lesson_fullscreen` and is used only as the fallb
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:776` | `'no'` (string) |
+| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:790` | `'no'` (string) |
 
 ### Example
 
@@ -655,7 +654,7 @@ Surfaces as `portal_vars.course_sections_collapsed`. The course view compares it
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:775` | `'no'` (string) |
+| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:789` | `'no'` (string) |
 
 ### Example
 
@@ -666,41 +665,6 @@ add_filter('fluent_community/course_section_collapse_default', function ($collap
 ```
 
 **Related:** [`fluent_community/course_lesson_fullscreen_default`](#fluent-community-course-lesson-fullscreen-default)
-
-<a id="fluent-community-course-smart-codes"></a>
-
-## `fluent_community/course_smart_codes`
-
-- **Type:** filter
-- **Edition:** <span class="pro-badge">PRO</span>
-- **Call sites:** 1
-- **When it fires:** Filters the smart codes available in course drip notification emails.
-
-A map of placeholder token to human label, used to populate the editor's insert menu. Registering a token here only advertises it — the replacement itself has to be wired separately, so an unresolved token will render literally in the email.
-
-### Parameters
-
-| # | Name | Type | Description |
-| --- | --- | --- | --- |
-| 1 | `$smartCodes` | `array` | Map of "{​{token}​}" => label. |
-
-**Return:** The smart code map.
-
-### Call Sites
-
-| Edition | Source | Parameters |
-| --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/ProHelper.php:290` | `array (6 keys: {&#8203;{section.title}&#8203;}, {&#8203;{section.url}&#8203;}, {&#8203;{course.title}&#8203;}, …)` (array) |
-
-### Example
-
-```php
-add_filter('fluent_community/course_smart_codes', function ($smartCodes) {
-    return $smartCodes;
-}, 10, 1);
-```
-
-**Related:** [`fluent_community/default_course_email_notification`](#fluent-community-default-course-email-notification)
 
 <a id="fluent-community-course-view-json-ld"></a>
 
@@ -727,7 +691,7 @@ Starts empty, so no structured data is printed unless something fills it — Pro
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1196` | `[]` (array)<br>`$space` (Space)<br>`$data` (mixed) |
+| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1212` | `[]` (array)<br>`$space` (Space)<br>`$data` (mixed) |
 
 ### Example
 
@@ -764,7 +728,7 @@ Returns null before the filter runs when the banner for that view is not enabled
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/ProHelper.php:346` | `$banner` (mixed)<br>`$view` (mixed)<br>`$course` (Course) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/ProHelper.php:416` | `$banner` (mixed)<br>`$view` (mixed)<br>`$course` (Course) |
 
 ### Example
 
@@ -802,7 +766,7 @@ The default markup is a `fcom_locker` block whose wording already varies by lock
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:1061` | `$accessMessage` (mixed)<br>`$course` (Course)<br>`$lesson` (CourseLesson)<br>`$config` (mixed) |
+| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:1072` | `$accessMessage` (mixed)<br>`$course` (Course)<br>`$lesson` (CourseLesson)<br>`$config` (mixed) |
 
 ### Example
 
@@ -840,7 +804,7 @@ Applied inside `CourseHelper::resolveLessonAccess()` before the companion `fluen
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:301` | `$initialCanView` (mixed)<br>`$lesson` (CourseLesson)<br>`$course` (Course)<br>`$user` (User) |
+| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:302` | `$initialCanView` (mixed)<br>`$lesson` (CourseLesson)<br>`$course` (Course)<br>`$user` (User) |
 
 ### Example
 
@@ -878,7 +842,7 @@ Runs once per student. Keys are human-readable column headings — Name, Email, 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:982` | `array (6 keys: Name, Email, Username, …)` (array)<br>`$student` (mixed)<br>`$progress` (mixed)<br>`$courseId` (int) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:1010` | `array (6 keys: Name, Email, Username, …)` (array)<br>`$student` (mixed)<br>`$progress` (mixed)<br>`$courseId` (int) |
 
 ### Example
 
@@ -917,7 +881,7 @@ Runs immediately after `fluent_community/course/can_view_lesson` and has the las
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:302` | `[ 'can_view' => $canView, 'lock_type' => '', ]` (array)<br>`$lesson` (CourseLesson)<br>`$course` (Course)<br>`$user` (User)<br>`$ctx` (mixed) |
+| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:303` | `[ 'can_view' => $canView, 'lock_type' => '', ]` (array)<br>`$lesson` (CourseLesson)<br>`$course` (Course)<br>`$user` (User)<br>`$ctx` (mixed) |
 
 ### Example
 
@@ -936,12 +900,13 @@ add_filter('fluent_community/course/lesson_access_info', function ($access, $les
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
+- **When it fires:** Add to the response of a lesson completion. When the lesson completes the course, the course/completed actions have already run, so their results (Pro: the issued certificate) can be returned here.
 
 ### Call Sites
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:464` | `array (3 keys: message, track, is_completed)` (array)<br>`$course` (Course)<br>`$lesson` (CourseLesson)<br>`$isCompleted` (mixed) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:478` | `array (3 keys: message, track, is_completed)` (array)<br>`$course` (Course)<br>`$lesson` (CourseLesson)<br>`$isCompleted` (mixed) |
 
 ### Example
 
@@ -976,7 +941,7 @@ The course-side twin of `fluent_community/space/meta_fields`, with the same sect
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1454` | `[]` (array)<br>`$course` (Course)<br>`$request->all()` (array) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1492` | `[]` (array)<br>`$course` (Course)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -1060,41 +1025,6 @@ add_filter('fluent_community/courses_api_response', function ($data, $requestDat
 
 **Related:** [`fluent_community/course`](/hooks/actions/courses#fluent-community-course) · [`fluent_community/all_courses_api_response`](#fluent-community-all-courses-api-response)
 
-<a id="fluent-community-default-course-email-notification"></a>
-
-## `fluent_community/default_course_email_notification`
-
-- **Type:** filter
-- **Edition:** <span class="pro-badge">PRO</span>
-- **Call sites:** 1
-- **When it fires:** Filters the default subject and body used for course drip notification emails.
-
-Supplies the starting template for a section that has no saved notification of its own; a section with its own saved copy is unaffected. The default text uses the smart codes from fluent_community/course_smart_codes.
-
-### Parameters
-
-| # | Name | Type | Description |
-| --- | --- | --- | --- |
-| 1 | `$notification` | `array` | Default template with `subject` and `message` keys. |
-
-**Return:** The default notification array.
-
-### Call Sites
-
-| Edition | Source | Parameters |
-| --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/ProHelper.php:302` | `array (2 keys: subject, message)` (array) |
-
-### Example
-
-```php
-add_filter('fluent_community/default_course_email_notification', function ($notification) {
-    return $notification;
-}, 10, 1);
-```
-
-**Related:** [`fluent_community/course_smart_codes`](#fluent-community-course-smart-codes)
-
 <a id="fluent-community-get-course-api-response"></a>
 
 ## `fluent_community/get_course_api_response`
@@ -1156,7 +1086,7 @@ The admin read path, not the render path — both the enrolled and not_enrolled 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:523` | `$settings` (mixed)<br>`$course` (Course)<br>`$request->all()` (array) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:548` | `$settings` (mixed)<br>`$course` (Course)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -1193,7 +1123,7 @@ Covers both directions — the third argument is `completed` or `incomplete` —
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:436` | `true` (bool)<br>`$lesson` (CourseLesson)<br>`$state` (mixed) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:450` | `true` (bool)<br>`$lesson` (CourseLesson)<br>`$state` (mixed) |
 
 ### Example
 
@@ -1287,7 +1217,7 @@ add_filter('fluent_community/lesson_video_gate/default_threshold', function ($th
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1309` | `[]` (array)<br>`$lesson` (CourseLesson)<br>`$course` (Course)<br>`$data` (mixed) |
+| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1330` | `[]` (array)<br>`$lesson` (CourseLesson)<br>`$course` (Course)<br>`$data` (mixed) |
 
 ### Example
 
@@ -1321,7 +1251,7 @@ The default payload is deliberately thin — title, section, course and a `draft
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1124` | `$lessonData` (mixed)<br>`$request` (array) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1132` | `$lessonData` (mixed)<br>`$request` (array) |
 
 ### Example
 
@@ -1369,6 +1299,42 @@ add_filter('fluent_community/lesson/get_public_meta', function ($meta, $lesson) 
 
 **Related:** [`fluent_community/lesson/sanitize_meta`](#fluent-community-lesson-sanitize-meta) · [`fluent_community/course/lesson_access_info`](#fluent-community-course-lesson-access-info)
 
+<a id="fluent-community-lesson-patch-meta"></a>
+
+## `fluent_community/lesson/patch_meta`
+
+- **Type:** filter
+- **Edition:** Core
+- **Call sites:** 1
+- **When it fires:** Lets an add-on store its own meta keys on a lesson when an administrator saves it.
+
+Core applies no key here. The lesson's current meta arrives as `$meta`, and the keys the request sent arrive as `$input`, raw. The listener that owns a key validates it, sanitises it and writes it into the array it returns. A key nobody claims is dropped. Lesson drip stores its own dates through this filter.
+
+### Parameters
+
+| # | Name | Type | Description |
+| --- | --- | --- | --- |
+| 1 | `$meta` | `array` | The lesson's current meta. |
+| 2 | `$input` | `array` | The meta keys sent in the request, raw: the listener sanitizes what it owns. |
+| 3 | `$lesson` | `CourseLesson` | — |
+| 4 | `$course` | `Course` | — |
+
+### Call Sites
+
+| Edition | Source | Parameters |
+| --- | --- | --- |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1310` | `$lesson->meta` (CourseLesson)<br>`$metaInput` (mixed)<br>`$lesson` (CourseLesson)<br>`$lesson->course` (Course) |
+
+### Example
+
+```php
+add_filter('fluent_community/lesson/patch_meta', function ($meta, $input, $lesson, $course) {
+    return $meta;
+}, 10, 4);
+```
+
+**Related:** [`fluent_community/course/lesson_access_info`](#fluent-community-course-lesson-access-info)
+
 <a id="fluent-community-lesson-sanitize-meta"></a>
 
 ## `fluent_community/lesson/sanitize_meta`
@@ -1393,7 +1359,7 @@ Core has already normalised the known keys by this point: the media block is emp
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:864` | `$meta` (mixed)<br>`$lesson` (CourseLesson) |
+| Core | `fluent-community/Modules/Course/Services/CourseHelper.php:867` | `$meta` (mixed)<br>`$lesson` (CourseLesson) |
 
 ### Example
 
@@ -1429,8 +1395,8 @@ The array has already been through `array_filter()`, so empty values were droppe
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1203` | `$updateData` (mixed)<br>`$lesson` (CourseLesson) |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1278` | `$lessonData` (mixed)<br>`$lesson` (CourseLesson) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1211` | `$updateData` (mixed)<br>`$lesson` (CourseLesson) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1287` | `$lessonData` (mixed)<br>`$lesson` (CourseLesson) |
 
 ### Example
 
@@ -1466,7 +1432,7 @@ Scoped to public and private courses — secret ones are excluded by the query, 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ProfileController.php:750` | `$data` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/ProfileController.php:756` | `$data` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -1538,7 +1504,7 @@ Runs once per attempt in GET /admin/courses/{course_id}/export/quiz-results. Key
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:422` | `array (8 keys: Student Name, Email, Username, …)` (array)<br>`$result` (mixed)<br>`$courseId` (int) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:437` | `array (8 keys: Student Name, Email, Username, …)` (array)<br>`$result` (mixed)<br>`$courseId` (int) |
 
 ### Example
 
@@ -1575,7 +1541,7 @@ Runs once, after fluent_community/quiz/exportable_result_row has run for each at
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:434` | `[ 'results' => $rows, ]` (array)<br>`$results` (mixed)<br>`$courseId` (int) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:449` | `[ 'results' => $rows, ]` (array)<br>`$results` (mixed)<br>`$courseId` (int) |
 
 ### Example
 
@@ -1611,7 +1577,7 @@ The in-app notification is created either way — this gates the email alone. It
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Quiz/QuizGradedNotifier.php:68` | `true` (bool)<br>`$result` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Quiz/QuizGradedNotifier.php:70` | `true` (bool)<br>`$result` (mixed) |
 
 ### Example
 
@@ -1649,7 +1615,7 @@ Only `title` and `status` are accepted by default, joined by `scheduled_at` on s
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:951` | `$topicData` (mixed)<br>`$course` (Course)<br>`$topic` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:959` | `$topicData` (mixed)<br>`$course` (Course)<br>`$topic` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -1673,7 +1639,7 @@ add_filter('fluent_community/section/update_data', function ($sectionData, $cour
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SeoSiteMap/SeoSiteMapHandler.php:625` | `$offers` (mixed)<br>`$course` (Course)<br>`$isFree` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SeoSiteMap/SeoSiteMapHandler.php:627` | `$offers` (mixed)<br>`$course` (Course)<br>`$isFree` (mixed) |
 
 ### Example
 
@@ -1695,7 +1661,7 @@ add_filter('fluent_community/seo/course_offers', function ($offers, $course, $is
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SeoSiteMap/SeoSiteMapHandler.php:695` | `$this->courseWorkload($course)` (Course)<br>`$course` (Course) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SeoSiteMap/SeoSiteMapHandler.php:708` | `$this->courseWorkload($course)` (Course)<br>`$course` (Course) |
 
 ### Example
 
@@ -1729,7 +1695,7 @@ Runs after sanitisation and after each view's markdown description has been rend
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:545` | `$settings` (mixed)<br>`$course` (Course) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:570` | `$settings` (mixed)<br>`$course` (Course) |
 
 ### Example
 

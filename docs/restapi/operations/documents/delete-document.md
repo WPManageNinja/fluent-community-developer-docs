@@ -15,7 +15,7 @@ The controller removes the entry from the parent document list and fires `fluent
 - **Path:** `/documents/delete`
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Controller:** `DocumentController@deleteDocument`
-- **Route source:** `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:44`
+- **Route source:** `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:45`
 
 - Lesson documents require course-admin access; space documents require the `can_upload_documents` permission in that space, or ownership of an unattached upload.
 - Requires FluentCommunity Pro.

@@ -11,17 +11,17 @@ description: "Spaces action hooks for FluentCommunity."
 
 | Hook | Edition | Call Sites | First Source |
 | --- | --- | --- | --- |
-| [`fluent_community/space`](#fluent-community-space) | Core | 3 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:441` |
-| [`fluent_community/space_page/before_delete`](#fluent-community-space-page-before-delete) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SpacePages/Http/Controllers/SpacePageController.php:257` |
-| [`fluent_community/space_page/created`](#fluent-community-space-page-created) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Modules/SpacePages/Http/Controllers/SpacePageController.php:123` |
-| [`fluent_community/space_page/duplicated`](#fluent-community-space-page-duplicated) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SpacePages/Http/Controllers/SpacePageController.php:313` |
-| [`fluent_community/space_page/updated`](#fluent-community-space-page-updated) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SpacePages/Http/Controllers/SpacePageController.php:231` |
-| [`fluent_community/space/before_delete`](#fluent-community-space-before-delete) | Core | 1 | `fluent-community/app/Http/Controllers/SpaceController.php:615` |
+| [`fluent_community/space`](#fluent-community-space) | Core | 3 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:444` |
+| [`fluent_community/space_page/before_delete`](#fluent-community-space-page-before-delete) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SpacePages/Http/Controllers/SpacePageController.php:258` |
+| [`fluent_community/space_page/created`](#fluent-community-space-page-created) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Modules/SpacePages/Http/Controllers/SpacePageController.php:124` |
+| [`fluent_community/space_page/duplicated`](#fluent-community-space-page-duplicated) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SpacePages/Http/Controllers/SpacePageController.php:314` |
+| [`fluent_community/space_page/updated`](#fluent-community-space-page-updated) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SpacePages/Http/Controllers/SpacePageController.php:232` |
+| [`fluent_community/space/before_delete`](#fluent-community-space-before-delete) | Core | 1 | `fluent-community/app/Http/Controllers/SpaceController.php:621` |
 | [`fluent_community/space/created`](#fluent-community-space-created) | Core | 1 | `fluent-community/app/Http/Controllers/SpaceController.php:150` |
 | [`fluent_community/space/deleted`](#fluent-community-space-deleted) | Core | 1 | `fluent-community/app/Services/SpaceDeletionService.php:82` |
-| [`fluent_community/space/join_requested`](#fluent-community-space-join-requested) | Core | 1 | `fluent-community/app/Http/Controllers/SpaceController.php:557` |
+| [`fluent_community/space/join_requested`](#fluent-community-space-join-requested) | Core | 1 | `fluent-community/app/Http/Controllers/SpaceController.php:563` |
 | [`fluent_community/space/joined`](#fluent-community-space-joined) | Core <span class="edition-note">(also fired by Pro)</span> | 6 | `fluent-community-pro/app/Services/Integrations/FluentCRM/ContactAdvancedFilter.php:245` |
-| [`fluent_community/space/member/role_updated`](#fluent-community-space-member-role-updated) | Core | 2 | `fluent-community/app/Http/Controllers/SpaceController.php:674` |
+| [`fluent_community/space/member/role_updated`](#fluent-community-space-member-role-updated) | Core | 2 | `fluent-community/app/Http/Controllers/SpaceController.php:679` |
 | [`fluent_community/space/update_meta_settings_{metaProvider}`](#fluent-community-space-update-meta-settings-metaProvider) | Core | 1 | `fluent-community/app/Http/Controllers/SpaceController.php:391` |
 | [`fluent_community/space/updated`](#fluent-community-space-updated) | Core | 2 | `fluent-community/app/Http/Controllers/SpaceController.php:385` |
 | [`fluent_community/space/user_left`](#fluent-community-space-user-left) | Core <span class="edition-note">(also fired by Pro)</span> | 4 | `fluent-community-pro/app/Services/Integrations/FluentCRM/ContactAdvancedFilter.php:367` |
@@ -47,7 +47,7 @@ Fired with `do_action_ref_array()`, so declare the parameter as `&$space` and mu
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:441` | `&$space` (Space) |
+| Core | `fluent-community/app/Hooks/Handlers/PortalHandler.php:444` | `&$space` (Space) |
 | Core | `fluent-community/app/Http/Controllers/SpaceController.php:252` | `&$space` (Space) |
 | Core | `fluent-community/app/Http/Controllers/SpaceController.php:277` | `&$space` (Space) |
 
@@ -72,7 +72,7 @@ add_action('fluent_community/space', function ($space) {
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SpacePages/Http/Controllers/SpacePageController.php:257` | `$page` (mixed)<br>`$space` (Space) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SpacePages/Http/Controllers/SpacePageController.php:258` | `$page` (mixed)<br>`$space` (Space) |
 
 ### Example
 
@@ -93,8 +93,8 @@ add_action('fluent_community/space_page/before_delete', function ($page, $space)
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SpacePages/Http/Controllers/SpacePageController.php:123` | `$page` (mixed)<br>`$space` (Space) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SpacePages/Http/Controllers/SpacePageController.php:312` | `$copy` (mixed)<br>`$space` (Space) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SpacePages/Http/Controllers/SpacePageController.php:124` | `$page` (mixed)<br>`$space` (Space) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SpacePages/Http/Controllers/SpacePageController.php:313` | `$copy` (mixed)<br>`$space` (Space) |
 
 ### Example
 
@@ -115,7 +115,7 @@ add_action('fluent_community/space_page/created', function ($page, $space) {
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SpacePages/Http/Controllers/SpacePageController.php:313` | `$copy` (mixed)<br>`$page` (mixed)<br>`$space` (Space) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SpacePages/Http/Controllers/SpacePageController.php:314` | `$copy` (mixed)<br>`$page` (mixed)<br>`$space` (Space) |
 
 ### Example
 
@@ -136,7 +136,7 @@ add_action('fluent_community/space_page/duplicated', function ($copy, $page, $sp
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SpacePages/Http/Controllers/SpacePageController.php:231` | `$page` (mixed)<br>`$space` (Space) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SpacePages/Http/Controllers/SpacePageController.php:232` | `$page` (mixed)<br>`$space` (Space) |
 
 ### Example
 
@@ -166,7 +166,7 @@ The last point at which the space, its posts, comments, reactions and membership
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/SpaceController.php:615` | `$space` (Space) |
+| Core | `fluent-community/app/Http/Controllers/SpaceController.php:621` | `$space` (Space) |
 
 ### Example
 
@@ -265,7 +265,7 @@ The membership row already exists with `status = pending`, so the member is atta
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/SpaceController.php:557` | `$space` (Space)<br>`$user->ID` (int)<br>`'self'` (string) |
+| Core | `fluent-community/app/Http/Controllers/SpaceController.php:563` | `$space` (Space)<br>`$user->ID` (int)<br>`'self'` (string) |
 
 ### Example
 
@@ -301,9 +301,9 @@ Course-type spaces never reach this hook — `Helper::addToSpace()` routes them 
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/Integrations/FluentCRM/ContactAdvancedFilter.php:245` | `$space` (Space)<br>`$userId` (int)<br>`'by_admin'` (string) |
-| Core | `fluent-community/app/Http/Controllers/SpaceController.php:559` | `$space` (Space)<br>`$user->ID` (int)<br>`'self'` (string) |
-| Core | `fluent-community/app/Http/Controllers/SpaceController.php:693` | `$space` (Space)<br>`$userId` (int)<br>`'by_admin'` (string) |
-| Core | `fluent-community/app/Http/Controllers/SpaceController.php:711` | `$space` (Space)<br>`$userId` (int)<br>`'by_admin'` (string) |
+| Core | `fluent-community/app/Http/Controllers/SpaceController.php:565` | `$space` (Space)<br>`$user->ID` (int)<br>`'self'` (string) |
+| Core | `fluent-community/app/Http/Controllers/SpaceController.php:698` | `$space` (Space)<br>`$userId` (int)<br>`'by_admin'` (string) |
+| Core | `fluent-community/app/Http/Controllers/SpaceController.php:716` | `$space` (Space)<br>`$userId` (int)<br>`'by_admin'` (string) |
 | Core | `fluent-community/app/Services/Helper.php:2500` | `$space` (Space)<br>`$userId` (int)<br>`$by` (mixed)<br>`$exist` (mixed) |
 | Core | `fluent-community/app/Services/Helper.php:2524` | `$space` (Space)<br>`$userId` (int)<br>`$by` (mixed)<br>`$created` (mixed) |
 
@@ -338,8 +338,8 @@ Fires from the admin member-management endpoint only. When a pending member is a
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/SpaceController.php:674` | `$space` (Space)<br>`$pivot` (mixed) |
-| Core | `fluent-community/app/Http/Controllers/SpaceController.php:696` | `$space` (Space)<br>`$pivot` (mixed) |
+| Core | `fluent-community/app/Http/Controllers/SpaceController.php:679` | `$space` (Space)<br>`$pivot` (mixed) |
+| Core | `fluent-community/app/Http/Controllers/SpaceController.php:701` | `$space` (Space)<br>`$pivot` (mixed) |
 
 ### Example
 
@@ -442,7 +442,7 @@ Covers self-leaves, admin removals and CRM-driven removals alike; the `$by` argu
 | --- | --- | --- |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/Integrations/FluentCRM/ContactAdvancedFilter.php:367` | `$space` (Space)<br>`$userId` (int)<br>`'by_admin'` (string) |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/Integrations/FluentCRM/RemoveFromSpaceAction.php:87` | `$space` (Space)<br>`$user->ID` (int)<br>`'automation'` (string) |
-| Core | `fluent-community/app/Http/Controllers/SpaceController.php:748` | `$space` (Space)<br>`$userId` (int)<br>`'by_admin'` (string) |
+| Core | `fluent-community/app/Http/Controllers/SpaceController.php:757` | `$space` (Space)<br>`$userId` (int)<br>`'by_admin'` (string) |
 | Core | `fluent-community/app/Services/Helper.php:2589` | `$space` (Space)<br>`$userId` (int)<br>`$by` (mixed) |
 
 ### Example

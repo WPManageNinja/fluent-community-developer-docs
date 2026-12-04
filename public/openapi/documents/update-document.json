@@ -27,7 +27,7 @@
       "post": {
         "operationId": "updateDocument",
         "summary": "POST Update Document",
-        "description": "Renames a document, updating both the media record and the entry in the parent post or lesson document list.\n\nController: `DocumentController@updateDocument`\nRoute source: `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:43`",
+        "description": "Renames a document, updating both the media record and the entry in the parent post or lesson document list.\n\nController: `DocumentController@updateDocument`\nRoute source: `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:44`",
         "tags": [
           "Documents"
         ],

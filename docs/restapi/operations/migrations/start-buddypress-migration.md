@@ -15,7 +15,7 @@ Send `config` as a map of BuddyPress group id to the destination space group. `r
 - **Path:** `/migrations/buddypress/start`
 - **Edition:** Core
 - **Controller:** `BPMigrationController@startMigration`
-- **Route source:** `fluent-community/Modules/Migrations/Http/migration_api.php:15`
+- **Route source:** `fluent-community/Modules/Migrations/Http/migration_api.php:17`
 - **Controller source:** `fluent-community/Modules/Migrations/Http/Controllers/BPMigrationController.php`
 
 - Requires the FluentCommunity community-admin permission (or a WordPress super admin).
