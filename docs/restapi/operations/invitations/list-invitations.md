@@ -13,7 +13,7 @@ Returns the paginated invitations the current user has issued for one space, new
 
 - **Method:** `GET`
 - **Path:** `/invitations`
-- **Edition:** Core
+- **Edition:** <span class="pro-badge">PRO</span>
 - **Controller:** `InvitationController@getInvitations`
 - **Route source:** `fluent-community/Modules/Auth/InvitationModule.php:28`
 - **Controller source:** `fluent-community/Modules/Auth/Classes/InvitationController.php`

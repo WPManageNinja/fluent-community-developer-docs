@@ -13,7 +13,7 @@ Refused once the invitation has been sent more than five times; the send count i
 
 - **Method:** `POST`
 - **Path:** `/invitations/{invitation_id}/resend`
-- **Edition:** Core
+- **Edition:** <span class="pro-badge">PRO</span>
 - **Controller:** `InvitationController@resend`
 - **Route source:** `fluent-community/Modules/Auth/InvitationModule.php:32`
 - **Controller source:** `fluent-community/Modules/Auth/Classes/InvitationController.php`

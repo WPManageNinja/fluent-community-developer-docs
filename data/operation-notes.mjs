@@ -1548,8 +1548,12 @@ export const OPERATION_NOTES = {
   },
   'spaces/update-space-group': {
     summary: 'Updates the title, description and expansion behaviour of a space group.',
-    details: '`title` is required and must not collide with any other space record title. The slug cannot be changed here.',
-    notes: ['Requires community-admin or course-admin access, or the admin role in the space named by `space_id`.'],
+    details:
+      '`title` is required and must not collide with any other space record title. `description` and `settings.always_show_spaces` are optional: a field left out keeps its stored value, and an empty `description` clears it. The slug cannot be changed here.',
+    notes: [
+      'Requires community-admin or course-admin access, or the admin role in the space named by `space_id`.',
+      'In FluentCommunity 2.17.0 and earlier, leaving out `description` clears the stored description. On those versions, send the current description with every update.',
+    ],
   },
   'spaces/delete-space-group': {
     summary: 'Deletes an empty space group.',

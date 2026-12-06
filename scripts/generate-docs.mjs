@@ -513,7 +513,7 @@ const MODULE_META = {
     description:
       'Invitation listing, creation, resend, delete, and link-generation endpoints.',
     auth:
-      'Invitation routes are protected by the dedicated invitation policy and intended for community management flows.',
+      'Invitation routes are protected by the dedicated invitation policy and intended for community management flows. They exist only when FluentCommunity Pro is active and the Invitations feature is turned on; otherwise every route answers 404 `rest_no_route`.',
   },
   cart: {
     title: 'Cart Integration API',
@@ -1744,9 +1744,50 @@ function getCurrentRouteGroup(stack) {
   }
 }
 
+/**
+ * Core ships some module classes that only Pro switches on: InvitationModule lives in
+ * core's Modules/Auth, but only Pro's ModulesInit calls `new ...InvitationModule()`.
+ * Labelling its routes "Core" told API users they exist on a free install, where they
+ * answer 404 rest_no_route. A core route file whose class core never instantiates, and
+ * Pro does, is therefore attributed to Pro.
+ */
+const phpSourceCache = new Map()
+
+function phpSourcesOf(source) {
+  if (!phpSourceCache.has(source.id)) {
+    const files = ['app', 'Modules', 'boot']
+      .flatMap((dir) => listFiles(join(source.root, dir), (file) => file.endsWith('.php')))
+      .concat(listFiles(source.root, (file) => file.endsWith('.php') && dirname(file) === source.root))
+    phpSourceCache.set(source.id, [...new Set(files)].map((file) => ({ file, content: read(file) })))
+  }
+  return phpSourceCache.get(source.id)
+}
+
+function routeFileSourceId(filePath, source, content) {
+  const proSource = SOURCE_CONFIGS.find((candidate) => candidate.id === 'pro')
+  if (source.id !== 'core' || !proSource) {
+    return source.id
+  }
+
+  const className = content.match(/^\s*(?:final\s+|abstract\s+)?class\s+([A-Za-z0-9_]+)/m)?.[1]
+  if (!className) {
+    return source.id
+  }
+
+  const instantiates = (entry) =>
+    entry.file !== filePath && new RegExp(`new\\s+[\\\\A-Za-z0-9_]*\\b${className}\\s*\\(`).test(entry.content)
+
+  if (phpSourcesOf(source).some(instantiates)) {
+    return source.id
+  }
+
+  return phpSourcesOf(proSource).some(instantiates) ? 'pro' : source.id
+}
+
 function parseRouteGroups(filePath) {
-  const source = inferSourceConfig(filePath)
+  const fileSource = inferSourceConfig(filePath)
   const content = read(filePath)
+  const source = { id: routeFileSourceId(filePath, fileSource, content) }
   const lines = content.split('\n')
   const stack = []
   const routes = []

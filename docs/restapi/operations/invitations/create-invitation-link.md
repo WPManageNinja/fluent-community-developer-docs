@@ -13,7 +13,7 @@ Creates a shareable invitation link for a space that any recipient can redeem, a
 
 - **Method:** `POST`
 - **Path:** `/invitations/link`
-- **Edition:** Core
+- **Edition:** <span class="pro-badge">PRO</span>
 - **Controller:** `InvitationController@createNewLink`
 - **Route source:** `fluent-community/Modules/Auth/InvitationModule.php:31`
 - **Controller source:** `fluent-community/Modules/Auth/Classes/InvitationController.php`
