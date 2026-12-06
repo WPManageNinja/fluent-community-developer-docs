@@ -71,7 +71,7 @@ operation's own page.
 | [Options API](/restapi/options) | Core | 3 | Portal bootstrap variables, server-rendered sidebar HTML, and menu item payloads. |
 | [Courses API](/restapi/courses) | Core <span class="edition-note">(extended by Pro)</span> | 55 | Portal course consumption endpoints and the full course administration surface. |
 | [Migrations API](/restapi/migrations) | Core | 7 | BuddyBoss and BuddyPress migration discovery, execution, and status polling. |
-| [Invitations API](/restapi/invitations) | Core | 5 | Invitation listing, creation, resend, delete, and link-generation endpoints. |
+| [Invitations API](/restapi/invitations) | <span class="pro-badge">PRO</span> | 5 | Invitation listing, creation, resend, delete, and link-generation endpoints. |
 | [Cart Integration API](/restapi/cart) | Core | 5 | FluentCart-backed paywall search, creation, retrieval, and removal for spaces. |
 | [Reports API](/restapi/reports) | <span class="pro-badge">PRO</span> | 5 | Moderation reporting endpoints for administrators. The old analytics endpoints that also lived here were replaced by the Insights API. |
 | [Search API](/restapi/search) | Core | 1 | One endpoint behind the portal search palette, answering across posts, comments, spaces, courses and members. |

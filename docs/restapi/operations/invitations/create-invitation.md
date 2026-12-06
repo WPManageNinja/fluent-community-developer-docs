@@ -13,7 +13,7 @@ A valid `email` and a `space_id` are required; `invitee_name` is optional. The i
 
 - **Method:** `POST`
 - **Path:** `/invitations`
-- **Edition:** Core
+- **Edition:** <span class="pro-badge">PRO</span>
 - **Controller:** `InvitationController@store`
 - **Route source:** `fluent-community/Modules/Auth/InvitationModule.php:30`
 - **Controller source:** `fluent-community/Modules/Auth/Classes/InvitationController.php`

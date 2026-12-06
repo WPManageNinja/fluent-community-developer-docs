@@ -11,7 +11,7 @@ Revokes an invitation so its email and link can no longer be redeemed.
 
 - **Method:** `DELETE`
 - **Path:** `/invitations/{invitation_id}`
-- **Edition:** Core
+- **Edition:** <span class="pro-badge">PRO</span>
 - **Controller:** `InvitationController@delete`
 - **Route source:** `fluent-community/Modules/Auth/InvitationModule.php:29`
 - **Controller source:** `fluent-community/Modules/Auth/Classes/InvitationController.php`

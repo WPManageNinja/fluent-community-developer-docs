@@ -54,6 +54,9 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "description": {
+                    "type": "string"
+                  },
                   "settings": {
                     "type": "object",
                     "properties": {
