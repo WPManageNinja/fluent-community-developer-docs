@@ -16,10 +16,10 @@ description: "Feeds filter hooks for FluentCommunity."
 | [`fluent_community/disable_duplicate_post_check`](#fluent-community-disable-duplicate-post-check) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:896` |
 | [`fluent_community/disable_self_post_react`](#fluent-community-disable-self-post-react) | Core | 1 | `fluent-community/app/Http/Controllers/ReactionController.php:117` |
 | [`fluent_community/feed_api_response`](#fluent-community-feed-api-response) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:183` |
-| [`fluent_community/feed_general_config`](#fluent-community-feed-general-config) | Core | 2 | `fluent-community/app/Services/FeedsHelper.php:1374` |
+| [`fluent_community/feed_general_config`](#fluent-community-feed-general-config) | Core | 2 | `fluent-community/app/Services/FeedsHelper.php:1560` |
 | [`fluent_community/feed_links_api_response`](#fluent-community-feed-links-api-response) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:840` |
 | [`fluent_community/feed_oembed_api_response`](#fluent-community-feed-oembed-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:1628` |
-| [`fluent_community/feed_seo_title`](#fluent-community-feed-seo-title) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:856` |
+| [`fluent_community/feed_seo_title`](#fluent-community-feed-seo-title) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:1042` |
 | [`fluent_community/feed_ticker`](#fluent-community-feed-ticker) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:1335` |
 | [`fluent_community/feed_view_json_ld`](#fluent-community-feed-view-json-ld) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1283` |
 | [`fluent_community/feed/filterable_statuses`](#fluent-community-feed-filterable-statuses) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:46` |
@@ -35,7 +35,7 @@ description: "Feeds filter hooks for FluentCommunity."
 | [`fluent_community/feed/update_feed_data_type_{filterType}`](#fluent-community-feed-update-feed-data-type-filterType) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:595` |
 | [`fluent_community/feed/update_feed_data_type_document`](#fluent-community-feed-update-feed-data-type-document) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:595` |
 | [`fluent_community/feed/update_feed_response`](#fluent-community-feed-update-feed-response) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:742` |
-| [`fluent_community/feed/uploaded_feed_medias`](#fluent-community-feed-uploaded-feed-medias) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:1267` |
+| [`fluent_community/feed/uploaded_feed_medias`](#fluent-community-feed-uploaded-feed-medias) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:1453` |
 | [`fluent_community/feeds_api_response`](#fluent-community-feeds-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:155` |
 | [`fluent_community/get_welcome_banner_settings`](#fluent-community-get-welcome-banner-settings) | Core | 1 | `fluent-community/app/Http/Controllers/AdminController.php:500` |
 | [`fluent_community/has_global_post`](#fluent-community-has-global-post) | Core | 1 | `fluent-community/app/Services/Helper.php:1005` |
@@ -61,7 +61,7 @@ description: "Feeds filter hooks for FluentCommunity."
 - **Call sites:** 1
 - **When it fires:** Filters the response of the bookmarked-posts listing.
 
-The payload wraps a `feeds` block with the usual paging keys, and adds `last_id` on page one only. Bookmarks are restricted to `published` posts, so the list never contains scheduled, pending or unlisted items even for moderators.
+The payload holds a `feeds` block with the usual paging keys. On page one it also holds `last_id`. The listing returns only `published` posts, so it never holds scheduled, pending or unlisted posts, even for moderators.
 
 ### Parameters
 
@@ -80,8 +80,11 @@ The payload wraps a `feeds` block with the usual paging keys, and adds `last_id`
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/bookmarks_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -95,17 +98,17 @@ add_filter('fluent_community/bookmarks_api_response', function ($data, $requestD
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the space pre-selected in the post composer.
+- **When it fires:** Filters the space that the post composer selects in advance.
 
-Surfaces as `portal_vars.default_post_space` and takes a space slug. The composer applies it only on the all-feeds and profile-feeds routes, only when no space is already chosen, and only if the slug appears among the spaces the viewer may post in — so an invalid or inaccessible slug is quietly ignored rather than producing an error. The special slug `__self__post__` selects the viewer's own profile.
+The value reaches the portal as `portal_vars.default_post_space` and is a space slug. The composer uses it only on the all-feeds and profile-feeds routes, and only when no space is chosen yet. It also uses it only if the slug is in the list of spaces the viewer may post in. The composer ignores an invalid or inaccessible slug and shows no error. The special slug `__self__post__` selects the viewer's own profile.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$spaceSlug` | `string` | Slug of the space to pre-select. Empty by default. |
+| 1 | `$spaceSlug` | `string` | Slug of the space to select in advance. Empty by default. |
 
-**Return:** `string` — a space slug, or an empty string for no pre-selection.
+**Return:** `string`: a space slug, or an empty string for no default.
 
 ### Call Sites
 
@@ -115,8 +118,11 @@ Surfaces as `portal_vars.default_post_space` and takes a space slug. The compose
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/create_post_default_space', function ($spaceSlug) {
+    // Change $spaceSlug here...
     return $spaceSlug;
 }, 10, 1);
 ```
@@ -130,9 +136,9 @@ add_filter('fluent_community/create_post_default_space', function ($spaceSlug) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters whether the identical-post guard is skipped for this submission.
+- **When it fires:** Filters whether the duplicate-post check is skipped for this submission.
 
-By default a post whose trimmed body exactly matches one the same author made in the same space within the last seven days is refused with "No duplicate post please!". The window is much wider than the comment equivalent, which has no time bound but is scoped to a single post. Note the third argument is the space ID and is `null` for profile posts.
+By default, the controller refuses a post with "No duplicate post please!" when its trimmed body matches a post by the same author from the last seven days. For a space post, only posts in the same space count. For a profile post, the third argument is `null` and the check covers all the author's posts. The comment check has no time limit but covers one post only.
 
 ### Parameters
 
@@ -142,7 +148,7 @@ By default a post whose trimmed body exactly matches one the same author made in
 | 2 | `$userId` | `int` | The author's user ID. |
 | 3 | `$spaceId` | `int` | The target space ID, or `null` for a profile post. |
 
-**Return:** `bool` — a truthy return skips the check entirely and allows the duplicate.
+**Return:** `bool`: a truthy value skips the check and allows the duplicate.
 
 ### Call Sites
 
@@ -152,8 +158,11 @@ By default a post whose trimmed body exactly matches one the same author made in
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/disable_duplicate_post_check', function ($skipCheck, $userId, $spaceId) {
+    // Change $skipCheck here, using the other arguments if needed...
     return $skipCheck;
 }, 10, 3);
 ```
@@ -167,18 +176,18 @@ add_filter('fluent_community/disable_duplicate_post_check', function ($skipCheck
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters whether members are barred from reacting to their own posts.
+- **When it fires:** Filters whether members are blocked from liking their own posts.
 
-Like its comment twin the name inverts the default: it is `false`, so self-reacting is allowed unless you return `true`. The filter is only consulted when the reacting user is the author, and it is applied before the like/bookmark split, so blocking it also blocks members bookmarking their own posts. Two identical call sites exist because the react endpoint is implemented twice.
+The name suggests the block is on by default, but the default is `false`: members may like their own posts. Return `true` to block it. The controller asks the filter only when a member adds a like to a post they wrote. Bookmarks and removals do not reach it. Both REST routes, `react` and `reactions/toggle`, run the same method, so there is one call site.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$disabled` | `bool` | Whether to reject the reaction. `false` by default. |
-| 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post being reacted to, so the rule can be scoped per space. |
+| 1 | `$disabled` | `bool` | Whether to reject the like. `false` by default. |
+| 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post being liked, so the rule can depend on the space. |
 
-**Return:** `bool` — `true` to reject the reaction with an error.
+**Return:** `bool`: `true` to reject the like with an error.
 
 ### Call Sites
 
@@ -188,8 +197,11 @@ Like its comment twin the name inverts the default: it is `false`, so self-react
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/disable_self_post_react', function ($disabled, $feed) {
+    // Change $disabled here, using the other arguments if needed...
     return $disabled;
 }, 10, 2);
 ```
@@ -203,9 +215,9 @@ add_filter('fluent_community/disable_self_post_react', function ($disabled, $fee
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Filters the single-post response, for both the read and the edit views.
+- **When it fires:** Filters the single-post response, for both the read view and the edit view.
 
-Applied at three points in `getFeedBySlug()`, and `getFeedById()` delegates to it, so every single-post fetch passes through. The payload shape is not constant: with `context=edit` it is `{ feed }` built by `FeedsHelper::transformForEdit()`, otherwise `{ feed, execution_time }` built by `transformFeed()`. Check which one you have before reaching into the feed object.
+`getFeedBySlug()` applies it at two points, and `getFeedById()` calls `getFeedBySlug()`. So every single-post fetch passes through it. The payload shape changes. With `context=edit` it is `{ feed }`, built by `FeedsHelper::transformForEdit()`. Otherwise it is `{ feed, execution_time }`, built by `transformFeed()`. Check which shape you have before you read the feed object.
 
 ### Parameters
 
@@ -225,8 +237,11 @@ Applied at three points in `getFeedBySlug()`, and `getFeedById()` delegates to i
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -240,9 +255,9 @@ add_filter('fluent_community/feed_api_response', function ($data, $requestData) 
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Filters the shared configuration used while transforming posts for output.
+- **When it fires:** Filters the shared configuration used while posts are transformed for output.
 
-Two call sites with incompatible trailing arguments: `transformFeed()` passes a single `Feed` and the current user ID, while `transformFeedsCollection()` passes the whole collection and an array of post IDs. The `is_collection` key in the config tells them apart — branch on that rather than on argument types. Setting `interactions` here is pointless for logged-in viewers: the collection path overwrites it per post from a pre-fetched reaction map, and the single path overwrites it outright.
+The two call sites pass different trailing arguments. `transformFeed()` passes one `Feed` and the current user ID. `transformFeedsCollection()` passes the whole collection and an array of post IDs. Use the `is_collection` key in the config to tell them apart, not the argument types. For logged-in viewers, a value you set for `interactions` has no effect. The collection path overwrites it for each post from reactions it loaded earlier. The single path overwrites it fully.
 
 ### Parameters
 
@@ -252,19 +267,22 @@ Two call sites with incompatible trailing arguments: `transformFeed()` passes a 
 | 2 | `$feed` | `mixed` | A single `Feed` model, or the `Collection` of posts on the collection path. |
 | 3 | `$context` | `mixed` | The current user ID on the single path, or the array of post IDs on the collection path. |
 
-**Return:** The config array. Keep `is_collection` intact — the transformer branches on it.
+**Return:** The config array. Keep `is_collection` as it is, because the transformer branches on it.
 
 ### Call Sites
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/FeedsHelper.php:1374` | `array (4 keys: user_id, interactions, comment_like_ids, …)` (array)<br>`$feed` (Feed)<br>`$userId` (int) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:1431` | `array (4 keys: user_id, interactions, comment_like_ids, …)` (array)<br>`$feeds` (mixed)<br>`$feedIds` (int[]) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:1560` | `array (4 keys: user_id, interactions, comment_like_ids, …)` (array)<br>`$feed` (Feed)<br>`$userId` (int) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:1617` | `array (4 keys: user_id, interactions, comment_like_ids, …)` (array)<br>`$feeds` (mixed)<br>`$feedIds` (int[]) |
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed_general_config', function ($config, $feed, $context) {
+    // Change $config here, using the other arguments if needed...
     return $config;
 }, 10, 3);
 ```
@@ -280,7 +298,7 @@ add_filter('fluent_community/feed_general_config', function ($config, $feed, $co
 - **Call sites:** 2
 - **When it fires:** Filters the response of the feed custom-links endpoint.
 
-Applied on both branches with the same payload key. With `scope=view` the list has already been filtered down to links the current viewer may see; any other scope returns the raw stored list for the settings screen, including disabled and privacy-restricted entries. Read `scope` out of the second argument if the difference matters.
+Both branches use the same payload key. Site admins who send a `scope` other than `view` get the raw stored list for the settings screen. That list includes disabled entries and entries with privacy limits. Everyone else, and any request with `scope=view`, gets only the links the current viewer may see. Read `scope` from the second argument if the difference matters.
 
 ### Parameters
 
@@ -300,8 +318,11 @@ Applied on both branches with the same payload key. With `scope=view` the list h
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed_links_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -315,7 +336,7 @@ add_filter('fluent_community/feed_links_api_response', function ($data, $request
 - **Call sites:** 1
 - **When it fires:** Filters the link-preview response returned for a pasted URL.
 
-Only applied when `RemoteUrlParser` successfully resolved metadata; a failed or invalid URL returns an error response that never reaches this filter. The `oembed` value is the parser output — `title`, `image`, `description`, `icon`, `type` and `url` — and is what ends up stored as the post's `meta.media_preview`. To intervene before the remote request is made, use `fluent_community/preview_metadata_pre_fetch` instead.
+The controller applies it only when `RemoteUrlParser` found metadata. A failed or invalid URL returns an error response and never reaches this filter. The `oembed` value is the parser output: `title`, `image`, `description`, `icon`, `type` and `url`. The composer shows it as the preview. On save, the server parses the URL again to build `meta.media_preview`, so this filter does not change the stored preview. To act before the remote request is made, use `fluent_community/preview_metadata_pre_fetch`.
 
 ### Parameters
 
@@ -334,8 +355,11 @@ Only applied when `RemoteUrlParser` successfully resolved metadata; a failed or 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed_oembed_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -354,12 +378,15 @@ add_filter('fluent_community/feed_oembed_api_response', function ($data, $reques
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/FeedsHelper.php:856` | `$seoTitle` (mixed)<br>`$feed` (Feed) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:1042` | `$seoTitle` (mixed)<br>`$feed` (Feed) |
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed_seo_title', function ($seoTitle, $feed) {
+    // Change $seoTitle here, using the other arguments if needed...
     return $seoTitle;
 }, 10, 2);
 ```
@@ -371,9 +398,9 @@ add_filter('fluent_community/feed_seo_title', function ($seoTitle, $feed) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the polling payload the portal uses to refresh feeds and the notification badge.
+- **When it fires:** Filters the polling payload that the portal uses to refresh feeds and the notification badge.
 
-The SPA polls this endpoint every 45 to 75 seconds per open session, so callbacks run very frequently and must stay cheap. The payload carries `timestamp`, `has_changes`, a `feeds` array of up to 20 change records each with a fully transformed `feed_data`, an unread `notifications` count, an unused `spaces` placeholder, and `execution_time`. The `new_count` inside `notifications` is hard-coded to 0.
+The SPA polls this endpoint every 45 to 75 seconds in each open session. So callbacks run very often and must be fast. The payload holds `timestamp` and `has_changes`. It holds a `feeds` array of up to 20 change records, each with a fully transformed `feed_data`. It holds a `notifications` block and an unused `spaces` placeholder. It also holds `execution_time`. The `notifications` block holds `unread_count`, `new_items` (the unread notifications since the last check) and `new_count` (their number). A logged-out request returns early and does not reach the filter.
 
 ### Parameters
 
@@ -392,8 +419,11 @@ The SPA polls this endpoint every 45 to 75 seconds per open session, so callback
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed_ticker', function ($response, $requestData) {
+    // Change $response here, using the other arguments if needed...
     return $response;
 }, 10, 2);
 ```
@@ -407,9 +437,9 @@ add_filter('fluent_community/feed_ticker', function ($response, $requestData) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Collects the JSON-LD structured data emitted in the head of a single post page.
+- **When it fires:** Collects the JSON-LD structured data printed in the head of a single post page.
 
-Starts as an empty array and is only reached on server-rendered post views, so it has no effect on SPA navigation between posts. Nothing in core adds to it; Pro's SEO module is the only contributor, and the whole graph is dropped when nothing is added. The third argument is the page meta being assembled, which already contains the resolved title, description, canonical URL and featured image.
+The value starts as an empty array. It is used only when the server renders a post page, so it has no effect when the SPA moves between posts. Core adds nothing to it; Pro's SEO module is the only contributor. If nothing is added, no JSON-LD block is printed. The third argument is the page meta built so far. It already holds the title, description, canonical URL and featured image.
 
 ### Parameters
 
@@ -417,9 +447,9 @@ Starts as an empty array and is only reached on server-rendered post views, so i
 | --- | --- | --- | --- |
 | 1 | `$jsonLd` | `array` | The structured-data graph. Empty by default. |
 | 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post being rendered. |
-| 3 | `$data` | `array` | The head meta assembled so far: `title`, `og_title`, `description`, `canonical_url`, `featured_image`. |
+| 3 | `$data` | `array` | The head meta built so far: `title`, `og_title`, `description`, `canonical_url`, `featured_image`. |
 
-**Return:** The structured-data array. An empty array emits no JSON-LD block.
+**Return:** The structured-data array. An empty array prints no JSON-LD block.
 
 ### Call Sites
 
@@ -429,8 +459,11 @@ Starts as an empty array and is only reached on server-rendered post views, so i
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed_view_json_ld', function ($jsonLd, $feed, $data) {
+    // Change $jsonLd here, using the other arguments if needed...
     return $jsonLd;
 }, 10, 3);
 ```
@@ -442,9 +475,9 @@ add_filter('fluent_community/feed_view_json_ld', function ($jsonLd, $feed, $data
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters which post statuses a caller may explicitly request in the feed listing.
+- **When it fires:** Filters which post statuses a caller may request by name in the feed listing.
 
-Defaults to an empty array, meaning no status filter is honoured at all in core — the free plugin always falls back to the moderation-aware default scope. Pro adds `published`, `unlisted`, `pending` and `scheduled`. The requested status is matched with a strict `in_array()`, so return plain strings, and the filter only unlocks the request for moderators or a member viewing their own profile feed; anyone else is silently held to the default scope.
+The default is an empty array, so core accepts no status filter. The free plugin always uses the default scope, which follows moderation rules. Pro adds `published`, `unlisted`, `pending` and `scheduled`. The controller matches the requested status with a strict `in_array()`, so return plain strings. Only moderators, and members viewing their own profile feed, can use a status filter. Everyone else gets the default scope with no error.
 
 ### Parameters
 
@@ -452,7 +485,7 @@ Defaults to an empty array, meaning no status filter is honoured at all in core 
 | --- | --- | --- | --- |
 | 1 | `$statuses` | `array` | Allowed status strings. Empty by default. |
 
-**Return:** `array` — a flat list of status strings, compared strictly against the requested `status`.
+**Return:** `array`: a flat list of status strings, compared strictly with the requested `status`.
 
 ### Call Sites
 
@@ -462,8 +495,11 @@ Defaults to an empty array, meaning no status filter is honoured at all in core 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed/filterable_statuses', function ($statuses) {
+    // Change $statuses here...
     return $statuses;
 }, 10, 1);
 ```
@@ -479,13 +515,13 @@ add_filter('fluent_community/feed/filterable_statuses', function ($statuses) {
 - **Call sites:** 1
 - **When it fires:** Filters the short plain-text excerpt of a post.
 
-The excerpt comes from the post title, or from the message when the post has no title, cut to `$length` characters (40 by default). Emails, notifications and the moderation lists all read it, so a change here shows in several places at once.
+The excerpt comes from the post title. When the post has no title, it comes from the message. It is cut to `$length` characters (40 by default). Emails, notifications and the moderation lists all read it, so a change here shows in several places.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$excerpt` | `string` | The excerpt core built. |
+| 1 | `$excerpt` | `string` | The excerpt that core built. |
 | 2 | `$feed` | `Feed` | The post. |
 | 3 | `$length` | `int` | The requested length in characters. |
 
@@ -497,8 +533,11 @@ The excerpt comes from the post title, or from the message when the post has no 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed/human_excerpt', function ($excerpt, $feed, $length) {
+    // Change $excerpt here, using the other arguments if needed...
     return $excerpt;
 }, 10, 3);
 ```
@@ -510,19 +549,19 @@ add_filter('fluent_community/feed/human_excerpt', function ($excerpt, $feed, $le
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Decides whether a post must carry a message, so a content type can allow an empty one.
+- **When it fires:** Decides whether a post must have a message, so a content type can allow an empty one.
 
-Defaults to true and is used as a plain truthiness test. The third argument is the existing post on an edit and null on a create, which is how a listener tells the two apart — on a create the request has not been through space resolution yet, so it carries no space. Note that on an edit this runs before the permission check, so the existing post is not yet known to belong to the caller. A message of only whitespace or HTML entities counts as empty, and allowing an empty message also switches off duplicate detection for that post.
+The default is true, and core tests only whether the value is truthy. The third argument is the existing post on an edit and null on a create. Use it to tell the two apart. On a create, space resolution has not run yet, so the request has only the raw `space` slug. On an edit, this runs before the permission check. So the existing post is not yet known to belong to the caller. A message of only whitespace or HTML entities counts as empty. An allowed empty message also turns off duplicate detection for that post.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$required` | `bool` | Whether a message is required. True by default. |
-| 2 | `$requestData` | `array` | The raw request payload, before sanitising. |
+| 2 | `$requestData` | `array` | The raw request payload, before sanitizing. |
 | 3 | `$existingFeed` | `\FluentCommunity\App\Models\Feed&#124;null` | The stored post on an edit, null on a create. |
 
-**Return:** `bool` — tested for truthiness.
+**Return:** `bool`: tested for truthiness.
 
 ### Call Sites
 
@@ -532,8 +571,11 @@ Defaults to true and is used as a plain truthiness test. The third argument is t
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed/message_required', function ($required, $requestData, $existingFeed) {
+    // Change $required here, using the other arguments if needed...
     return $required;
 }, 10, 3);
 ```
@@ -545,30 +587,33 @@ add_filter('fluent_community/feed/message_required', function ($required, $reque
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Filters the attribute array a new post is about to be created from.
+- **When it fires:** Filters the attribute array that a new post is created from.
 
-The main pre-save hook for posts, applied by both `FeedsController::store()` and `FeedsHelper::createFeed()`. By this point `message_rendered`, `meta` and the mention IDs are all populated and media has been resolved, so changing `message` alone will not change what readers see. Returning a `WP_Error` aborts the save and surfaces its message and error data to the client — Pro's moderation and post-scheduling handlers both use this hook, the latter to switch `status` to `scheduled`.
+This is the main filter before a post is saved. Both `FeedsController::store()` and `FeedsHelper::createFeed()` apply it. At this point `message_rendered`, `meta` and the mention IDs are set, and media is resolved. So a change to `message` alone does not change what readers see. Return a `WP_Error` to stop the save. The controller sends its message and error data to the client; `FeedsHelper::createFeed()` returns it to the caller. Pro's moderation and post-scheduling handlers both use this filter. The scheduling handler sets `status` to `scheduled`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | The attributes to create the post with: `message`, `message_rendered`, `status`, `space_id`, `content_type`, `meta` and so on. |
-| 2 | `$requestData` | `array` | The full request payload; carries `is_admin` on the controller path. |
+| 1 | `$data` | `array` | The attributes to create the post with: `message`, `message_rendered`, `status`, `space_id`, `content_type`, `meta` and others. |
+| 2 | `$requestData` | `array` | The full request payload. It holds `is_admin` on the controller path. |
 
-**Return:** `array` — the attribute map, or a `WP_Error` to reject the post.
+**Return:** `array`: the attribute map, or a `WP_Error` to reject the post.
 
 ### Call Sites
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:373` | `$data` (mixed)<br>`$requestData` (array) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:692` | `$feedData` (mixed)<br>`$allData` (mixed) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:878` | `$feedData` (mixed)<br>`$allData` (mixed) |
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed/new_feed_data', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -582,18 +627,18 @@ add_filter('fluent_community/feed/new_feed_data', function ($data, $requestData)
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Content-type-scoped twin of `fluent_community/feed/new_feed_data`.
+- **When it fires:** Filters a new post's attributes for one content type, after `fluent_community/feed/new_feed_data`.
 
-Applied immediately after the generic filter, and only when the request carried a non-empty `content_type` — so the live names are `fluent_community/feed/new_feed_data_type_document` and `..._survey`. It shares the generic filter's `WP_Error` contract, which is how the Document Library rejects a post whose documents fail validation; it registers at priority 1 so it runs before other callbacks.
+The controller applies it right after the generic filter, and only when the request has a non-empty `content_type`. The names in use are `fluent_community/feed/new_feed_data_type_document` and `..._survey`. It follows the same `WP_Error` rule as the generic filter. The Document Library uses that to reject a post whose documents fail validation. The Document Library registers at priority 1, so it runs before other callbacks.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | The attributes to create the post with, as returned by the generic filter. |
+| 1 | `$data` | `array` | The attributes to create the post with, as the generic filter returned them. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the attribute map, or a `WP_Error` to reject the post.
+**Return:** `array`: the attribute map, or a `WP_Error` to reject the post.
 
 ### Call Sites
 
@@ -603,8 +648,11 @@ Applied immediately after the generic filter, and only when the request carried 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed/new_feed_data_type_{formContentType}', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -620,7 +668,7 @@ add_filter('fluent_community/feed/new_feed_data_type_{formContentType}', functio
 - **Call sites:** 2
 - **When it fires:** Filters the response returned after a post is created.
 
-Applied on the published branch and on the held-for-moderation branch, but not on the scheduled branch, which returns early with an unfiltered payload carrying `scheduled_at`. The `message` key is the string the composer shows; Pro rewrites it for unlisted posts and for posts caught by moderation. Unusually for a response filter the second argument is the `Feed` model rather than the request data, which is the third.
+The controller applies it when the post goes live and when moderation holds the post. It does not apply it to a scheduled post: that branch returns early with an unfiltered payload that holds `scheduled_at`. The `message` key is the text the composer shows. Pro changes it for unlisted posts and for posts that moderation holds. Most response filters pass the request data second. This one passes the `Feed` model second and the request data third.
 
 ### Parameters
 
@@ -641,8 +689,11 @@ Applied on the published branch and on the held-for-moderation branch, but not o
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed/new_feed_response', function ($response, $feed, $requestData) {
+    // Change $response here, using the other arguments if needed...
     return $response;
 }, 10, 3);
 ```
@@ -656,9 +707,9 @@ add_filter('fluent_community/feed/new_feed_response', function ($response, $feed
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the response of the lightweight post-patch endpoint.
+- **When it fires:** Filters the response of the small post-patch endpoint.
 
-The patch endpoint only ever touches `is_sticky`, `priority` and `comments_disabled`, and non-moderators are narrowed to `comments_disabled` alone. The `feed` in the payload is the raw model, not a transformed post, so it does not carry the interaction and permission keys the SPA sees elsewhere. The filter is applied even when nothing changed.
+The patch endpoint changes only `is_sticky`, `priority` and `comments_disabled`, plus `status` for the list/unlist toggle. Only moderators may set `is_sticky` and `priority`; other callers can set `comments_disabled` only. Only global community moderators can list or unlist, and only between `published` and `unlisted`. The `feed` in the payload is the raw model, not a transformed post. So it does not hold the interaction and permission keys that the SPA gets elsewhere. The controller applies the filter even when nothing changed.
 
 ### Parameters
 
@@ -678,8 +729,11 @@ The patch endpoint only ever touches `is_sticky`, `priority` and `comments_disab
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed/patch_feed_response', function ($response, $feed, $requestData) {
+    // Change $response here, using the other arguments if needed...
     return $response;
 }, 10, 3);
 ```
@@ -693,9 +747,9 @@ add_filter('fluent_community/feed/patch_feed_response', function ($response, $fe
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 3
-- **When it fires:** Filters the status a post is about to be saved with.
+- **When it fires:** Filters the status that a post is about to be saved with.
 
-Two call sites with different defaults. On create the incoming value is always `published`, and the third argument is `null`. On update it is only consulted when the request carried a `status` among `published`, `unlisted`, `scheduled` and `pending`, the incoming value is that status — except that a request for `unlisted` passes the post's current status instead — and the third argument is the existing post. Pro uses it to honour `unlisted`; the returned string is written straight to the column without validation.
+There are three call sites with different inputs. On create, the incoming value is always `published` and the third argument is `null`. On update, the filter runs only when a moderator sends a `status` among `published`, `unlisted`, `scheduled` and `pending`. In the patch endpoint, it runs only when a global moderator lists or unlists a `published` or `unlisted` post. On update and patch, the incoming value is the requested status. A request for `unlisted` passes the post's current status instead. The third argument is the existing post. Pro uses the filter to apply `unlisted`. The controller writes the returned string to the column without validation.
 
 ### Parameters
 
@@ -705,7 +759,7 @@ Two call sites with different defaults. On create the incoming value is always `
 | 2 | `$requestData` | `array` | The full request payload, including the requested `status`. |
 | 3 | `$existingFeed` | `\FluentCommunity\App\Models\Feed` | The post being edited, or `null` on create. |
 
-**Return:** `string` — the status. It is not validated against a whitelist, so an unrecognised value will be stored and will hide the post.
+**Return:** `string`: the status. Core does not check it against a list, so an unknown value is stored and hides the post.
 
 ### Call Sites
 
@@ -717,8 +771,11 @@ Two call sites with different defaults. On create the incoming value is always `
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed/save_status', function ($status, $requestData, $existingFeed) {
+    // Change $status here, using the other arguments if needed...
     return $status;
 }, 10, 3);
 ```
@@ -732,18 +789,18 @@ add_filter('fluent_community/feed/save_status', function ($status, $requestData,
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** The last chance to alter a post's attributes before an edit is saved.
+- **When it fires:** Filters a post's attributes for the last time before an edit is saved.
 
-Not to be confused with `fluent_community/feed/update_feed_data`, which is a different filter earlier in the same method. This one runs after content-type handling, edit-history stamping and any space move, immediately before `fill()` and `save()`, so whatever it returns is what lands in the row and in the `$dirty` map reported by `fluent_community/feed/updated`. Unlike the earlier filter it has no `WP_Error` path — returning one would be filled onto the model.
+Do not confuse it with `fluent_community/feed/update_feed_data`, a different filter earlier in the same method. This one runs after content-type handling, the `meta.last_edited` stamp and any space move. It runs right before `fill()` and `save()`. So what it returns is what the row gets, and what the `$dirty` map of `fluent_community/feed/updated` reports. It has no `WP_Error` path, unlike the earlier filter. A returned `WP_Error` would be filled onto the model.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$data` | `array` | The attributes about to be written. |
-| 2 | `$existingFeed` | `\FluentCommunity\App\Models\Feed` | The post as currently stored. |
+| 2 | `$existingFeed` | `\FluentCommunity\App\Models\Feed` | The post as it is stored now. |
 
-**Return:** `array` — the attribute map. Must be an array; there is no error contract here.
+**Return:** `array`: the attribute map. It must be an array; there is no error rule here.
 
 ### Call Sites
 
@@ -753,8 +810,11 @@ Not to be confused with `fluent_community/feed/update_feed_data`, which is a dif
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed/update_data', function ($data, $existingFeed) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -770,16 +830,16 @@ add_filter('fluent_community/feed/update_data', function ($data, $existingFeed) 
 - **Call sites:** 1
 - **When it fires:** Filters an edited post's attributes early in the update flow.
 
-The update-side counterpart of `fluent_community/feed/new_feed_data`, applied before content-type resolution and before the space-move handling, and it does support `WP_Error` for rejecting an edit. Anything you set here can still be overwritten further down the method — notably `content_type`, `space_id` and `meta.last_edited`. For a final say, use `fluent_community/feed/update_data`.
+It is the update-side partner of `fluent_community/feed/new_feed_data`. The controller applies it before content-type handling and before a space move. Return a `WP_Error` to reject the edit. Later code in the method can still overwrite what you set here, mainly `content_type`, `space_id` and `meta.last_edited`. For the final say, use `fluent_community/feed/update_data`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$data` | `array` | The attributes for the edit, including `message`, `message_rendered` and `meta`. |
-| 2 | `$requestData` | `array` | The full request payload; carries `is_admin`. |
+| 2 | `$requestData` | `array` | The full request payload. It holds `is_admin`. |
 
-**Return:** `array` — the attribute map, or a `WP_Error` to reject the edit.
+**Return:** `array`: the attribute map, or a `WP_Error` to reject the edit.
 
 ### Call Sites
 
@@ -789,8 +849,11 @@ The update-side counterpart of `fluent_community/feed/new_feed_data`, applied be
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed/update_feed_data', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -804,9 +867,9 @@ add_filter('fluent_community/feed/update_feed_data', function ($data, $requestDa
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Content-type-scoped filter applied when an edited post has a non-text content type.
+- **When it fires:** Filters an edited post's attributes for each content type whose update rules apply.
 
-The suffix is the type whose update rules apply, so `..._document` is the live name Pro listens on. That is normally the incoming type, but a request that leaves `content_type` out keeps the post's existing type and runs that type's rules instead — so an add-on's post cannot shed its type by omission. Documents are settled before this point and are the one exception to that fallback. It is skipped entirely when the resolved type is `text`, including a document post that loses its documents and is demoted back to text. Note the extra third argument compared with the create-side twin, and that it honours `WP_Error` — the Document Library uses that to refuse an edit with invalid documents.
+The controller runs it for the post's stored type and for the requested type, once each when they differ. So a changed `content_type` cannot skip the stored type's rules. A request that leaves `content_type` out runs the stored type only. Pro listens on `..._document`. Types that are empty or `text` are skipped. A stored `document` type is also skipped, because documents are settled before this point. So a document post that loses its documents and becomes `text` runs no filter. A survey post edited into `text` still runs `..._survey`. It passes a third argument, unlike the create-side filter. Return a `WP_Error` to reject the edit. The Document Library uses that to refuse an edit with invalid documents.
 
 ### Parameters
 
@@ -814,9 +877,9 @@ The suffix is the type whose update rules apply, so `..._document` is the live n
 | --- | --- | --- | --- |
 | 1 | `$data` | `array` | The attributes for the edit. |
 | 2 | `$requestData` | `array` | The full request payload. |
-| 3 | `$existingFeed` | `\FluentCommunity\App\Models\Feed` | The post as currently stored. |
+| 3 | `$existingFeed` | `\FluentCommunity\App\Models\Feed` | The post as it is stored now. |
 
-**Return:** `array` — the attribute map, or a `WP_Error` to reject the edit.
+**Return:** `array`: the attribute map, or a `WP_Error` to reject the edit.
 
 ### Call Sites
 
@@ -826,8 +889,11 @@ The suffix is the type whose update rules apply, so `..._document` is the live n
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed/update_feed_data_type_{filterType}', function ($data, $requestData, $existingFeed) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 3);
 ```
@@ -855,8 +921,11 @@ is the concrete name to hook; the pattern is documented under that placeholder.
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed/update_feed_data_type_document', function ($data, $requestData, $existingFeed) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 3);
 ```
@@ -870,7 +939,7 @@ add_filter('fluent_community/feed/update_feed_data_type_document', function ($da
 - **Call sites:** 1
 - **When it fires:** Filters the response returned after a post is edited.
 
-Applied unconditionally at the end of the update endpoint, including when the edit changed nothing and the `fluent_community/feed/updated` action was therefore skipped. The `feed` value is the fully transformed post, the same shape the listing endpoints return.
+The controller always applies it at the end of the update endpoint. It also runs when the edit changed nothing and `fluent_community/feed/updated` did not fire. The `feed` value is the fully transformed post, the same shape that the listing endpoints return.
 
 ### Parameters
 
@@ -889,8 +958,11 @@ Applied unconditionally at the end of the update endpoint, including when the ed
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed/update_feed_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -904,29 +976,32 @@ add_filter('fluent_community/feed/update_feed_response', function ($data, $reque
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the media models resolved for a post while its metadata is being prepared.
+- **When it fires:** Filters the media models found for a post while its metadata is prepared.
 
-Applied at the end of `FeedsHelper::processFeedMetaData()`, which runs on both create and update, and the returned models are what the controller then binds to the post by setting `feed_id`, `is_active` and `object_source`. Every entry must be a saveable `Media` model — the caller writes properties onto each one directly. The core FluentPlayer integration uses it to swap in transcoded audio and video rows.
+`FeedsHelper::processFeedMetaData()` applies it as its last step, on create and on update. Earlier branches return before it and skip the filter: a Giphy preview, a video or HTML embed, and uploaded `media_images`. The controller then links each returned model to the post. It sets `feed_id`, `is_active` and `object_source` and saves the model. So every entry must be a `Media` model that can be saved. The core FluentPlayer integration uses the filter to add FluentPlayer video and audio rows.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$medias` | `array` | The resolved `Media` models for this post. |
+| 1 | `$medias` | `array` | The `Media` models found for this post. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — a flat list of `Media` models.
+**Return:** `array`: a flat list of `Media` models.
 
 ### Call Sites
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/FeedsHelper.php:1267` | `$uplaodedDocs` (mixed)<br>`$requestData` (array) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:1453` | `$uplaodedDocs` (mixed)<br>`$requestData` (array) |
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feed/uploaded_feed_medias', function ($medias, $requestData) {
+    // Change $medias here, using the other arguments if needed...
     return $medias;
 }, 10, 2);
 ```
@@ -940,7 +1015,7 @@ add_filter('fluent_community/feed/uploaded_feed_medias', function ($medias, $req
 - **Call sites:** 1
 - **When it fires:** Filters the main feed listing response.
 
-Covers the global feed, space feeds and profile feeds — they are all the same endpoint. The payload holds a `feeds` block with the paging keys, a `sticky` post that is only ever populated on page one of a space feed, `execution_time`, and `last_fetched_timestamp` for a logged-in viewer on page one of an unfiltered feed. Note `total` is an estimate derived from the current page, not a real count.
+It covers the global feed, space feeds and profile feeds, because they use the same endpoint. The payload holds a `feeds` block with the paging keys and `execution_time`. It holds a `sticky` post, which is set only on page one of a space feed. A logged-in viewer also gets `last_fetched_timestamp` on page one when there is no search and no user filter. The `total` value is an estimate from the current page, not a real count.
 
 ### Parameters
 
@@ -959,8 +1034,11 @@ Covers the global feed, space feeds and profile feeds — they are all the same 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/feeds_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -974,9 +1052,9 @@ add_filter('fluent_community/feeds_api_response', function ($data, $requestData)
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the stored welcome-banner settings as returned to the admin settings screen.
+- **When it fires:** Filters the stored welcome-banner settings returned to the admin settings screen.
 
-This is the editor-facing shape: both the `login` and `logout` variants complete with their raw `description`, whether or not they are enabled. The reader-facing banner goes through `fluent_community/welcome_banner_for_logged_in` or `..._for_guests` instead, which strip the raw description and return `null` for a disabled banner.
+This is the shape for the editor. It holds both the `login` and `logout` banners with their raw `description`, enabled or not. The banner that readers see goes through `fluent_community/welcome_banner_for_logged_in` or `..._for_guests` instead. Those remove the raw description and return `null` for a disabled banner.
 
 ### Parameters
 
@@ -995,8 +1073,11 @@ This is the editor-facing shape: both the `login` and `logout` variants complete
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/get_welcome_banner_settings', function ($settings, $requestData) {
+    // Change $settings here, using the other arguments if needed...
     return $settings;
 }, 10, 2);
 ```
@@ -1010,17 +1091,17 @@ add_filter('fluent_community/get_welcome_banner_settings', function ($settings, 
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters whether members may post outside a space, to their own profile feed.
+- **When it fires:** Filters whether members may post outside a space, on their own profile feed.
 
-The stored setting is inverted before the filter sees it: `disable_global_posts` set to `yes` arrives here as `false`. Returning `false` makes the composer reject a submission with no space and rejects the special `__self__post__` space slug, and it is also what the "Post to profile" option in the composer keys off.
+Core reverses the stored setting before the filter sees it: `disable_global_posts` set to `yes` arrives here as `false`. When the filter returns `false`, the server rejects a new post that has no space. It also rejects the special `__self__post__` space slug. The composer's "On my profile" option reads the stored `disable_global_posts` setting, not this filter. So a filter that returns `false` alone leaves the option visible, and the server then rejects the post.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$status` | `bool` | Whether profile posting is allowed. Derived from the `disable_global_posts` setting. |
+| 1 | `$status` | `bool` | Whether profile posting is allowed. Comes from the `disable_global_posts` setting. |
 
-**Return:** `bool` — `true` to allow posts with no space.
+**Return:** `bool`: `true` to allow posts with no space.
 
 ### Call Sites
 
@@ -1030,8 +1111,11 @@ The stored setting is inverted before the filter sees it: `disable_global_posts`
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/has_global_post', function ($status) {
+    // Change $status here...
     return $status;
 }, 10, 1);
 ```
@@ -1043,9 +1127,9 @@ add_filter('fluent_community/has_global_post', function ($status) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters whether posts carry a title, and whether that title is mandatory.
+- **When it fires:** Filters whether posts have a title, and whether the title is required.
 
-Despite the boolean-sounding name this is a string preference: `optional`, `required`, or an empty string when titles are off. The stored value `disabled` is normalised to an empty string before the filter runs, so return an empty string rather than `disabled` to switch titles off. Any truthy value enables title handling in the sanitiser, but only the exact string `required` makes a missing title an error; titles are trimmed to 192 characters regardless.
+The name sounds boolean, but the value is a string: `optional`, `required`, or an empty string when titles are off. Core changes the stored value `disabled` to an empty string before the filter runs. So return an empty string, not `disabled`, to turn titles off. Any truthy value turns on title handling in the sanitizer. Only the exact string `required` makes a missing title an error. In both cases, titles are cut to 192 characters.
 
 ### Parameters
 
@@ -1053,7 +1137,7 @@ Despite the boolean-sounding name this is a string preference: `optional`, `requ
 | --- | --- | --- | --- |
 | 1 | `$pref` | `string` | `optional`, `required`, or an empty string. |
 
-**Return:** `string` — an empty string disables titles, `required` makes them mandatory, and any other truthy string behaves as optional.
+**Return:** `string`: an empty string turns titles off, `required` makes them required, and any other truthy string acts as optional.
 
 ### Call Sites
 
@@ -1063,8 +1147,11 @@ Despite the boolean-sounding name this is a string preference: `optional`, `requ
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/has_post_title', function ($pref) {
+    // Change $pref here...
     return $pref;
 }, 10, 1);
 ```
@@ -1076,18 +1163,18 @@ add_filter('fluent_community/has_post_title', function ($pref) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the cut-off date used to count unread posts per space in the sidebar.
+- **When it fires:** Filters the fallback cut-off date used to count unread posts per space in the sidebar.
 
-Defaults to the viewer's `last_activity` minus five minutes, expressed as a UTC `Y-m-d H:i:s` string, and is compared directly against `fcom_posts.created_at`. Returning a `DateTime` or a timestamp will not work — the value goes straight into the query. Members with no recorded activity never reach the filter, and counts are capped for display at `10+`.
+Unread counts normally start from the member's last visit to each space, stored on the membership row. This date applies only to spaces the member has not opened since that tracking began. The default is the viewer's `last_activity` minus five minutes, as a `Y-m-d H:i:s` string. The query compares it directly with `fcom_posts.created_at`. A `DateTime` or a timestamp does not work, because the value goes straight into the query. Members with no recorded activity never reach the filter. Posts older than `fluent_community/unread_badge_max_days` (14 days by default) never count. Counts above 10 show as `10+`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$lastActivityDate` | `string` | UTC datetime string; `last_activity` minus 300 seconds by default. |
+| 1 | `$lastActivityDate` | `string` | Datetime string; `last_activity` minus 300 seconds by default. |
 | 2 | `$xprofile` | `\FluentCommunity\App\Models\XProfile` | The viewing member. |
 
-**Return:** `string` — a `Y-m-d H:i:s` datetime.
+**Return:** `string`: a `Y-m-d H:i:s` datetime.
 
 ### Call Sites
 
@@ -1097,8 +1184,11 @@ Defaults to the viewer's `last_activity` minus five minutes, expressed as a UTC 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/last_activity_date_for_unread_feeds', function ($lastActivityDate, $xprofile) {
+    // Change $lastActivityDate here, using the other arguments if needed...
     return $lastActivityDate;
 }, 10, 2);
 ```
@@ -1110,17 +1200,17 @@ add_filter('fluent_community/last_activity_date_for_unread_feeds', function ($la
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters how many media items may be attached to a single post.
+- **When it fires:** Filters how many images one post or comment may show.
 
-Applied twice with the same default from the customiser settings (4): once inside `portal_vars`, where the composer uses it to stop accepting further images, and once in `FeedsHelper` where surplus items are trimmed with `array_slice()`. Filter it unconditionally so both agree — raising only the client-side value results in silently discarded attachments. A value of `0` hides the attachment button altogether.
+There is one call site, `FeedsHelper::getMaxMediaPerPost()`. The default comes from the `max_media_per_post` customizer setting (4). Site admins and community moderators have no limit. For them the filter does not run, and `fluent_community/media_limit_exempt` controls that exemption. The same value goes to the composer in `portal_vars`, and the server uses it to cut extra items with `array_slice()`. Inline images in the text count toward the limit. A value of `0` hides the image upload button in the composer.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$maxMedia` | `int` | Maximum media items per post; comes from the `max_media_per_post` customiser setting, default 4. |
+| 1 | `$maxMedia` | `int` | Maximum images per post; comes from the `max_media_per_post` customizer setting, default 4. |
 
-**Return:** `int` — the cap. It is cast with `(int)` before the server-side trim.
+**Return:** `int`: the limit. Core casts it with `(int)` and raises a negative value to 0.
 
 ### Call Sites
 
@@ -1130,8 +1220,11 @@ Applied twice with the same default from the customiser settings (4): once insid
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/max_media_per_post', function ($maxMedia) {
+    // Change $maxMedia here...
     return $maxMedia;
 }, 10, 1);
 ```
@@ -1147,15 +1240,15 @@ add_filter('fluent_community/max_media_per_post', function ($maxMedia) {
 - **Call sites:** 1
 - **When it fires:** Filters the maximum number of characters allowed in a post body.
 
-Defaults to 15000 and is enforced server-side in `FeedsHelper::sanitizeAndValidateData()`; exceeding it throws and the post is rejected. The check uses `strlen()` on the Markdown source, so it counts bytes rather than characters — multibyte content hits the ceiling sooner than the number suggests, and inline image syntax counts towards it.
+The default is 15000. The server checks it in `FeedsHelper::sanitizeAndValidateData()`. A longer body throws a 422 error and the post is rejected. The check uses `mb_strlen()` on the Markdown source, so it counts characters. Markdown syntax, such as inline image links, counts toward the limit.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$maxLength` | `int` | The byte ceiling for a post body, 15000 by default. |
+| 1 | `$maxLength` | `int` | The character limit for a post body, 15000 by default. |
 
-**Return:** `int` — the maximum length. There is no matching client-side limit, so this is the only enforcement point.
+**Return:** `int`: the maximum length. There is no matching limit in the client, so this is the only check.
 
 ### Call Sites
 
@@ -1165,8 +1258,11 @@ Defaults to 15000 and is enforced server-side in `FeedsHelper::sanitizeAndValida
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/max_post_length', function ($maxLength) {
+    // Change $maxLength here...
     return $maxLength;
 }, 10, 1);
 ```
@@ -1180,9 +1276,9 @@ add_filter('fluent_community/max_post_length', function ($maxLength) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the pinned or trending posts shown alongside the activity list.
+- **When it fires:** Filters the pinned or trending posts shown next to the activity list.
 
-The first argument is a flat list of at most five items, each with `id`, `message` (a 100-character excerpt), `permalink`, `xprofile` and `created_at` — not a wrapped payload. The same filter serves two different queries: with `$isTrending` true and no space it returns the last seven days ordered by engagement, otherwise it returns posts explicitly flagged with `priority = 1`. Both arguments can be `null`/`false` on the global activity feed.
+The first argument is a flat list of at most five items, not a wrapped payload. Each item has `id`, `message` (a 100-character excerpt), `permalink`, `xprofile` and `created_at`. The same filter serves two queries. When `$isTrending` is true and there is no space, it returns the last seven days ordered by engagement. Otherwise it returns posts flagged with `priority = 1`. On the global activity feed, the space ID can be `null` and `$isTrending` can be `false`.
 
 ### Parameters
 
@@ -1190,7 +1286,7 @@ The first argument is a flat list of at most five items, each with `id`, `messag
 | --- | --- | --- | --- |
 | 1 | `$posts` | `array` | The formatted pinned posts, at most five. |
 | 2 | `$spaceId` | `int` | The space being listed, or `null` for the global activity feed. |
-| 3 | `$isTrending` | `bool` | Whether the trending query was used rather than the pinned query. |
+| 3 | `$isTrending` | `bool` | Whether the trending query was used instead of the pinned query. |
 
 **Return:** The list of formatted posts.
 
@@ -1202,8 +1298,11 @@ The first argument is a flat list of at most five items, each with `id`, `messag
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/pinned_posts_api_response', function ($posts, $spaceId, $isTrending) {
+    // Change $posts here, using the other arguments if needed...
     return $posts;
 }, 10, 3);
 ```
@@ -1219,7 +1318,7 @@ add_filter('fluent_community/pinned_posts_api_response', function ($posts, $spac
 - **Call sites:** 1
 - **When it fires:** Filters the sort options offered for post listings.
 
-Defaults to new activity, latest, oldest, popular, likes, alphabetical and unanswered. The keys do double duty: they populate the portal dropdowns and they are the whitelist `Feed::scopeCustomOrderBy()` and the sanitiser validate against, so removing a key stops that sort working everywhere. Adding a key makes it selectable and accepted, but the scope has no branch for it and falls through to `fluent_community/custom_order_by` — that is where you implement the ordering. Pro adds `following` this way. `$context` is `feed` or `user`.
+The defaults are new activity, latest, oldest, popular, likes, alphabetical and unanswered. The keys have two jobs. They fill the portal dropdowns. They are also the list of allowed keys that `Feed::scopeCustomOrderBy()` and the sanitizer check. So removing a key stops that sort everywhere. Adding a key makes it selectable and accepted. The scope has no branch for the new key and passes it to `fluent_community/custom_order_by`, so build the ordering there. Pro adds `following` this way. `$context` is `feed` or `user`.
 
 ### Parameters
 
@@ -1228,7 +1327,7 @@ Defaults to new activity, latest, oldest, popular, likes, alphabetical and unans
 | 1 | `$options` | `array` | Sort keys mapped to translated labels. |
 | 2 | `$context` | `string` | `feed` for space and global listings, `user` for profile feeds. |
 
-**Return:** `array` — an associative map of sort key to label, preserving order.
+**Return:** `array`: a map of sort key to label, in display order.
 
 ### Call Sites
 
@@ -1238,8 +1337,11 @@ Defaults to new activity, latest, oldest, popular, likes, alphabetical and unans
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/post_order_options', function ($options, $context) {
+    // Change $options here, using the other arguments if needed...
     return $options;
 }, 10, 2);
 ```
@@ -1255,7 +1357,7 @@ add_filter('fluent_community/post_order_options', function ($options, $context) 
 - **Call sites:** 1
 - **When it fires:** Filters how many posts a member may create in a rolling five-minute window.
 
-Defaults to 5. The comparison is `count > limit` over posts created in the last 300 seconds, so the effective allowance is one more than the number returned. Site administrators are exempt before the filter is consulted, and exceeding the limit throws rather than returning a structured error.
+The default is 5. The check is `count >= limit` over posts created in the last 300 seconds. So a member can create exactly the returned number of posts, and the next one is refused. Site admins are exempt before the filter runs. When the limit is reached, the callback throws; it does not return a structured error.
 
 ### Parameters
 
@@ -1263,7 +1365,7 @@ Defaults to 5. The comparison is `count > limit` over posts created in the last 
 | --- | --- | --- | --- |
 | 1 | `$limitPer5Minutes` | `int` | Posts allowed per rolling five minutes, 5 by default. |
 
-**Return:** `int` — the limit.
+**Return:** `int`: the limit.
 
 ### Call Sites
 
@@ -1273,8 +1375,11 @@ Defaults to 5. The comparison is `count > limit` over posts created in the last 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/rate_limit/posts_per_5_minutes', function ($limitPer5Minutes) {
+    // Change $limitPer5Minutes here...
     return $limitPer5Minutes;
 }, 10, 1);
 ```
@@ -1290,7 +1395,7 @@ add_filter('fluent_community/rate_limit/posts_per_5_minutes', function ($limitPe
 - **Call sites:** 1
 - **When it fires:** Filters the GET /scheduled-posts response.
 
-Each feed in the paginated list has already been run through FeedsHelper::transformFeed(), so it carries the same shape as a normal feed listing.
+Each post in the paginated list has already been through `FeedsHelper::transformFeed()`. So it has the same shape as a post in a normal feed listing.
 
 ### Parameters
 
@@ -1309,8 +1414,11 @@ Each feed in the paginated list has already been run through FeedsHelper::transf
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/scheduled_posts_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -1324,17 +1432,17 @@ add_filter('fluent_community/scheduled_posts_api_response', function ($data, $re
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the welcome-banner settings on their way to storage.
+- **When it fires:** Filters the welcome-banner settings before they are stored.
 
-Runs after sanitisation and after the markdown descriptions have been rendered into `description_rendered`, so if you change a `description` here you must render its HTML twin yourself. Whatever you return is written to the `welcome_banner_settings` option and cached for a week, and is also echoed back in the response. It takes a single argument — there is no request payload.
+It runs after sanitizing. For each enabled banner, it also runs after the Markdown description is rendered into `description_rendered`. So if you change a `description` here, render its HTML copy yourself. The controller writes what you return to the `welcome_banner_settings` option and caches it for a week. It also sends it back in the response. The filter takes one argument; there is no request payload.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$settings` | `array` | The sanitised settings, keyed `login` and `logout`. |
+| 1 | `$settings` | `array` | The sanitized settings, keyed `login` and `logout`. |
 
-**Return:** The settings array, written verbatim to the option.
+**Return:** The settings array, written as it is to the option.
 
 ### Call Sites
 
@@ -1344,8 +1452,11 @@ Runs after sanitisation and after the markdown descriptions have been rendered i
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/update_welcome_banner_settings', function ($settings) {
+    // Change $settings here...
     return $settings;
 }, 10, 1);
 ```
@@ -1359,15 +1470,15 @@ add_filter('fluent_community/update_welcome_banner_settings', function ($setting
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the welcome-banner payload the portal fetches at runtime.
+- **When it fires:** Filters the welcome-banner payload that the portal fetches at runtime.
 
-The scope is chosen from the session, not the request: a logged-in visitor gets the `login` banner and a guest gets the `logout` one. `welcome_banner` is `null` when the relevant banner is disabled. The value has already passed through `fluent_community/welcome_banner_for_logged_in` or `..._for_guests`.
+The session chooses the banner, not the request. A logged-in visitor gets the `login` banner and a guest gets the `logout` banner. `welcome_banner` is `null` when that banner is disabled. The value has already been through `fluent_community/welcome_banner_for_logged_in` or `..._for_guests`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | Response payload with a `welcome_banner` key, possibly `null`. |
+| 1 | `$data` | `array` | Response payload with a `welcome_banner` key, which can be `null`. |
 | 2 | `$requestData` | `array` | The full request parameters. |
 
 **Return:** The response payload array.
@@ -1380,8 +1491,11 @@ The scope is chosen from the session, not the request: a logged-in visitor gets 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/welcome_banner_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -1397,7 +1511,7 @@ add_filter('fluent_community/welcome_banner_api_response', function ($data, $req
 - **Call sites:** 1
 - **When it fires:** Filters the welcome banner shown to logged-out visitors.
 
-Only reached when the `logout` banner is enabled — a disabled banner returns `null` before the filter runs, so this is not the hook for adding a banner where none is configured. The raw markdown `description` has been removed by this point; the rendered HTML lives in `description_rendered`. When a custom URL is not in use the call-to-action link has already been rewritten to the portal auth URL.
+It runs only when the `logout` banner is enabled. A disabled banner returns `null` before the filter runs, so you cannot use it to add a banner where none is set up. The raw Markdown `description` is already removed; the rendered HTML is in `description_rendered`. When the banner does not use a custom URL, the save step has already set the button link to the portal auth URL.
 
 ### Parameters
 
@@ -1415,8 +1529,11 @@ Only reached when the `logout` banner is enabled — a disabled banner returns `
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/welcome_banner_for_guests', function ($welcomeBanner) {
+    // Change $welcomeBanner here...
     return $welcomeBanner;
 }, 10, 1);
 ```
@@ -1432,7 +1549,7 @@ add_filter('fluent_community/welcome_banner_for_guests', function ($welcomeBanne
 - **Call sites:** 1
 - **When it fires:** Filters the welcome banner shown to signed-in members.
 
-The `login` twin of the guest filter, with the same caveats: it is skipped entirely when the banner is disabled, and the raw `description` has been stripped in favour of `description_rendered`. The banner is global — there is no per-space or per-member variant, so scope it yourself if you need one.
+It is the `login` partner of the guest filter, with the same limits. It does not run when the banner is disabled. The raw `description` is removed, and `description_rendered` holds the HTML. There is one banner for the whole site, with no version per space or per member. Add your own conditions if you need one.
 
 ### Parameters
 
@@ -1450,8 +1567,11 @@ The `login` twin of the guest filter, with the same caveats: it is skipped entir
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/welcome_banner_for_logged_in', function ($welcomeBanner) {
+    // Change $welcomeBanner here...
     return $welcomeBanner;
 }, 10, 1);
 ```

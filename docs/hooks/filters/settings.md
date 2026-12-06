@@ -42,9 +42,9 @@ description: "Settings filter hooks for FluentCommunity."
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Dynamic filter for a single resolved colour from the active colour scheme.
+- **When it fires:** Dynamic filter for one resolved colour from the active colour scheme.
 
-Two scopes are used in the shipped code: `theme`, which resolves the primary button colour and becomes the `<meta name="theme-color">` value, and `theme_button_text`, the primary button text colour. Any other scope passed to `Utility::getThemeColor()` is treated as a direct key into the light skin's body selectors. The value is memoised in a static per scope, so the filter runs at most once per scope per request and later callbacks may not be reached. Only the light scheme is consulted — there is no dark variant of this hook.
+The shipped code uses two scopes. `theme` resolves the primary button colour. It becomes the `<meta name="theme-color">` value and the accent and link colour of the emails. `theme_button_text` is the primary button text colour, which the emails use for button text. `Utility::getThemeColor()` treats any other scope as a direct key into the light skin's body selectors. Core stores the value in a static variable per scope. So the filter runs at most once per scope per request, and later callbacks may never run. Core reads only the light scheme; this hook has no dark variant.
 
 ### Parameters
 
@@ -52,7 +52,7 @@ Two scopes are used in the shipped code: `theme`, which resolves the primary but
 | --- | --- | --- | --- |
 | 1 | `$color` | `string` | The resolved colour, or the scope's default if the skin does not define it. |
 
-**Return:** `string` — a CSS colour value. It is escaped as an attribute where it is printed.
+**Return:** `string`: a CSS colour value. Core escapes it as an attribute where it prints it.
 
 ### Call Sites
 
@@ -62,8 +62,11 @@ Two scopes are used in the shipped code: `theme`, which resolves the primary but
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/{scope}_color', function ($color) {
+    // Change $color here...
     return $color;
 }, 10, 1);
 ```
@@ -77,9 +80,9 @@ add_filter('fluent_community/{scope}_color', function ($color) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the payload the colour customiser loads its state from.
+- **When it fires:** Filters the payload that the colour customiser loads its state from.
 
-`config` is `fluent_community/color_schmea_config` resolved with the `edit` context, and `schemas` is the full set of built-in light and dark skins with every selector and property, which is what the customiser renders its controls from. Adding a skin here makes it selectable but does not make it generate CSS — that comes from `Utility::getColorSchemas()`, which this payload merely exposes.
+`config` is `fluent_community/color_schmea_config` resolved with the `edit` context. `schemas` is the full set of built-in light and dark skins, with every selector and property, plus the custom skin. The customiser renders its controls from it. Adding a skin here makes it selectable, but it does not make it generate CSS. The CSS comes from `Utility::getColorSchemas()`; this payload only exposes it.
 
 ### Parameters
 
@@ -88,7 +91,7 @@ add_filter('fluent_community/{scope}_color', function ($color) {
 | 1 | `$data` | `array` | `config` and `schemas`. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -98,8 +101,11 @@ add_filter('fluent_community/{scope}_color', function ($color) {
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/color_config_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -115,16 +121,16 @@ add_filter('fluent_community/color_config_api_response', function ($data, $reque
 - **Call sites:** 1
 - **When it fires:** Filters the stored colour scheme selection and per-selector overrides.
 
-The hook name contains a typo — "schmea" — that has to be reproduced exactly. Core supplies only the empty default: it is Pro that merges the saved `portal_color_config` option over it, so on a free install the portal always renders the default light and dark skins. A `cached_css` key, if present, short-circuits CSS generation entirely, and a `version` that no longer matches the plugin version triggers `fluent_community/recache_color_schema`. `$context` is `view` on every render path and `edit` only for the customiser endpoint.
+The hook name has a typo, "schmea", and you must use it exactly. Core supplies only the empty default. Pro merges the saved `portal_color_config` option over it. So on a free install the portal always renders the default light and dark skins. If a `cached_css` key is present, core uses it and skips CSS generation. If `cached_css` is present and `version` does not match the plugin version, core fires `fluent_community/recache_color_schema` and still returns the old CSS for this request. `$context` is `view` on the main render paths. `Utility::getColorSchemas()` passes `edit` to build the custom skin, and the customiser endpoint passes `edit` too. CSS generation calls `getColorSchemas()`, so a render without `cached_css` also runs the filter with `edit`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$config` | `array` | `light_schema`, `dark_schema`, `light_config`, `dark_config`, `version`, and optionally `cached_css`. |
-| 2 | `$context` | `string` | `view` when rendering, `edit` when the customiser is loading the config. |
+| 2 | `$context` | `string` | `view` or `edit`. See the note above for which path passes which. |
 
-**Return:** `array` — the colour configuration. Returning a `cached_css` string bypasses generation.
+**Return:** `array`: the colour configuration. A returned `cached_css` string skips generation.
 
 ### Call Sites
 
@@ -134,8 +140,11 @@ The hook name contains a typo — "schmea" — that has to be reproduced exactly
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/color_schmea_config', function ($config, $context) {
+    // Change $config here, using the other arguments if needed...
     return $config;
 }, 10, 2);
 ```
@@ -149,9 +158,9 @@ add_filter('fluent_community/color_schmea_config', function ($config, $context) 
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the FluentCRM tagging configuration screen payload.
+- **When it fires:** Filters the payload of the FluentCRM tagging settings screen.
 
-`crm_tags` is an empty array when FluentCRM is not installed, and `has_fluentcrm` tells the form which case it is in. `settings.tagging_maps` and `settings.linked_maps` are cast to empty objects when they have no entries, so that they serialise as `{}` rather than `[]` and the Vue form can assign into them — preserve that if you rebuild them.
+`crm_tags` is an empty array when FluentCRM is not installed, and `has_fluentcrm` tells the form which case applies. When `settings.tagging_maps` and `settings.linked_maps` have no entries, core casts them to empty objects. They then serialise as `{}`, not `[]`, and the Vue form can assign into them. Keep that if you rebuild them.
 
 ### Parameters
 
@@ -160,7 +169,7 @@ add_filter('fluent_community/color_schmea_config', function ($config, $context) 
 | 1 | `$data` | `array` | `settings`, `spaceGroups`, `crm_tags`, `has_fluentcrm`. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -170,8 +179,11 @@ add_filter('fluent_community/color_schmea_config', function ($config, $context) 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/crm_tagging_config_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -183,9 +195,9 @@ add_filter('fluent_community/crm_tagging_config_api_response', function ($data, 
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the portal customisation settings — layout, header, sidebar and post-composer preferences.
+- **When it fires:** Filters the portal customisation settings: layout, header, sidebar and post-composer preferences.
 
-Applied after the stored values are merged over the defaults, but before the free-edition lockdown: on a site without Pro, `show_powered_by`, `affiliate_id`, `rich_post_layout`, `member_list_layout` and `enable_sidebar_toggle` are overwritten immediately afterwards, so filtering those five has no effect there. The result is held in a static for the rest of the request, meaning the filter runs once and a callback registered late may never be reached.
+Core applies it after it merges the stored values over the defaults. The free-edition lockdown runs after the filter. On a site without Pro, core then overwrites `show_powered_by`, `affiliate_id`, `rich_post_layout`, `member_list_layout` and `enable_sidebar_toggle`. So filtering those five keys has no effect there. Core keeps the result in a static variable for the rest of the request. So the filter runs once, and a callback registered too late may never run.
 
 ### Parameters
 
@@ -193,7 +205,7 @@ Applied after the stored values are merged over the defaults, but before the fre
 | --- | --- | --- | --- |
 | 1 | `$settings` | `array` | Customisation values such as `dark_mode`, `default_theme_mode`, `fixed_page_header`, `fixed_sidebar`, `default_feed_layout`, `max_media_per_post`, `post_title_pref`. |
 
-**Return:** `array` — the settings map; individual keys are read with `Arr::get()`, so a missing key reads as null.
+**Return:** `array`: the settings map. Core reads single keys with `Arr::get()`, so a missing key reads as null.
 
 ### Call Sites
 
@@ -203,8 +215,11 @@ Applied after the stored values are merged over the defaults, but before the fre
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/customization_settings', function ($settings) {
+    // Change $settings here...
     return $settings;
 }, 10, 1);
 ```
@@ -218,9 +233,9 @@ add_filter('fluent_community/customization_settings', function ($settings) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the customisation settings as returned to the admin settings screen.
+- **When it fires:** Filters the customisation settings returned to the admin settings screen.
 
-A read-only view of what `fluent_community/customization_settings` produced, including the free-edition overrides — so what the administrator sees here is what the portal will actually use. Filtering it changes the settings form, not the behaviour; the save endpoint validates its own field list either way.
+It shows what `fluent_community/customization_settings` produced, including the free-edition overrides. So the administrator sees the values the portal actually uses. Filtering it changes the settings form, not the behaviour. The save endpoint sanitises the submitted values and keeps only known keys either way.
 
 ### Parameters
 
@@ -229,7 +244,7 @@ A read-only view of what `fluent_community/customization_settings` produced, inc
 | 1 | `$data` | `array` | A single `settings` key. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -239,8 +254,11 @@ A read-only view of what `fluent_community/customization_settings` produced, inc
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/customization_settings_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -254,18 +272,18 @@ add_filter('fluent_community/customization_settings_api_response', function ($da
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the feature-flag screen payload.
+- **When it fires:** Filters the payload of the feature-flag screen.
 
-The Giphy API key is replaced with the placeholder `FCOM_ENCRYPTED_DATA_KEY` before the filter runs, so the real key never reaches the client — do not put it back. `addOns` describes the modules that can be switched on, several of which need Pro. Turning a flag off here only changes the form; the modules themselves read `Utility::getFeaturesConfig()` at bootstrap.
+Before the filter runs, core replaces the Giphy API key with the placeholder `FCOM_ENCRYPTED_DATA_KEY`. So the real key never reaches the client; do not put it back. `addOns` describes the modules that can be turned on, and several of them need Pro. Turning a flag off here changes only the form. The modules themselves read `Utility::getFeaturesConfig()` at boot.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | `features` (flag map, with the Giphy key masked) and `addOns`. |
+| 1 | `$data` | `array` | `features` (the flag map, with the Giphy key masked) and `addOns`. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -275,8 +293,11 @@ The Giphy API key is replaced with the placeholder `FCOM_ENCRYPTED_DATA_KEY` bef
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/features_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -288,18 +309,18 @@ add_filter('fluent_community/features_api_response', function ($data, $requestDa
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the general settings screen payload.
+- **When it fires:** Filters the payload of the general settings screen.
 
-The settings are re-read from the database rather than from cache. `user_roles` is every WordPress role except `administrator`, which is removed deliberately because administrators always have access and are not selectable as a restricted role. `users_can_register` reflects the WordPress option rather than the plugin's own registration setting.
+Core reads the settings from the database again, not from the cache. `user_roles` lists every WordPress role except `administrator`. Core removes it on purpose: administrators always have access, so you cannot select them as a restricted role. `users_can_register` is the WordPress option, not the plugin's own registration setting.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | `settings`, `user_roles`, `users_can_register`, `user_registration_enable_url`. |
+| 1 | `$data` | `array` | `settings`, `user_roles`, `users_can_register`, `user_registration_enable_url`, `site_icon` and `can_manage_site_icon`. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -309,8 +330,11 @@ The settings are re-read from the database rather than from cache. `user_roles` 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/general_settings_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -324,17 +348,17 @@ add_filter('fluent_community/general_settings_api_response', function ($data, $r
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters whether the light/dark colour scheme is active for the current render.
+- **When it fires:** Filters whether the light and dark colour scheme is active for the current render.
 
-The base value is the `dark_mode` customisation setting. It controls three things at once: the pre-paint theme script in `<head>`, the dark-mode toggle in the header, and the `has_color_scheme` flag handed to the sidebar and the front-end scripts. Core turns it off with `__return_false` for the whole auth page, so the login screen never renders a toggle.
+The base value is the `dark_mode` customisation setting. It controls three things: the pre-paint theme script in `<head>`, the dark-mode toggle in the header, and the `has_color_scheme` flag passed to the sidebar and the front-end scripts. Core returns `false` through `__return_false` for the whole auth page, so the login screen never shows a toggle.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$hasColorScheme` | `bool` | Whether the colour scheme is enabled, from the `dark_mode` customisation setting. |
+| 1 | `$hasColorScheme` | `bool` | Whether the colour scheme is on, from the `dark_mode` customisation setting. |
 
-**Return:** `bool` — evaluated for truthiness.
+**Return:** `bool`: core checks it for truthiness.
 
 ### Call Sites
 
@@ -344,8 +368,11 @@ The base value is the `dark_mode` customisation setting. It controls three thing
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/has_color_scheme', function ($hasColorScheme) {
+    // Change $hasColorScheme here...
     return $hasColorScheme;
 }, 10, 1);
 ```
@@ -361,16 +388,16 @@ add_filter('fluent_community/has_color_scheme', function ($hasColorScheme) {
 - **Call sites:** 1
 - **When it fires:** Filters the payload of the first-run onboarding wizard.
 
-Built from the general settings plus a detection pass for the other Fluent plugins (`has_fluentcrm`, `has_fluentsmtp`, `has_fluentcart`) and matching `install_*` defaults of `yes`, so the wizard offers to install them. It also embeds the current administrator's name and email address for the newsletter opt-in, both of which default to being sent — filter them out if that is not wanted.
+Core builds it from the general settings plus a check for the other Fluent plugins: `has_fluentcrm`, `has_fluentsmtp` and `has_fluentcart`. The matching `install_*` keys default to `yes`, so the wizard offers to install them. It also holds the current administrator's name and email address for the newsletter opt-in. `subscribe_to_newsletter` defaults to `yes`, so both are sent unless the administrator opts out. Filter them out if you do not want that.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | A single `settings` key holding the wizard state. |
+| 1 | `$data` | `array` | A single `settings` key that holds the wizard state. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -380,8 +407,11 @@ Built from the general settings plus a detection pass for the other Fluent plugi
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/onboarding_settings_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -393,9 +423,9 @@ add_filter('fluent_community/onboarding_settings_api_response', function ($data,
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the URL segment the community portal is served from.
+- **When it fires:** Filters the URL segment that the community portal is served from.
 
-Runs after the stored setting and the `FLUENT_COMMUNITY_PORTAL_SLUG` constant have both been applied, so a callback overrides even the constant. An empty string puts the portal at the site root, which is how Pro's shortcode renderer temporarily relocates it. The slug feeds both rewrite rules and every generated portal URL, so changing it at runtime without flushing rewrites will produce links that do not resolve.
+It runs after core applies the stored setting and the `FLUENT_COMMUNITY_PORTAL_SLUG` constant. So a callback overrides even the constant. An empty string puts the portal at the site root. The slug feeds both the rewrite rules and every generated portal URL. If you change it at runtime without flushing rewrites, links stop resolving.
 
 ### Parameters
 
@@ -403,7 +433,7 @@ Runs after the stored setting and the `FLUENT_COMMUNITY_PORTAL_SLUG` constant ha
 | --- | --- | --- | --- |
 | 1 | `$slug` | `string` | The portal slug, `portal` by default. |
 
-**Return:** `string` — the slug, without leading or trailing slashes. An empty string serves the portal from the site root.
+**Return:** `string`: the slug, without leading or trailing slashes. An empty string serves the portal from the site root.
 
 ### Call Sites
 
@@ -413,8 +443,11 @@ Runs after the stored setting and the `FLUENT_COMMUNITY_PORTAL_SLUG` constant ha
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/portal_slug', function ($slug) {
+    // Change $slug here...
     return $slug;
 }, 10, 1);
 ```
@@ -426,9 +459,9 @@ add_filter('fluent_community/portal_slug', function ($slug) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the privacy settings screen payload.
+- **When it fires:** Filters the payload of the privacy settings screen.
 
-Carries the visibility settings that the `fluent_community/can_view_*` filters read at runtime — profile page visibility, members page status, leaderboard member visibility and the self-deactivation switch. Changing values here changes the form, not the checks; filter the individual capability hooks to change behaviour.
+It holds the privacy settings. Among them are the visibility values that the `fluent_community/can_view_*` filters receive at runtime: profile page visibility, members page status and leaderboard member visibility. It also holds the self-deactivation switch. Changing values here changes the form, not the checks. To change behaviour, filter the single capability hooks.
 
 ### Parameters
 
@@ -437,7 +470,7 @@ Carries the visibility settings that the `fluent_community/can_view_*` filters r
 | 1 | `$data` | `array` | A single `settings` key. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -447,8 +480,11 @@ Carries the visibility settings that the `fluent_community/can_view_*` filters r
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/privacy_settings_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -471,8 +507,11 @@ add_filter('fluent_community/privacy_settings_api_response', function ($data, $r
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/push_settings_api_response', function ($data, $all) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -486,7 +525,7 @@ add_filter('fluent_community/push_settings_api_response', function ($data, $all)
 - **Call sites:** 1
 - **When it fires:** Filters the PWA splash screen background color for one color mode.
 
-An admin-set background color in the PWA settings wins over the per-mode portal body color; the manifest carries a single static value, so an explicit choice applies to every mode. Falls back to #ffffff (light) / #2B2E33 (dark).
+A background color that an admin sets in the PWA settings wins over the portal body color of each mode. The manifest holds one static value, so an explicit choice applies to every mode. Without one, Pro uses the mode's portal body color, with a fallback of #ffffff (light) or #2B2E33 (dark).
 
 ### Parameters
 
@@ -505,8 +544,11 @@ An admin-set background color in the PWA settings wins over the per-mode portal 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/pwa/background_color', function ($color, $mode) {
+    // Change $color here, using the other arguments if needed...
     return $color;
 }, 10, 2);
 ```
@@ -522,7 +564,7 @@ add_filter('fluent_community/pwa/background_color', function ($color, $mode) {
 - **Call sites:** 1
 - **When it fires:** Filters the description field of the PWA web app manifest.
 
-Defaults to the site tagline from get_bloginfo('description'). The result is cast to string.
+The default is the site tagline from get_bloginfo('description'). Pro casts the result to a string.
 
 ### Parameters
 
@@ -540,8 +582,11 @@ Defaults to the site tagline from get_bloginfo('description'). The result is cas
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/pwa/description', function ($description) {
+    // Change $description here...
     return $description;
 }, 10, 1);
 ```
@@ -564,8 +609,11 @@ add_filter('fluent_community/pwa/description', function ($description) {
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/pwa/icon_purpose', function ($param1) {
+    // Change $param1 here...
     return $param1;
 }, 10, 1);
 ```
@@ -579,7 +627,7 @@ add_filter('fluent_community/pwa/icon_purpose', function ($param1) {
 - **Call sites:** 1
 - **When it fires:** Filters the inline SVG glyph on the portal install entry.
 
-The shipped default is returned untouched; anything a callback returns is treated as untrusted and passed through CustomSanitizer::sanitizeSvg(). That sanitizer's allowlist drops stroke-linecap, stroke-linejoin and aria-hidden, so a replacement glyph should not rely on them. Use stroke="currentColor" so the icon follows the portal color mode.
+Pro returns the shipped default unchanged. It treats anything a callback returns as untrusted and passes it through CustomSanitizer::sanitizeSvg(). That sanitizer's allowlist drops stroke-linecap, stroke-linejoin and aria-hidden, so a replacement glyph should not rely on them. The sanitizer returns the markup unchanged for users with the `unfiltered_html` capability. So admins and members can see different icons. Use stroke="currentColor" so the icon follows the portal color mode.
 
 ### Parameters
 
@@ -587,7 +635,7 @@ The shipped default is returned untouched; anything a callback returns is treate
 | --- | --- | --- | --- |
 | 1 | `$icon` | `string` | Inline SVG markup for the install glyph. |
 
-**Return:** Inline SVG markup. It will be sanitized unless it is byte-identical to the default.
+**Return:** Inline SVG markup. Pro sanitizes it unless it is byte-identical to the default.
 
 ### Call Sites
 
@@ -597,8 +645,11 @@ The shipped default is returned untouched; anything a callback returns is treate
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/pwa/install_button_icon', function ($icon) {
+    // Change $icon here...
     return $icon;
 }, 10, 1);
 ```
@@ -614,7 +665,7 @@ add_filter('fluent_community/pwa/install_button_icon', function ($icon) {
 - **Call sites:** 1
 - **When it fires:** Filters the label on the portal "Install App" entry.
 
-Applies to the in-portal install entry only, not to the manifest. The result is cast to string.
+It applies only to the install entry inside the portal, not to the manifest. Pro casts the result to a string.
 
 ### Parameters
 
@@ -632,8 +683,11 @@ Applies to the in-portal install entry only, not to the manifest. The result is 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/pwa/install_button_text', function ($buttonText) {
+    // Change $buttonText here...
     return $buttonText;
 }, 10, 1);
 ```
@@ -656,8 +710,11 @@ add_filter('fluent_community/pwa/install_button_text', function ($buttonText) {
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/pwa/manifest_scope', function ($param1) {
+    // Change $param1 here...
     return $param1;
 }, 10, 1);
 ```
@@ -671,15 +728,15 @@ add_filter('fluent_community/pwa/manifest_scope', function ($param1) {
 - **Call sites:** 1
 - **When it fires:** Filters the screen orientation lock declared in the PWA manifest.
 
-Defaults to "any" deliberately — course lessons and video play landscape, so a portrait lock would trap those screens. The return value is validated against the manifest spec list (any, natural, portrait, landscape, portrait-primary, portrait-secondary, landscape-primary, landscape-secondary) and anything else silently falls back to "any".
+The default is `portrait`, because the portal is a feed-first phone layout. Fullscreen video releases the lock on its own, so lesson playback still works. Sites that need rotation can return `any`. Pro checks the value against the manifest spec list: `any`, `natural`, `portrait`, `landscape`, `portrait-primary`, `portrait-secondary`, `landscape-primary`, `landscape-secondary`. Any other value falls back to `portrait`, with no warning.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$orientation` | `string` | Orientation lock, "any" by default. |
+| 1 | `$orientation` | `string` | Orientation lock, `portrait` by default. |
 
-**Return:** One of the eight allowed manifest orientation values; any other string is ignored.
+**Return:** One of the eight allowed manifest orientation values. Pro replaces any other string with `portrait`.
 
 ### Call Sites
 
@@ -689,8 +746,11 @@ Defaults to "any" deliberately — course lessons and video play landscape, so a
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/pwa/orientation', function ($orientation) {
+    // Change $orientation here...
     return $orientation;
 }, 10, 1);
 ```
@@ -704,9 +764,9 @@ add_filter('fluent_community/pwa/orientation', function ($orientation) {
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Filters the PWA theme (title bar / browser chrome) color for one color mode.
+- **When it fires:** Filters the PWA theme color (the title bar and browser chrome) for one color mode.
 
-Runs once per mode. The default follows the portal top-bar background for the active color schema rather than the brand button color, so the installed app window blends into the portal header. Falls back to #ffffff (light) / #2B2E33 (dark) when no schema color resolves.
+Pro calls it separately for each mode. The default follows the portal top-bar background of the active color schema, not the brand button color. So the installed app window blends into the portal header. When no schema color resolves, it falls back to #ffffff (light) or #2B2E33 (dark).
 
 ### Parameters
 
@@ -725,8 +785,11 @@ Runs once per mode. The default follows the portal top-bar background for the ac
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/pwa/theme_color', function ($color, $mode) {
+    // Change $color here, using the other arguments if needed...
     return $color;
 }, 10, 2);
 ```
@@ -740,9 +803,9 @@ add_filter('fluent_community/pwa/theme_color', function ($color, $mode) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the media storage settings screen payload.
+- **When it fires:** Filters the payload of the media storage settings screen.
 
-On a free install `config` is hard-coded to `['driver' => 'local']` without consulting anything, and the matching save endpoint refuses outright — so adding driver options here produces a form that cannot be saved. With Pro active the config comes from the cloud storage module and Pro appends its `s3_locations` map through this same filter. Saving is also blocked when the `FLUENT_COMMUNITY_CLOUD_STORAGE` constant is defined.
+On a free install, core sets `config` to `['driver' => 'local']` without reading anything. The matching save endpoint refuses every request. So if you add driver options here, the form cannot be saved. With Pro active, the config comes from the cloud storage module. Pro also adds its `s3_locations` map through this same filter. Saving is also blocked when the `FLUENT_COMMUNITY_CLOUD_STORAGE` constant is defined and truthy.
 
 ### Parameters
 
@@ -751,7 +814,7 @@ On a free install `config` is hard-coded to `['driver' => 'local']` without cons
 | 1 | `$response` | `array` | `config`, plus `s3_locations` when Pro is active. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -761,8 +824,11 @@ On a free install `config` is hard-coded to `['driver' => 'local']` without cons
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/storage_settings_response', function ($response, $requestData) {
+    // Change $response here, using the other arguments if needed...
     return $response;
 }, 10, 2);
 ```
@@ -776,7 +842,7 @@ add_filter('fluent_community/storage_settings_response', function ($response, $r
 - **Call sites:** 1
 - **When it fires:** Filters the swatches offered in the portal colour customiser.
 
-The defaults come from the active theme's `editor-color-palette` support, with CSS variables resolved to their hex fallback and anything unparseable dropped; a hard-coded eleven-colour list is used when the theme declares no palette. The list is convenience only — the customiser still accepts arbitrary colours, so removing entries restricts nothing. It reaches the front end as `portal_vars.suggestedColors`.
+The defaults come from the active theme's `editor-color-palette` support. Core replaces a CSS variable with its six-digit hex fallback. It drops a variable that has no hex fallback. Other values pass through as is. When the theme declares no palette, core uses a fixed list of eleven colours. The list is only a convenience. The customiser still accepts any colour, so removing entries restricts nothing. It reaches the front end as `portal_vars.suggestedColors`.
 
 ### Parameters
 
@@ -784,7 +850,7 @@ The defaults come from the active theme's `editor-color-palette` support, with C
 | --- | --- | --- | --- |
 | 1 | `$colors` | `array` | A flat list of colour strings, normally six-digit hex. |
 
-**Return:** `array` — a flat, non-associative list.
+**Return:** `array`: a flat, non-associative list.
 
 ### Call Sites
 
@@ -794,8 +860,11 @@ The defaults come from the active theme's `editor-color-palette` support, with C
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/suggested_colors', function ($colors) {
+    // Change $colors here...
     return $colors;
 }, 10, 1);
 ```

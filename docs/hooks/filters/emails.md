@@ -50,9 +50,9 @@ description: "Emails filter hooks for FluentCommunity."
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Return true to stop an announcement email run before any recipient is queried.
+- **When it fires:** Stops an announcement email run before the recipients are queried, when you return true.
 
-It runs inside the background job that mails an announcement, after the post and its in-app notification have been confirmed and before the recipient query. Holding makes the job finish quietly: nothing is sent and, importantly, nothing is rescheduled. There is no automatic retry and no per-recipient record of who was already mailed, so a hold with no plan to resume drops the announcement for good.
+It runs inside the background job that mails an announcement. At that point the post and its in-app notification have been confirmed, and the recipient query has not run. A hold ends the job quietly: nothing is sent and nothing is rescheduled. Core does not retry, and it keeps no per-recipient record of who already got the email. A hold without a plan to resume drops the announcement for good.
 
 ### Parameters
 
@@ -62,7 +62,7 @@ It runs inside the background job that mails an announcement, after the post and
 | 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The announcement post. |
 | 3 | `$lastSendUserId` | `int` | The last member mailed in the previous batch, 0 on the first batch. |
 
-**Return:** `bool` — tested for truthiness.
+**Return:** `bool`. Core tests it for truthiness.
 
 ### Call Sites
 
@@ -72,8 +72,11 @@ It runs inside the background job that mails an announcement, after the post and
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/announcement_email/hold', function ($hold, $feed, $lastSendUserId) {
+    // Change $hold here, using the other arguments if needed...
     return $hold;
 }, 10, 3);
 ```
@@ -87,9 +90,9 @@ add_filter('fluent_community/announcement_email/hold', function ($hold, $feed, $
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Narrows who receives an announcement email.
+- **When it fires:** Narrows who gets an announcement email.
 
-The query arrives already carrying the rules that make an announcement safe to send: the member belongs to the announcement's space and is active in it, their community profile is active, and they have not opted out of announcement emails unless they opted back in for this space. Those clauses are the access control. Narrow the query with further conditions and return it; a listener that clears the conditions, or hands back a fresh query, mails a private space's announcement to every WordPress user on the site — and each message carries sign-in links built for its recipient.
+The query already holds the rules that make an announcement safe to send. The member belongs to the announcement's space and is active in it. Their community profile is active. They have not turned off announcement emails, unless they turned them back on for this space. Those clauses are the access control. Add conditions to the query and return it. A listener that clears the conditions, or returns a new query, mails a private space's announcement to every WordPress user on the site. Each of those emails carries links built for its recipient.
 
 ### Parameters
 
@@ -98,7 +101,7 @@ The query arrives already carrying the rules that make an announcement safe to s
 | 1 | `$recipients` | `\FluentCommunity\Framework\Database\Orm\Builder` | The recipient query. |
 | 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The announcement post. |
 
-**Return:** `\FluentCommunity\Framework\Database\Orm\Builder` — the query is used directly, so it must be returned.
+**Return:** `\FluentCommunity\Framework\Database\Orm\Builder`. Core uses the returned query directly, so you must return it.
 
 ### Call Sites
 
@@ -108,8 +111,11 @@ The query arrives already carrying the rules that make an announcement safe to s
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/announcement_email/recipients_query', function ($recipients, $feed) {
+    // Change $recipients here, using the other arguments if needed...
     return $recipients;
 }, 10, 2);
 ```
@@ -125,7 +131,7 @@ add_filter('fluent_community/announcement_email/recipients_query', function ($re
 - **Call sites:** 1
 - **When it fires:** Sets the subject of a comment or reply email.
 
-The `role` says why the member gets the email: `post_author`, `parent_author`, `mentioned` or `thread`. The subject is reduced to one plain line afterwards. The filter runs once per recipient.
+The `role` says why the member gets the email: `post_author`, `parent_author`, `mentioned` or `thread`. The filter runs once per recipient. Core then turns the subject into one plain line: it strips HTML and replaces line breaks with spaces. If an admin replaced the subject text through `fluent_community/emails/text`, that text is used instead of your value.
 
 ### Parameters
 
@@ -144,8 +150,11 @@ The `role` says why the member gets the email: `post_author`, `parent_author`, `
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/comment_email_subject', function ($subject, $comment, $recipient, $role) {
+    // Change $subject here, using the other arguments if needed...
     return $subject;
 }, 10, 4);
 ```
@@ -159,9 +168,9 @@ add_filter('fluent_community/comment_email_subject', function ($subject, $commen
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters extra HTML injected into the "new comment" notification email.
+- **When it fires:** Adds extra HTML to the new comment and reply notification email.
 
-Same marker mechanism as the post notifications, but the third argument is the comment rather than the post — reach the post through `$comment->post` if you need it. Applied once per recipient inside the batched send loop.
+This filter works like the post notification filters. The difference is the third argument: it is the comment, not the post. Reach the post through `$comment->post` if you need it. Core applies the filter once per recipient in the send loop.
 
 ### Parameters
 
@@ -169,9 +178,9 @@ Same marker mechanism as the post notifications, but the third argument is the c
 | --- | --- | --- | --- |
 | 1 | `$sections` | `array` | `before_content` and `after_content`, both empty strings by default. |
 | 2 | `$user` | `\FluentCommunity\App\Models\User` | The recipient. |
-| 3 | `$comment` | `\FluentCommunity\App\Models\Comment` | The comment being announced. |
+| 3 | `$comment` | `\FluentCommunity\App\Models\Comment` | The comment that the email is about. |
 
-**Return:** `array` — only `before_content` and `after_content` are read.
+**Return:** `array`. Core reads only `before_content` and `after_content`.
 
 ### Call Sites
 
@@ -181,8 +190,11 @@ Same marker mechanism as the post notifications, but the third argument is the c
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/comment_notification/email_sections', function ($sections, $user, $comment) {
+    // Change $sections here, using the other arguments if needed...
     return $sections;
 }, 10, 3);
 ```
@@ -196,15 +208,15 @@ add_filter('fluent_community/comment_notification/email_sections', function ($se
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Filters the smart codes available in course drip notification emails.
+- **When it fires:** Sets the smart codes offered in course section notification emails.
 
-A map of placeholder token to human label, used to populate the editor's insert menu. Registering a token here only advertises it — the replacement itself has to be wired separately, so an unresolved token will render literally in the email.
+The value maps each placeholder token to a label. The editor uses it to fill its insert menu. A token you add here is only offered to the author. You must wire up its replacement yourself, or the token appears as literal text in the email.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$smartCodes` | `array` | Map of "{​{token}​}" => label. |
+| 1 | `$smartCodes` | `array` | Map of `{​{token}​}` => label. |
 
 **Return:** The smart code map.
 
@@ -216,8 +228,11 @@ A map of placeholder token to human label, used to populate the editor's insert 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/course_smart_codes', function ($smartCodes) {
+    // Change $smartCodes here...
     return $smartCodes;
 }, 10, 1);
 ```
@@ -231,9 +246,9 @@ add_filter('fluent_community/course_smart_codes', function ($smartCodes) {
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Filters the default subject and body used for course drip notification emails.
+- **When it fires:** Sets the default subject and message of course section notification emails.
 
-Supplies the starting template for a section that has no saved notification of its own; a section with its own saved copy is unaffected. The default text uses the smart codes from fluent_community/course_smart_codes.
+The editor starts a section's notification from this template. A section that has its own saved text keeps it. The default text uses the smart codes from `fluent_community/course_smart_codes`. The shipped message depends on the base plugin. With the shared email layout it is one line, and the email lists the lessons itself. Without the layout it is the longer text that carries the section link.
 
 ### Parameters
 
@@ -251,8 +266,11 @@ Supplies the starting template for a section that has no saved notification of i
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/default_course_email_notification', function ($notification) {
+    // Change $notification here...
     return $notification;
 }, 10, 1);
 ```
@@ -266,9 +284,9 @@ add_filter('fluent_community/default_course_email_notification', function ($noti
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Sets the default subject and message of the lesson unlock email.
+- **When it fires:** Sets the default subject and message of the email sent when a lesson opens.
 
-The value is an array with `subject` and `message`, and both accept the lesson smart codes. These are defaults: a course that has its own saved text uses that text instead. The shipped message depends on the base plugin. With the shared layout it is one line, because the email itself adds the lesson button and the sign-off. Without the layout it is the longer text that carries the lesson link.
+The value is an array with `subject` and `message`. Both accept the lesson smart codes. These are defaults only. The lesson email editor starts from them, and Pro fills them in when a lesson email is turned on with an empty subject or body. A lesson with its own saved subject and body keeps them. The shipped message depends on the base plugin. With the shared email layout it is one line, because the email itself adds the lesson button and the sign-off. Without the layout it is the longer text that carries the lesson link.
 
 ### Call Sites
 
@@ -278,8 +296,11 @@ The value is an array with `subject` and `message`, and both accept the lesson s
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/default_lesson_email_notification', function ($param1) {
+    // Change $param1 here...
     return $param1;
 }, 10, 1);
 ```
@@ -293,9 +314,9 @@ add_filter('fluent_community/default_lesson_email_notification', function ($para
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the fully composed HTML body of a daily digest email.
+- **When it fires:** Sets the complete HTML body of a digest email.
 
-The last hook before the digest is handed to the mailer. Logo, footer, the signed notification-preferences URL and the `fluent_community/digest_notification/email_sections` insertions are all already in place, so the placeholder comments those sections replace are gone by now. Per-recipient: it runs once for every member in the digest batch.
+This is the last digest hook before the mailer gets the email. The logo, the footer, the signed notification preferences link and the `fluent_community/digest_notification/email_sections` HTML are already in place. A marker comment that got section HTML is gone; a marker whose section was empty is still in the HTML. The filter runs once for every member who gets a digest. It does not run when the digest has nothing to send.
 
 ### Parameters
 
@@ -304,7 +325,7 @@ The last hook before the digest is handed to the mailer. Logo, footer, the signe
 | 1 | `$emailBody` | `string` | The complete HTML body. |
 | 2 | `$user` | `\FluentCommunity\App\Models\User` | The recipient. |
 
-**Return:** `string` — the HTML body, sent as-is.
+**Return:** `string`. Core sends the HTML body as it is.
 
 ### Call Sites
 
@@ -314,8 +335,11 @@ The last hook before the digest is handed to the mailer. Logo, footer, the signe
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/digest_email_body', function ($emailBody, $user) {
+    // Change $emailBody here, using the other arguments if needed...
     return $emailBody;
 }, 10, 2);
 ```
@@ -329,9 +353,9 @@ add_filter('fluent_community/digest_email_body', function ($emailBody, $user) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the subject line of a daily digest email.
+- **When it fires:** Sets the subject line of a digest email.
 
-The default greets the member by name, names the site, and appends a bell glyph with the unread count when there is one. That count is passed as the third argument, so you can rebuild the subject without recounting. Runs once per recipient.
+The default subject is `Your week in {community name}`, or the admin's own subject text when one is set. The third argument is the member's unread notification count, so you can add it without counting again. The filter runs once per recipient.
 
 ### Parameters
 
@@ -339,9 +363,9 @@ The default greets the member by name, names the site, and appends a bell glyph 
 | --- | --- | --- | --- |
 | 1 | `$emailSubject` | `string` | The composed subject line. |
 | 2 | `$user` | `\FluentCommunity\App\Models\User` | The recipient. |
-| 3 | `$notificationCount` | `int` | Number of unread notifications included in the digest. |
+| 3 | `$notificationCount` | `int` | Unread notifications since the member's last digest, at most 10. |
 
-**Return:** `string` — the subject line.
+**Return:** `string`. The subject line.
 
 ### Call Sites
 
@@ -351,8 +375,11 @@ The default greets the member by name, names the site, and appends a bell glyph 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/digest_email_subject', function ($emailSubject, $user, $notificationCount) {
+    // Change $emailSubject here, using the other arguments if needed...
     return $emailSubject;
 }, 10, 3);
 ```
@@ -366,9 +393,9 @@ add_filter('fluent_community/digest_email_subject', function ($emailSubject, $us
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters extra HTML injected into a member's daily digest email.
+- **When it fires:** Adds extra HTML to a member's digest email.
 
-The only one of the four section filters with a two-argument signature — there is no single post or comment to pass, since a digest aggregates many. It is applied while composing one recipient's digest, after the logo and footer have been added, and immediately before `fluent_community/digest_email_body` sees the finished HTML.
+This is the only one of the four section filters with two arguments. A digest covers many posts, so there is no single post or comment to pass. Core applies it while it composes one recipient's digest. The email is fully built at that point, logo and footer included. `fluent_community/digest_email_body` sees the finished HTML right after this filter.
 
 ### Parameters
 
@@ -377,7 +404,7 @@ The only one of the four section filters with a two-argument signature — there
 | 1 | `$sections` | `array` | `before_content` and `after_content`, both empty strings by default. |
 | 2 | `$user` | `\FluentCommunity\App\Models\User` | The digest recipient. |
 
-**Return:** `array` — only `before_content` and `after_content` are read.
+**Return:** `array`. Core reads only `before_content` and `after_content`.
 
 ### Call Sites
 
@@ -387,8 +414,11 @@ The only one of the four section filters with a two-argument signature — there
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/digest_notification/email_sections', function ($sections, $user) {
+    // Change $sections here, using the other arguments if needed...
     return $sections;
 }, 10, 2);
 ```
@@ -402,9 +432,9 @@ add_filter('fluent_community/digest_notification/email_sections', function ($sec
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the community's email settings — the sender identity, the footer, the digest schedule and the notification switches.
+- **When it fires:** Filters the community's email settings: the sender identity, the footer, the digest schedule and the notification switches.
 
-The array arrives merged over the defaults. If the filter changes the footer, its rendered HTML is rebuilt from the new value. The result is remembered for the rest of the request, so a filter registered after the first read is ignored.
+The array arrives with the stored values merged over the defaults. If the filter changes the footer, core rebuilds the footer HTML from the new value. Core remembers the result for the rest of the request, so a filter added after the first read has no effect.
 
 ### Parameters
 
@@ -412,7 +442,7 @@ The array arrives merged over the defaults. If the filter changes the footer, it
 | --- | --- | --- | --- |
 | 1 | `$settings` | `array` | The email settings. |
 
-**Return:** `array` — used as returned, with no key whitelist.
+**Return:** `array`. Core uses it as returned. It does not limit the keys.
 
 ### Call Sites
 
@@ -422,8 +452,11 @@ The array arrives merged over the defaults. If the filter changes the footer, it
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/email_notification_settings', function ($settings) {
+    // Change $settings here...
     return $settings;
 }, 10, 1);
 ```
@@ -437,9 +470,9 @@ add_filter('fluent_community/email_notification_settings', function ($settings) 
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the email notification settings screen payload.
+- **When it fires:** Filters the data that the email notification settings screen loads.
 
-When no email logo has been set, the general site logo is added as `global_logo` so the form can preview a fallback — the two are distinct keys and only `logo` is saved. Note that changing the digest day or time through the save endpoint unschedules every pending digest run, so a callback that rewrites those values has a side effect on Action Scheduler.
+When no email logo is set, core adds the general site logo as `global_logo`, so the form can preview a fallback. The two are separate keys, and only `logo` is saved. Saving the form with a changed digest day or time unschedules every pending digest run. A callback that rewrites those values in this response can therefore change the Action Scheduler queue when the admin saves.
 
 ### Parameters
 
@@ -448,7 +481,7 @@ When no email logo has been set, the general site logo is added as `global_logo`
 | 1 | `$data` | `array` | A single `email_settings` key. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`. The response body.
 
 ### Call Sites
 
@@ -458,8 +491,11 @@ When no email logo has been set, the general site logo is added as `global_logo`
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/email_settings_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -473,9 +509,9 @@ add_filter('fluent_community/email_settings_api_response', function ($data, $req
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Supplies the attachment block of a post email for a post type the core emails do not know.
+- **When it fires:** Sets the attachment block of a post email, for example for a post type that the core emails do not know.
 
-Core builds this block for a poll, files, an image grid, a video and a link preview. For any other post type the HTML starts empty and this filter is the place to build it. Write email-safe markup: tables and inline styles, and escape your own values. The `$url` is the link to the post.
+Core builds this block for a poll, files, an image grid, a video, a link preview and a single image or GIF. For any other post the HTML starts empty, and you can build the block here. For an event post, the event card is already at the top of the HTML. Write email-safe markup: tables and inline styles. Escape your own values. The `$url` is a link slot for the post: each recipient's email fills in that recipient's own signed URL. The block is built once per post and shared by every recipient.
 
 ### Parameters
 
@@ -493,8 +529,11 @@ Core builds this block for a poll, files, an image grid, a video and a link prev
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/emails/post_attachment_html', function ($html, $feed, $url) {
+    // Change $html here, using the other arguments if needed...
     return $html;
 }, 10, 3);
 ```
@@ -510,7 +549,7 @@ add_filter('fluent_community/emails/post_attachment_html', function ($html, $fee
 - **Call sites:** 1
 - **When it fires:** Sets the label of the main button in a post email.
 
-Return an empty string to keep the built-in label. The label applies to every post email, announcements included, so an add-on post type can say `RSVP` where the built-in text says `View post`. The label is read once per post, not once per recipient.
+Return an empty string to keep the built-in label. Your label applies to every post email, announcements included. For example, an add-on post type can say `RSVP` where the built-in text says `View post`. The filter does not run for an event post, because the event emails set their own label. The label is read once per post, not once per recipient.
 
 ### Parameters
 
@@ -527,8 +566,11 @@ Return an empty string to keep the built-in label. The label applies to every po
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/emails/post_call_to_action', function ($label, $feed) {
+    // Change $label here, using the other arguments if needed...
     return $label;
 }, 10, 2);
 ```
@@ -542,9 +584,9 @@ add_filter('fluent_community/emails/post_call_to_action', function ($label, $fee
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Sets the preview line an inbox shows after the subject of a post email.
+- **When it fires:** Sets the preview line that an inbox shows after the subject of a post email.
 
-The `role` tells you which email is being built: `space`, `mentioned`, `announcement` or `follower`. An add-on can put the facts that belong in a preview here, for example the date of an event post.
+The `role` tells you which email core is building: `space`, `mentioned`, `announcement` or `follower`. An add-on post type can put the facts that belong in a preview here. The filter does not run for an event post: core shows the event date there itself. If an admin replaced the preview text through `fluent_community/emails/text`, that text is used instead of your value.
 
 ### Parameters
 
@@ -562,8 +604,11 @@ The `role` tells you which email is being built: `space`, `mentioned`, `announce
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/emails/post_preheader', function ($preheader, $feed, $role) {
+    // Change $preheader here, using the other arguments if needed...
     return $preheader;
 }, 10, 3);
 ```
@@ -577,15 +622,15 @@ add_filter('fluent_community/emails/post_preheader', function ($preheader, $feed
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Sets the heading of a post email.
+- **When it fires:** Sets the title of a post as the emails show it.
 
-The value starts as the post's own title. A post without a title gets an empty string, and an add-on post type can supply one here: the event emails use this to show the event title. The result is trimmed before the email uses it.
+Core uses this title in post email subjects and headings, in comment email subjects and in weekly digest rows. The value starts as the post's own title. For an event post without a title, core has already put the event title in. Any other post without a title gives an empty string, and an add-on post type can supply a title here. Core trims the result before it uses it.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$title` | `string` | The post's own title, `''` when it has none. |
+| 1 | `$title` | `string` | The post's own title (or the event title for an event post), `''` when there is none. |
 | 2 | `$feed` | `Feed` | The post the email is about. |
 
 ### Call Sites
@@ -596,8 +641,11 @@ The value starts as the post's own title. A post without a title gets an empty s
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/emails/post_title', function ($title, $feed) {
+    // Change $title here, using the other arguments if needed...
     return $title;
 }, 10, 2);
 ```
@@ -611,9 +659,9 @@ add_filter('fluent_community/emails/post_title', function ($title, $feed) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Lists the emails that use the shared layout, so a module can add its own or change one that ships.
+- **When it fires:** Lists the emails that use the shared layout, so a module can add its own email or change one that ships.
 
-Each entry is keyed by its registry key and holds `title` (shown to an administrator), `class` (a `BaseEmail` subclass) and `sections` (the section titles the email can show). Pro adds `follower_post`, `moderation_report`, `quiz_graded` and `certificate` through this filter. The settings screens and the Pro email editor read this list, so an email that is not in it cannot be edited there.
+Each entry is keyed by its registry key. It holds `title` (shown to an administrator), `class` (a `BaseEmail` subclass), `sections` (the section titles the email can show) and `group`. After the filter, core fills in the editor data from the class: parts, lock level, texts, tags and roles. Values an entry already sets are kept. Pro adds `follower_post`, `moderation_report`, `quiz_graded` and `certificate` through this filter. The settings screens and the Pro email editor read this list. An email that is not in the list cannot be edited there.
 
 ### Parameters
 
@@ -629,8 +677,11 @@ Each entry is keyed by its registry key and holds `title` (shown to an administr
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/emails/registry', function ($emails) {
+    // Change $emails here...
     return $emails;
 }, 10, 1);
 ```
@@ -646,7 +697,7 @@ add_filter('fluent_community/emails/registry', function ($emails) {
 - **Call sites:** 1
 - **When it fires:** Replaces one built-in email with your own subject, HTML and preview text.
 
-The filter runs before the email builds its sections, so it is the cheapest place to take an email over. Return an array with `subject`, `html` and `preview_text` to replace the email. Return `null` to keep the built-in email. An empty `html` cancels the email: nothing is sent. The placeholders the email offers (for example the post link) are replaced in your HTML too, each one escaped as a URL.
+The filter runs before the email builds its sections, so it is the cheapest place to take an email over. Return an array with `subject`, `html` and `preview_text` to replace the email. Return `null` to keep the built-in email. If your array has no `subject`, core uses the built-in subject. An empty `html` cancels the email, and nothing is sent. Core replaces the link placeholders that the email offers in your HTML too, for example the post link. Each one is escaped as a URL.
 
 ### Parameters
 
@@ -664,8 +715,11 @@ The filter runs before the email builds its sections, so it is the cheapest plac
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/emails/render', function ($email, $key, $context) {
+    // Change $email here, using the other arguments if needed...
     return $email;
 }, 10, 3);
 ```
@@ -681,7 +735,7 @@ add_filter('fluent_community/emails/render', function ($email, $key, $context) {
 - **Call sites:** 1
 - **When it fires:** Adds, removes or reorders the sections of a built-in email.
 
-The sections arrive as `[ key => html ]` in display order, and the order of the array you return is the order in the email. A section whose value is an empty string or is not a string is dropped. If no section is left, the email is not sent. The registry entry for each email lists the section keys it ships with.
+The sections arrive as `[ key => html ]` in display order. The order of the array you return is the order in the email. Core drops a section whose value is an empty string or is not a string. If no section is left, the email is not sent. The registry entry for each email lists the section keys that it ships with.
 
 ### Parameters
 
@@ -699,8 +753,11 @@ The sections arrive as `[ key => html ]` in display order, and the order of the 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/emails/sections', function ($sections, $key, $context) {
+    // Change $sections here, using the other arguments if needed...
     return $sections;
 }, 10, 3);
 ```
@@ -714,9 +771,9 @@ add_filter('fluent_community/emails/sections', function ($sections, $key, $conte
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Changes the colours, the font and the spacing of every email built on the shared layout.
+- **When it fires:** Changes the colours, the font and the spacing of every email that uses the shared layout.
 
-The theme is one flat array of literal CSS values: `bg`, `ink`, `muted`, `line`, `card`, `accent`, `accent_ink`, `font`, `radius`, `radius_sm`, `width` and `pad`. The accent colour comes from the portal primary button colour. Every value you return is sanitised against the defaults, so a colour must be a hex value and a size must be `Npx`; `width` is a plain number. An unknown value falls back to its default instead of reaching the email. The theme is built once per request and cached, so the filter runs once however many emails the request sends.
+The theme is one flat array of literal CSS values: `ground`, `surface`, `ink`, `muted`, `faint`, `line`, `quote`, `accent`, `accent_ink`, `font`, `radius`, `radius_sm`, `width` and `pad`. The `accent` and `accent_ink` colours come from the portal's primary button colours. Core checks every value you return against its default. A colour must be a hex value. `radius`, `radius_sm` and `pad` must be one or two digits plus `px`. `width` is a plain number from 480 to 800. `font` may hold only letters, digits, spaces, commas, quotes and hyphens. A value that fails its check falls back to its default, so it never reaches the email. Core builds the theme once per request and caches it. The filter therefore runs once, however many emails the request sends.
 
 ### Parameters
 
@@ -732,8 +789,11 @@ The theme is one flat array of literal CSS values: `bg`, `ink`, `muted`, `line`,
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/emails/theme', function ($theme) {
+    // Change $theme here...
     return $theme;
 }, 10, 1);
 ```
@@ -747,9 +807,9 @@ add_filter('fluent_community/emails/theme', function ($theme) {
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Lists the smart codes the lesson email editor offers, as code to label.
+- **When it fires:** Lists the smart codes that the lesson email editor offers, as code to label.
 
-The shipped codes are `{​{lesson.title}​}`, `{​{lesson.url}​}`, `{​{section.title}​}`, `{​{course.title}​}`, `{​{user.display_name}​}`, `{​{community.name}​}` and `{​{community.name_with_url}​}`. The list drives the editor only. A code you add here is offered to the author, so also parse it where the email text is rendered, or it reaches the member as literal text.
+The shipped codes are `{​{lesson.title}​}`, `{​{lesson.url}​}`, `{​{section.title}​}`, `{​{course.title}​}`, `{​{user.display_name}​}`, `{​{community.name}​}` and `{​{community.name_with_url}​}`. The list drives the editor only. The editor offers a code you add here to the author. Also parse that code where the email text is rendered, or it reaches the member as literal text.
 
 ### Call Sites
 
@@ -759,8 +819,11 @@ The shipped codes are `{​{lesson.title}​}`, `{​{lesson.url}​}`, `{​{se
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/lesson_smart_codes', function ($param1) {
+    // Change $param1 here...
     return $param1;
 }, 10, 1);
 ```
@@ -774,9 +837,9 @@ add_filter('fluent_community/lesson_smart_codes', function ($param1) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** The same email-section injection for posts announced to every member with the "everyone" tag.
+- **When it fires:** Adds extra HTML to the announcement email that goes to every member of a space for a post with the everyone tag.
 
-A separate call site from the space notification with an identical signature, because the two emails are assembled by different routines. A callback that should apply to both has to be attached to both hooks. Same marker substitution and the same per-recipient loop.
+This is a separate call site from the space notification, with the same arguments, because a different routine builds each email. A callback that should apply to both must be attached to both hooks. The markers work the same way. Core also applies it once per recipient in the send loop.
 
 ### Parameters
 
@@ -784,9 +847,9 @@ A separate call site from the space notification with an identical signature, be
 | --- | --- | --- | --- |
 | 1 | `$sections` | `array` | `before_content` and `after_content`, both empty strings by default. |
 | 2 | `$user` | `\FluentCommunity\App\Models\User` | The recipient. |
-| 3 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post being announced. |
+| 3 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post that the email announces. |
 
-**Return:** `array` — only `before_content` and `after_content` are read.
+**Return:** `array`. Core reads only `before_content` and `after_content`.
 
 ### Call Sites
 
@@ -796,8 +859,11 @@ A separate call site from the space notification with an identical signature, be
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/new_feed_everybody_notification/email_sections', function ($sections, $user, $feed) {
+    // Change $sections here, using the other arguments if needed...
     return $sections;
 }, 10, 3);
 ```
@@ -811,9 +877,9 @@ add_filter('fluent_community/new_feed_everybody_notification/email_sections', fu
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters extra HTML injected into the per-space "new post" notification email.
+- **When it fires:** Adds extra HTML to the new post email for space subscribers and mentioned members.
 
-The two strings are substituted into the `<!--email_content_before-->` and `<!--email_content_after-->` markers in the assembled template, so an empty value leaves the marker in place as an HTML comment. It is applied once per recipient inside the sending loop, with that recipient's user model, which makes per-user personalisation possible but also means the callback runs hundreds of times for a busy space — keep it cheap. The output is not escaped.
+Core puts the two strings in place of the `<!--email_content_before-->` and `<!--email_content_after-->` markers in the finished email. An empty value leaves the marker in place as an HTML comment. Core applies the filter once per recipient in the send loop, with that recipient's user model. You can personalise per member, but the callback can run hundreds of times for a busy space, so keep it cheap. Core does not escape your HTML.
 
 ### Parameters
 
@@ -821,9 +887,9 @@ The two strings are substituted into the `<!--email_content_before-->` and `<!--
 | --- | --- | --- | --- |
 | 1 | `$sections` | `array` | `before_content` and `after_content`, both empty strings by default. |
 | 2 | `$user` | `\FluentCommunity\App\Models\User` | The recipient. |
-| 3 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post being announced. |
+| 3 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post that the email is about. |
 
-**Return:** `array` — only the `before_content` and `after_content` keys are read, and only when non-empty.
+**Return:** `array`. Core reads only the `before_content` and `after_content` keys, and only when they are not empty.
 
 ### Call Sites
 
@@ -833,8 +899,11 @@ The two strings are substituted into the `<!--email_content_before-->` and `<!--
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/new_feed_notification/email_sections', function ($sections, $user, $feed) {
+    // Change $sections here, using the other arguments if needed...
     return $sections;
 }, 10, 3);
 ```
@@ -850,7 +919,7 @@ add_filter('fluent_community/new_feed_notification/email_sections', function ($s
 - **Call sites:** 1
 - **When it fires:** Sets the subject of a new post email or an announcement email.
 
-The `role` says which email this is: `space`, `mentioned`, `announcement` or `follower`. The subject is reduced to one plain line afterwards, so a line break or HTML in your value is removed. The filter runs once per recipient, so the subject can carry the recipient's name.
+The `role` says which email this is: `space`, `mentioned`, `announcement` or `follower`. The filter runs once per recipient, so the subject can carry the recipient's name. Core then turns the subject into one plain line: it strips HTML and replaces line breaks with spaces. If an admin replaced the subject text through `fluent_community/emails/text`, that text is used instead of your value.
 
 ### Parameters
 
@@ -869,8 +938,11 @@ The `role` says which email this is: `space`, `mentioned`, `announcement` or `fo
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/post_email_subject', function ($subject, $feed, $recipient, $role) {
+    // Change $subject here, using the other arguments if needed...
     return $subject;
 }, 10, 4);
 ```
@@ -884,9 +956,9 @@ add_filter('fluent_community/post_email_subject', function ($subject, $feed, $re
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Sends the older Pro emails on a site that has the shared email layout.
+- **When it fires:** Makes Pro send its older emails on a site that has the shared email layout.
 
-Pro runs on a base plugin that has no `app/Services/Emails`, so every Pro sender asks whether the shared layout is there. Return `false` to send the older emails even when it is. Returning `true` on a base plugin without the layout does nothing: the layout must exist.
+Pro can run on an older base plugin that has no `app/Services/Emails`. Every Pro sender therefore asks whether the shared layout is there. Return `false` to send the older emails even when the layout exists. Returning `true` on a base plugin without the layout does nothing, because the layout must exist.
 
 ### Parameters
 
@@ -902,8 +974,11 @@ Pro runs on a base plugin that has no `app/Services/Emails`, so every Pro sender
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/pro/use_email_layout', function ($available) {
+    // Change $available here...
     return $available;
 }, 10, 1);
 ```
@@ -917,18 +992,18 @@ add_filter('fluent_community/pro/use_email_layout', function ($available) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 3
-- **When it fires:** Filters what an unresolvable smart code is replaced with.
+- **When it fires:** Sets what replaces a smart code that the parser cannot read.
 
-Applied at three points, all of them structural failures rather than missing data: an empty placeholder, one with no dot separator, and one whose value key is empty. A placeholder with a valid group but an unknown group name goes to `fluent_community/smartcode_group_callback_{group}` instead. The default is the matched text itself, which is why an unrecognised code appears verbatim in the output; return an empty string to strip them instead. The user may be `null`.
+Core applies it in three cases, all of them broken codes: an empty code, a code with no dot, and a code with an empty value key. A well-formed code with no data behind it does not reach this filter. A well-formed code whose group core does not know goes to `fluent_community/smartcode_group_callback_{group}` instead. The default is the matched text itself, so an unreadable code appears as written. Return an empty string to remove such codes. The user can be `null`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$match` | `string` | The full matched placeholder, including its delimiters. |
-| 2 | `$user` | `\FluentCommunity\App\Models\User` | The user the codes are being parsed for, or `null`. |
+| 1 | `$match` | `string` | The full matched code, including its delimiters. |
+| 2 | `$user` | `\FluentCommunity\App\Models\User` | The user the codes are parsed for, or `null`. |
 
-**Return:** `string` — the replacement text, inserted into the output as-is.
+**Return:** `string`. The replacement text, which core inserts as it is.
 
 ### Call Sites
 
@@ -940,8 +1015,11 @@ Applied at three points, all of them structural failures rather than missing dat
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/smartcode_fallback', function ($match, $user) {
+    // Change $match here, using the other arguments if needed...
     return $match;
 }, 10, 2);
 ```
@@ -955,20 +1033,20 @@ add_filter('fluent_community/smartcode_fallback', function ($match, $user) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Resolves smart codes belonging to a group core does not handle.
+- **When it fires:** Resolves smart codes of a group that core does not handle.
 
-The suffix is the part before the first dot, so `{​{crm.company}​}` reaches `fluent_community/smartcode_group_callback_crm`. It is the default branch of the parser, so the built-in groups `site`, `user`, `community`, `section` and `course` never reach it. Note the first argument is the raw matched placeholder, not the default value — returning it unchanged leaves the code visible, and the supplied default arrives separately as the third argument. Any trailing transformer such as `ucfirst` is applied to whatever you return.
+The suffix is the part before the first dot, so `{​{crm.company}​}` reaches `fluent_community/smartcode_group_callback_crm`. It is the default branch of the parser. The built-in groups `site`, `user`, `community`, `section`, `lesson` and `course` never reach it. The first argument is the raw matched code, not the default value. If you return it unchanged, the code stays visible. The default from the code arrives as the third argument. Core applies any trailing transformer, such as `ucfirst`, to what you return. Core does not escape values from this filter, so escape them yourself.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$match` | `string` | The full matched placeholder, including delimiters. |
+| 1 | `$match` | `string` | The full matched code, including delimiters. |
 | 2 | `$valueKey` | `string` | The part after the group name and before any default or transformer. |
-| 3 | `$defaultValue` | `string` | The fallback supplied in the placeholder after the first pipe. Empty when none was given. |
-| 4 | `$user` | `\FluentCommunity\App\Models\User` | The user the codes are being parsed for, or `null`. |
+| 3 | `$defaultValue` | `string` | The fallback written in the code after the first pipe. Empty when there is none. |
+| 4 | `$user` | `\FluentCommunity\App\Models\User` | The user the codes are parsed for, or `null`. |
 
-**Return:** `string` — the resolved value. A falsy return skips the transformer step.
+**Return:** `string`. The resolved value. A falsy return skips the transformer step.
 
 ### Call Sites
 
@@ -978,8 +1056,11 @@ The suffix is the part before the first dot, so `{​{crm.company}​}` reaches 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/smartcode_group_callback_{dataKey}', function ($match, $valueKey, $defaultValue, $user) {
+    // Change $match here, using the other arguments if needed...
     return $match;
 }, 10, 4);
 ```
@@ -995,15 +1076,15 @@ add_filter('fluent_community/smartcode_group_callback_{dataKey}', function ($mat
 - **Call sites:** 1
 - **When it fires:** Sets which site values a smart code may read.
 
-The default list is deliberately short — the site URL, the WordPress URL and the tagline — because the people writing templates include course creators, and the underlying WordPress call would otherwise hand out the administrator's email address and the WordPress version. The site name and the login URL are handled separately and are always available. A key that is not on the list falls back to the smart code's own default value. The match is strict, so return a flat list of strings. The list arrives complete, so return the full list you want rather than only your additions, or existing templates stop resolving. Values are still escaped for their context, so an allowed key cannot smuggle markup — but it can disclose data.
+The default list is short on purpose: the site URL, the WordPress URL and the tagline. Course creators write templates too. The WordPress call behind this filter would also return the administrator's email address and the WordPress version. The site name and the login URL are handled separately and are always available. A key that is not on the list falls back to the smart code's own default value. The match is strict, so return a flat list of strings. The list arrives complete. Return the full list you want, not only your additions, or existing templates stop resolving. Core still escapes the values for their context, so an allowed key cannot add markup. It can still disclose data.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$allowedKeys` | `string[]` | The site keys a smart code may read. |
+| 1 | `$allowedKeys` | `string[]` | The site keys that a smart code may read. |
 
-**Return:** `string[]` — compared strictly, so strings only.
+**Return:** `string[]`. Compared strictly, so return strings only.
 
 ### Call Sites
 
@@ -1013,8 +1094,11 @@ The default list is deliberately short — the site URL, the WordPress URL and t
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/smartcode/site_keys', function ($allowedKeys) {
+    // Change $allowedKeys here...
     return $allowedKeys;
 }, 10, 1);
 ```
@@ -1035,8 +1119,11 @@ add_filter('fluent_community/smartcode/site_keys', function ($allowedKeys) {
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/smartcode/user_fields', function ($param1) {
+    // Change $param1 here...
     return $param1;
 }, 10, 1);
 ```
@@ -1057,8 +1144,11 @@ add_filter('fluent_community/smartcode/user_fields', function ($param1) {
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/smartcode/user_meta_keys', function ($param1) {
+    // Change $param1 here...
     return $param1;
 }, 10, 1);
 ```
@@ -1070,9 +1160,9 @@ add_filter('fluent_community/smartcode/user_meta_keys', function ($param1) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the sender addresses offered when configuring community emails.
+- **When it fires:** Sets the sender addresses offered when you configure community emails.
 
-Populated from FluentSMTP's configured sender mappings, and empty when FluentSMTP is not installed. It is a flat list of email addresses surfaced to the admin screen as `verified_email_senders`; it drives the selectable options only and enforces nothing at send time.
+Core fills the list from the sender mappings in FluentSMTP. The list is empty when FluentSMTP is not active. It is a flat list of email addresses, sent to the admin screen as `verified_email_senders`. It only fills the options in the form. Nothing checks it when an email is sent.
 
 ### Parameters
 
@@ -1080,7 +1170,7 @@ Populated from FluentSMTP's configured sender mappings, and empty when FluentSMT
 | --- | --- | --- | --- |
 | 1 | `$verifiedSenders` | `array` | Email address strings. |
 
-**Return:** `array` — a flat list of email addresses.
+**Return:** `array`. A flat list of email addresses.
 
 ### Call Sites
 
@@ -1090,8 +1180,11 @@ Populated from FluentSMTP's configured sender mappings, and empty when FluentSMT
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/verified_email_senders', function ($verifiedSenders) {
+    // Change $verifiedSenders here...
     return $verifiedSenders;
 }, 10, 1);
 ```

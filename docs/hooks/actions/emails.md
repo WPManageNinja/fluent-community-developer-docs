@@ -24,9 +24,9 @@ description: "Emails action hooks for FluentCommunity."
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Fires when a batch of daily digest emails is due to be sent.
+- **When it fires:** Fires when a batch of digest emails is due to be sent.
 
-Not a once-per-day event. The scheduled `fluent_community_send_daily_digest_init` action fires it, and the core handler then walks recipients 100 at a time, re-scheduling this same action whenever it approaches its run-time budget — so it can fire many times for a single digest run. It takes no arguments; the handler tracks its position through the `last_digest_sent_user_id` option.
+It does not fire once per day. The scheduled `fluent_community_send_daily_digest_init` action fires it. The core handler sends only on the configured digest day, and only once per day, so the digest is weekly despite the name. It mails 100 members per batch and tracks its position in the `last_digest_sent_user_id` option. When it nears its run-time budget, it schedules this same action again. It can therefore fire many times for one digest run. It takes no arguments.
 
 ### Call Sites
 
@@ -37,8 +37,11 @@ Not a once-per-day event. The scheduled `fluent_community_send_daily_digest_init
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community_send_daily_digest', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -51,7 +54,7 @@ add_action('fluent_community_send_daily_digest', function () {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Scheduled action that kicks off a digest run at the configured day and time.
+- **When it fires:** Scheduled action that starts a digest run at the configured day and time.
 
 ::: info Scheduled job
 This action is not fired inline. It is registered as a recurring background job
@@ -59,7 +62,7 @@ and runs on a schedule, so the source below is where the job is *scheduled*, not
 where it fires. Hook it with `add_action()` as usual.
 :::
 
-Note the underscore-only naming. It is a one-shot Action Scheduler entry rather than a recurring one: the hourly maintenance job re-schedules the next occurrence, and unschedules it when digests are disabled globally and no member has opted in individually. Its only job is to fire `fluent_community_send_daily_digest`, which is where the batching happens, so hook that one for the actual send. It takes no arguments.
+The hook name has no slash. It is a one-shot Action Scheduler entry, not a recurring one. The hourly maintenance job schedules the next run. The job unschedules it when digests are off globally and no member has turned them on. Saving a new digest day or time also unschedules it. Its only job is to fire `fluent_community_send_daily_digest`, where the batching happens, so hook that action for the actual send. It takes no arguments.
 
 ### Call Sites
 
@@ -69,8 +72,11 @@ Note the underscore-only naming. It is a one-shot Action Scheduler entry rather 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community_send_daily_digest_init', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -91,7 +97,7 @@ and runs on a schedule, so the source below is where the job is *scheduled*, not
 where it fires. Hook it with `add_action()` as usual.
 :::
 
-Scheduled two minutes after a space post is published, and only when the space actually has mail subscribers or the post mentions somebody. The handler walks recipients 60 at a time and re-schedules this same action when it runs out of time budget, tracking its position in the post's `_last_email_user_id` custom meta — so it fires repeatedly for one post. The single argument is the post ID, although the handler also accepts a `Feed` model because it calls itself recursively.
+Core schedules it two minutes after a space post is published. It schedules it only when the space has mail subscribers or the post mentions a member who wants mention emails. The handler mails recipients 60 at a time and stores its position in the post's `_last_email_user_id` custom meta. When it runs out of time, it schedules this action again, so the action can fire many times for one post. The handler stops when the post is no longer viewable, for example after a moderator removed it. The argument is the post ID. The handler also accepts a `Feed` model.
 
 ### Parameters
 
@@ -108,8 +114,11 @@ Scheduled two minutes after a space post is published, and only when the space a
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/email_notify_new_posts', function ($feedId) {
+    // Your code here, with $feedId...
 }, 10, 1);
 ```
 
@@ -122,7 +131,7 @@ add_action('fluent_community/email_notify_new_posts', function ($feedId) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Action Scheduler task that broadcasts a post to every member of its space.
+- **When it fires:** Action Scheduler task that emails an announcement post to the members of its space.
 
 ::: info Scheduled job
 This action is not fired inline. It is registered as a recurring background job
@@ -130,13 +139,13 @@ and runs on a schedule, so the source below is where the job is *scheduled*, not
 where it fires. Hook it with `add_action()` as usual.
 :::
 
-Queued five minutes after a space admin or moderator publishes a post carrying the everyone tag. It is the wide-reach path and it deliberately ignores per-space post subscriptions — the only opt-out honoured is a member having turned off mention mail. The handler pages through recipients and re-queues itself with the cursor in the second argument, so it fires many times for one post, and it bails immediately if the corresponding `space_feed/created` notification row cannot be found.
+Core queues it five minutes after a space admin or moderator publishes a post with the everyone tag. It ignores the per-space post subscriptions. It honours the announcement email preference: a member who turned announcement emails off is skipped, unless they turned them back on for this space. The handler mails 100 members per batch and passes its position in the second argument. It queues itself again when it runs out of time, so it fires many times for one post. It stops at once when the post is gone or no longer viewable, or when the matching `space_feed/created` notification row is missing. `fluent_community/announcement_email/hold` can stop any batch.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$feedId` | `int` | ID of the post to broadcast. |
+| 1 | `$feedId` | `int` | ID of the post to announce. |
 | 2 | `$lastSendUserId` | `int` | Highest recipient ID already mailed; 0 on the first batch. |
 
 ### Call Sites
@@ -148,8 +157,11 @@ Queued five minutes after a space admin or moderator publishes a post carrying t
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/email_notify_users_everyone_tag', function ($feedId, $lastSendUserId) {
+    // Your code here, with $feedId and $lastSendUserId...
 }, 10, 2);
 ```
 
@@ -162,18 +174,18 @@ add_action('fluent_community/email_notify_users_everyone_tag', function ($feedId
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Passes the recipient sub-query for space post emails by reference so extra recipients can be added.
+- **When it fires:** Passes the recipient sub-query for space post emails by reference, so you can add recipients.
 
-Fired with `do_action_ref_array()` from two places that must stay in step: the cheap `exists()` probe that decides whether to queue the mail job at all, and the batch job that actually selects recipients. Adding recipients in only one of them either mails nobody or probes wrongly, so always register a single callback for both. The query at this point is an `orWhere`-friendly inner group over `User`; the surrounding query additionally requires an active space membership and an active profile, which your added recipients cannot escape.
+Core fires it with `do_action_ref_array()` from two places. The first is the cheap `exists()` check that decides whether to queue the mail job at all. The second is the batch job that selects the recipients. The same hook fires at both, so one callback covers both. At this point the query is an inner group over `User` that works with `orWhere`. In the batch job, the outer query also requires an active space membership and an active profile. Recipients you add cannot get around those rules there. The `exists()` check has no such outer rules.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$query` | `\FluentCommunity\Framework\Database\Orm\Builder` | The recipient sub-query, passed by reference. |
-| 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post being notified about. |
+| 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post the email is about. |
 | 3 | `$space` | `\FluentCommunity\App\Models\Space` | The space the post belongs to. |
-| 4 | `$types` | `array` | Notification type keys being matched, `np_by_member_mail` plus `np_by_admin_mail` when the author is a space admin or moderator. |
+| 4 | `$types` | `array` | Notification event keys being matched: `np_by_member`, plus `np_by_admin` when the author is a space admin or moderator. |
 
 ### Call Sites
 
@@ -184,8 +196,11 @@ Fired with `do_action_ref_array()` from two places that must stay in step: the c
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/space_feed/email_notify_sub_query', function ($query, $feed, $space, $types) {
+    // Your code here, with $query, $feed and $space and the rest...
 }, 10, 4);
 ```
 

@@ -28,9 +28,9 @@ description: "Integrations action hooks for FluentCommunity."
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires when the FluentEvent integration is switched on, so the events add-on can register itself.
+- **When it fires:** Fires when the FluentEvent integration is on, so that the events add-on can register itself.
 
-It runs while the plugins load, before `init`, so a listener registered on `init` never sees it. For that reason the add-on may also call its own handler directly after the fact, which means a listener can be called with no arguments at all — give the callback defaults. The hook does not fire when the integration is switched off, so a listener must not treat it as one-time setup. The settings it carries are raw stored values: sanitise the route slug before using it.
+It runs while the plugins load (during `plugins_loaded`), before `init`. So a listener added on `init` never sees it. For that reason, the FluentEvent add-on may also call its own handler directly afterwards. A listener can then run with no arguments at all, so give the callback default values. The hook does not fire when the integration is off, and a listener must not treat it as one-time setup. The settings it carries are raw stored values. Sanitise the route slug before you use it.
 
 ### Parameters
 
@@ -47,8 +47,11 @@ It runs while the plugins load, before `init`, so a listener registered on `init
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/fluent_event/init', function ($app, $settings) {
+    // Your code here, with $app and $settings...
 }, 10, 2);
 ```
 
@@ -63,7 +66,7 @@ add_action('fluent_community/fluent_event/init', function ($app, $settings) {
 - **Call sites:** 1
 - **When it fires:** Fires when an administrator asks to install the FluentEvent plugin from the add-ons screen.
 
-FluentEvent is not hosted on wordpress.org, so there is no default installer — Pro answers this hook by fetching and installing the plugin from the vendor, inside the same request despite the background-sounding name. The endpoint checks that something is listening before it fires, so a site with no listener gets an error telling it to install manually, and the add-ons screen uses the same check to decide whether to offer a button. Throwing is how a listener reports failure: the message is returned to the client.
+FluentEvent is not hosted on wordpress.org, so core has no installer for it. Pro listens and downloads the plugin from the vendor, then installs it inside the same request. The name of Pro's installer helper suggests a background job, but it runs in the request. The endpoint checks for Pro before it fires the action. It also checks that something listens. A site with no listener gets an error that tells it to install the plugin manually. A listener reports a failure by throwing an exception, and the endpoint returns the message to the client.
 
 ### Call Sites
 
@@ -73,8 +76,11 @@ FluentEvent is not hosted on wordpress.org, so there is no default installer —
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/install_fluent_event_plugin', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -87,9 +93,9 @@ add_action('fluent_community/install_fluent_event_plugin', function () {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires when an administrator asks to install the FluentNotify plugin from the add-ons screen.
+- **When it fires:** Fires when an administrator asks to install the FluentNotify plugin from inside the community.
 
-FluentNotify is not hosted on wordpress.org, so there is no default installer — Pro answers this hook with a direct background install. Unlike the messaging and player hooks there is no explicit Pro check in front of it, but the endpoint refuses with an error when nothing is listening (`has_action()` is checked first), so a free site gets a "install it manually" message rather than a false success. The add-ons screen reads the same `has_action()` result to decide whether to show an install button at all. No arguments.
+FluentNotify is not hosted on wordpress.org, so core has no installer for it. Pro listens and installs the plugin directly, inside the request. Unlike the messaging, player and event hooks, no Pro check runs before it. The endpoint checks `has_action()` first and returns an error when nothing listens. So a free site gets an "install it manually" message instead of a false success. The push notification settings read the same `has_action()` result to decide whether to show an install button. The action has no arguments.
 
 ### Call Sites
 
@@ -99,8 +105,11 @@ FluentNotify is not hosted on wordpress.org, so there is no default installer �
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/install_fluent_notify_plugin', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -115,7 +124,7 @@ add_action('fluent_community/install_fluent_notify_plugin', function () {
 - **Call sites:** 1
 - **When it fires:** Fires when an administrator asks to install the FluentPlayer plugin from the add-ons screen.
 
-Guarded by an explicit Pro check before it fires — a free install gets an error telling it to upgrade. Pro answers it with a direct background install from the vendor's S3 bucket. If nothing is listening the endpoint returns an error rather than reporting success. No arguments.
+The endpoint checks for Pro before it fires the action. A site without Pro gets an error that tells it to upgrade. Pro listens and installs the plugin inside the request, from its wordpress.org download. If nothing listens, the endpoint returns an error instead of reporting success. The action has no arguments.
 
 ### Call Sites
 
@@ -125,8 +134,11 @@ Guarded by an explicit Pro check before it fires — a free install gets an erro
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/install_fluent_player_plugin', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -141,7 +153,7 @@ add_action('fluent_community/install_fluent_player_plugin', function () {
 - **Call sites:** 1
 - **When it fires:** Fires when an administrator asks to install the Fluent Messages plugin from the add-ons screen.
 
-Fluent Messages is not hosted on wordpress.org, so there is no default installer — Pro answers this hook with a direct background install from the vendor's S3 bucket. The endpoint checks for Pro before firing, and refuses with an error when nothing is listening, so it never reports success without having installed anything. The action carries no arguments and no result: it runs synchronously inside the request, and an exception thrown by a listener is returned as the error message.
+Fluent Messages is not hosted on wordpress.org, so core has no installer for it. Pro listens and installs the plugin directly from the vendor's download server. The endpoint checks for Pro before it fires the action. It also returns an error when nothing listens, so it never reports success without an install. The action carries no arguments and returns no result. It runs synchronously inside the request. If a listener throws an exception, the endpoint returns its message as the error.
 
 ### Call Sites
 
@@ -151,8 +163,11 @@ Fluent Messages is not hosted on wordpress.org, so there is no default installer
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/install_messaging_plugin', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -167,13 +182,13 @@ add_action('fluent_community/install_messaging_plugin', function () {
 - **Call sites:** 1
 - **When it fires:** Fires after a FluentCart product is attached to a space or course as a paywall.
 
-The product ID is already stored in the space's `settings.cart_product_ids` by the time it runs. Core answers by finding or creating the product's FluentCommunity integration feed so that a paid order grants access — which is why the paywall works at all. It requires FluentCart; without it the whole route group is absent.
+When it runs, the product ID is already saved in the space's `settings.cart_product_ids`. Core listens and finds or creates the product's FluentCommunity integration feed, so that a paid order grants access. That listener is what makes the paywall work. The hook needs FluentCart. Without FluentCart, the whole route group does not exist.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$space` | `\FluentCommunity\App\Models\BaseSpace` | The space or course being paywalled. |
+| 1 | `$space` | `\FluentCommunity\App\Models\BaseSpace` | The space or course that gets the paywall. |
 | 2 | `$productId` | `int` | The FluentCart product ID. |
 
 ### Call Sites
@@ -184,8 +199,11 @@ The product ID is already stored in the space's `settings.cart_product_ids` by t
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/paywall_added', function ($space, $productId) {
+    // Your code here, with $space and $productId...
 }, 10, 2);
 ```
 
@@ -200,15 +218,15 @@ add_action('fluent_community/paywall_added', function ($space, $productId) {
 - **Call sites:** 1
 - **When it fires:** Fires after a FluentCart product is detached from a space or course.
 
-The third argument is the raw request payload, and core reads one key from it: unless `revoke_access` is exactly `yes`, the core handler returns immediately and the product's integration feed keeps granting access to the space even though the paywall is gone. Detaching and revoking are separate decisions, in other words.
+The third argument is the raw request payload, and core reads one key from it. Unless `revoke_access` is exactly `yes`, the core listener returns at once. The product's integration feed then keeps granting access to the space, even though the paywall is gone. So removing the paywall and revoking access are separate decisions.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$space` | `\FluentCommunity\App\Models\BaseSpace` | The space or course the paywall was removed from. |
+| 1 | `$space` | `\FluentCommunity\App\Models\BaseSpace` | The space or course that lost the paywall. |
 | 2 | `$productId` | `int` | The FluentCart product ID. |
-| 3 | `$requestData` | `array` | The full request payload; `revoke_access` decides whether the integration feed is updated. |
+| 3 | `$requestData` | `array` | The full request payload. `revoke_access` decides whether core updates the integration feed. |
 
 ### Call Sites
 
@@ -218,8 +236,11 @@ The third argument is the raw request payload, and core reads one key from it: u
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/paywall_removed', function ($space, $productId, $requestData) {
+    // Your code here, with $space, $productId and $requestData...
 }, 10, 3);
 ```
 
@@ -232,16 +253,16 @@ add_action('fluent_community/paywall_removed', function ($space, $productId, $re
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires when a new FluentCommunity integration feed is created on a FluentCart product.
+- **When it fires:** Fires when core creates a new FluentCommunity integration feed on a FluentCart product.
 
-Only reached when the product had no enabled FluentCommunity integration listening for `order_paid_done`; if one already existed, the space is appended to it and `fluent_community/product_integration_feed_updated` fires instead. Note the first argument can be `null` when the record could not be created, and that the arguments are IDs, not models — and that the second is the product ID here, where the update hook passes the space ID.
+Core creates a feed only when the product has no enabled FluentCommunity integration that listens for `order_paid_done`. If one exists, core adds the space to it and fires `fluent_community/product_integration_feed_updated` instead. The first argument can be `null` when the record could not be created. The arguments are IDs, not models. The second argument is the product ID here, while the update hook passes the space ID.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$integrationId` | `int` | ID of the created `ProductMeta` integration row, or `null` if creation failed. |
-| 2 | `$productId` | `int` | The FluentCart product the integration belongs to. |
+| 2 | `$productId` | `int` | The FluentCart product that the integration belongs to. |
 
 ### Call Sites
 
@@ -251,8 +272,11 @@ Only reached when the product had no enabled FluentCommunity integration listeni
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/product_integration_feed_created', function ($integrationId, $productId) {
+    // Your code here, with $integrationId and $productId...
 }, 10, 2);
 ```
 
@@ -267,13 +291,13 @@ add_action('fluent_community/product_integration_feed_created', function ($integ
 - **Call sites:** 2
 - **When it fires:** Fires when a space or course is added to or removed from a product's integration feed.
 
-Both directions use this one hook, and nothing in the arguments says which happened — check the integration's `space_ids` or `course_ids` if you need to know. Courses are tracked under `course_ids` and community spaces under `space_ids`, chosen by the space type. The second argument is the space ID, unlike the create hook which passes the product ID.
+Adding and removing both use this one hook, and the arguments do not say which happened. Check the integration's `space_ids` or `course_ids` if you need to know. Core keeps courses under `course_ids` and community spaces under `space_ids`, based on the space type. The second argument is the space ID. The create hook passes the product ID there instead.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$integrationId` | `int` | ID of the `ProductMeta` integration row that was updated. |
+| 1 | `$integrationId` | `int` | ID of the updated `ProductMeta` integration row. |
 | 2 | `$spaceId` | `int` | The space or course that was added or removed. |
 
 ### Call Sites
@@ -285,8 +309,11 @@ Both directions use this one hook, and nothing in the arguments says which happe
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/product_integration_feed_updated', function ($integrationId, $spaceId) {
+    // Your code here, with $integrationId and $spaceId...
 }, 10, 2);
 ```
 

@@ -59,16 +59,16 @@ description: "Members filter hooks for FluentCommunity."
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Filters the recent-activity listing response.
+- **When it fires:** Filters the response of the recent-activity listing.
 
-Applied at two call sites in the same method with slightly different payloads: the global and profile variant returns early and carries `pinned_posts` only when no member is selected, while the space variant adds `pinned_posts` and `pending_count` on request. Both always carry `activities`, `after_contents` and `before_contents`. Activities are deduplicated to the newest row per post and action, so the list is shorter than the raw activity table.
+The method applies this filter in two places, with slightly different payloads. The global and profile listing returns early; it adds `pinned_posts` only when no member is selected. The space listing adds `pinned_posts` when the request sends `with_pins`, and `pending_count` when it sends `with_pending_count`. Both payloads always carry `activities`, `after_contents` and `before_contents`. The query keeps only the newest row per post and action, so the list is shorter than the raw activity table.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$returnData` | `array` | Response payload: `activities`, `after_contents`, `before_contents`, and sometimes `pinned_posts` and `pending_count`. |
-| 2 | `$requestData` | `array` | The full request parameters. |
+| 1 | `$returnData` | `array` | The response payload: `activities`, `after_contents`, `before_contents`, and sometimes `pinned_posts` and `pending_count`. |
+| 2 | `$requestData` | `array` | All request parameters. |
 
 **Return:** The response payload array.
 
@@ -81,8 +81,11 @@ Applied at two call sites in the same method with slightly different payloads: t
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/activities_api_response', function ($returnData, $requestData) {
+    // Change $returnData here, using the other arguments if needed...
     return $returnData;
 }, 10, 2);
 ```
@@ -96,18 +99,18 @@ add_filter('fluent_community/activities_api_response', function ($returnData, $r
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters HTML appended below the activity list on the global activity feed.
+- **When it fires:** Filters the HTML shown below the activity list on the global activity feed.
 
-One of three mutually exclusive variants — this one is used only when neither a space nor a member is in scope, with `..._space` and `..._user` taking over otherwise. It defaults to an empty string and reaches the portal as `after_contents`, so the markup is rendered by the SPA rather than echoed; return HTML rather than printing it, and escape it yourself.
+This is one of three variants, and only one runs per request. This one runs only when the request has neither a space nor a member in scope; `..._space` and `..._user` run otherwise. The default is an empty string. The portal receives the value as `after_contents` and renders it with `v-html`, so the callback must return HTML, not print it. Escape the HTML yourself.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$afterContent` | `string` | HTML to render below the activity list. Empty by default. |
-| 2 | `$context` | `array` | The request `context` array; empty of `space_id` and `user_id` on this variant. |
+| 1 | `$afterContent` | `string` | HTML to show below the activity list. Empty by default. |
+| 2 | `$context` | `array` | The request `context` array. On this variant it has no `space_id` and no `user_id`. |
 
-**Return:** `string` — HTML. It is not sanitised for you.
+**Return:** `string`: HTML. FluentCommunity does not sanitise it for you.
 
 ### Call Sites
 
@@ -117,8 +120,11 @@ One of three mutually exclusive variants — this one is used only when neither 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/activity/after_contents', function ($afterContent, $context) {
+    // Change $afterContent here, using the other arguments if needed...
     return $afterContent;
 }, 10, 2);
 ```
@@ -132,19 +138,19 @@ add_filter('fluent_community/activity/after_contents', function ($afterContent, 
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters HTML appended below the activity list on a space page.
+- **When it fires:** Filters the HTML shown below the activity list on a space page.
 
-Used in place of `fluent_community/activity/after_contents` whenever the request carries a `space_id`; the space variant is checked first, so it also wins when both a space and a member are supplied. The second argument is the space ID, already cast to an integer.
+This variant replaces `fluent_community/activity/after_contents` when the request context has a `space_id`. The controller checks the space first, so this variant also wins when the request has both a space and a member. The second argument is the space ID, already cast to an integer.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$afterContent` | `string` | HTML to render below the activity list. Empty by default. |
+| 1 | `$afterContent` | `string` | HTML to show below the activity list. Empty by default. |
 | 2 | `$spaceId` | `int` | The space in scope. |
 | 3 | `$context` | `array` | The request `context` array. |
 
-**Return:** `string` — HTML. It is not sanitised for you.
+**Return:** `string`: HTML. FluentCommunity does not sanitise it for you.
 
 ### Call Sites
 
@@ -154,8 +160,11 @@ Used in place of `fluent_community/activity/after_contents` whenever the request
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/activity/after_contents_space', function ($afterContent, $spaceId, $context) {
+    // Change $afterContent here, using the other arguments if needed...
     return $afterContent;
 }, 10, 3);
 ```
@@ -169,19 +178,19 @@ add_filter('fluent_community/activity/after_contents_space', function ($afterCon
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters HTML appended below the activity list on a member profile.
+- **When it fires:** Filters the HTML shown below the activity list on a member profile.
 
-Reached only when the request carries a `user_id` and no `space_id`. Pro's FluentCRM integration uses it to render the member's CRM profile card underneath their activity.
+This variant runs only when the request context has a `user_id` and no `space_id`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$afterContent` | `string` | HTML to render below the activity list. Empty by default. |
+| 1 | `$afterContent` | `string` | HTML to show below the activity list. Empty by default. |
 | 2 | `$userId` | `int` | The member in scope. |
 | 3 | `$context` | `array` | The request `context` array. |
 
-**Return:** `string` — HTML. It is not sanitised for you.
+**Return:** `string`: HTML. FluentCommunity does not sanitise it for you.
 
 ### Call Sites
 
@@ -191,8 +200,11 @@ Reached only when the request carries a `user_id` and no `space_id`. Pro's Fluen
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/activity/after_contents_user', function ($afterContent, $userId, $context) {
+    // Change $afterContent here, using the other arguments if needed...
     return $afterContent;
 }, 10, 3);
 ```
@@ -206,18 +218,18 @@ add_filter('fluent_community/activity/after_contents_user', function ($afterCont
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters HTML rendered above the activity list on the global activity feed.
+- **When it fires:** Filters the HTML shown above the activity list on the global activity feed.
 
-The mirror of `fluent_community/activity/after_contents`, resolved in the same else-branch and returned to the portal as `before_contents`. Both variants are evaluated on every activity request, so keep the callback cheap.
+This is the pair of `fluent_community/activity/after_contents`. The controller resolves it in the same `else` branch and returns it to the portal as `before_contents`. Both filters run on every activity request, so keep the callback cheap.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$beforeContent` | `string` | HTML to render above the activity list. Empty by default. |
+| 1 | `$beforeContent` | `string` | HTML to show above the activity list. Empty by default. |
 | 2 | `$context` | `array` | The request `context` array. |
 
-**Return:** `string` — HTML. It is not sanitised for you.
+**Return:** `string`: HTML. FluentCommunity does not sanitise it for you.
 
 ### Call Sites
 
@@ -227,8 +239,11 @@ The mirror of `fluent_community/activity/after_contents`, resolved in the same e
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/activity/before_contents', function ($beforeContent, $context) {
+    // Change $beforeContent here, using the other arguments if needed...
     return $beforeContent;
 }, 10, 2);
 ```
@@ -242,19 +257,19 @@ add_filter('fluent_community/activity/before_contents', function ($beforeContent
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters HTML rendered above the activity list on a space page.
+- **When it fires:** Filters the HTML shown above the activity list on a space page.
 
-The space-scoped mirror of `fluent_community/activity/before_contents`. It wins over the generic and member-scoped variants whenever a `space_id` is present in the request context.
+This is the space variant of `fluent_community/activity/before_contents`. It wins over the global and member variants whenever the request context has a `space_id`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$beforeContent` | `string` | HTML to render above the activity list. Empty by default. |
+| 1 | `$beforeContent` | `string` | HTML to show above the activity list. Empty by default. |
 | 2 | `$spaceId` | `int` | The space in scope. |
 | 3 | `$context` | `array` | The request `context` array. |
 
-**Return:** `string` — HTML. It is not sanitised for you.
+**Return:** `string`: HTML. FluentCommunity does not sanitise it for you.
 
 ### Call Sites
 
@@ -264,8 +279,11 @@ The space-scoped mirror of `fluent_community/activity/before_contents`. It wins 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/activity/before_contents_space', function ($beforeContent, $spaceId, $context) {
+    // Change $beforeContent here, using the other arguments if needed...
     return $beforeContent;
 }, 10, 3);
 ```
@@ -279,19 +297,19 @@ add_filter('fluent_community/activity/before_contents_space', function ($beforeC
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters HTML rendered above the activity list on a member profile.
+- **When it fires:** Filters the HTML shown above the activity list on a member profile.
 
-The member-scoped mirror of `fluent_community/activity/before_contents`, reached only when a `user_id` is present and no `space_id` is.
+This is the member variant of `fluent_community/activity/before_contents`. It runs only when the request context has a `user_id` and no `space_id`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$beforeContent` | `string` | HTML to render above the activity list. Empty by default. |
+| 1 | `$beforeContent` | `string` | HTML to show above the activity list. Empty by default. |
 | 2 | `$userId` | `int` | The member in scope. |
 | 3 | `$context` | `array` | The request `context` array. |
 
-**Return:** `string` — HTML. It is not sanitised for you.
+**Return:** `string`: HTML. FluentCommunity does not sanitise it for you.
 
 ### Call Sites
 
@@ -301,8 +319,11 @@ The member-scoped mirror of `fluent_community/activity/before_contents`, reached
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/activity/before_contents_user', function ($beforeContent, $userId, $context) {
+    // Change $beforeContent here, using the other arguments if needed...
     return $beforeContent;
 }, 10, 3);
 ```
@@ -316,16 +337,16 @@ add_filter('fluent_community/activity/before_contents_user', function ($beforeCo
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** The runtime-assembled name behind the two FluentCRM tag-resolution response filters.
+- **When it fires:** The runtime name behind the two FluentCRM tag-resolution response filters.
 
-The suffix is passed in by the caller, so a source scan for a literal hook name finds nothing here. It has exactly two live values, both from `BulkMembersController::runCrmTagResolve()`: `fluent_community/bulk_members/crm_tag_members_resolve_response` for spaces and `fluent_community/bulk_members/crm_tag_students_resolve_response` for courses. Hook those names rather than this one. Pro-only, and requires FluentCRM to be active.
+The caller passes in the suffix, so a search for a literal hook name finds nothing here. The suffix has exactly two live values, both from `BulkMembersController::runCrmTagResolve()`. Spaces use `fluent_community/bulk_members/crm_tag_members_resolve_response`. Courses use `fluent_community/bulk_members/crm_tag_students_resolve_response`. Hook those names, not this one. The hook is in Pro only, and FluentCRM must be active.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$response` | `array` | Resolved `user_ids` plus failed and processed counters. |
-| 2 | `$requestData` | `array` | The full request parameters. |
+| 1 | `$response` | `array` | The resolved `user_ids`, the `failed`, `processed` and `total` counters, `next_offset`, `has_more` and `creation_denied`. |
+| 2 | `$requestData` | `array` | All request parameters. |
 | 3 | `$contextId` | `mixed` | The space slug or the course ID, depending on which endpoint ran. |
 
 **Return:** The response payload array.
@@ -338,8 +359,11 @@ The suffix is passed in by the caller, so a source scan for a literal hook name 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/bulk_members/{filterTag}', function ($response, $requestData, $contextId) {
+    // Change $response here, using the other arguments if needed...
     return $response;
 }, 10, 3);
 ```
@@ -353,17 +377,17 @@ add_filter('fluent_community/bulk_members/{filterTag}', function ($response, $re
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 2
-- **When it fires:** Filters the response of the bulk add-members-to-space endpoint.
+- **When it fires:** Filters the response of the endpoint that adds members to a space in bulk.
 
-Applied on both branches of the endpoint — the explicit user_ids batch (capped at 500 ids per request) and the copy-from-another-source batch — so a callback sees the same counter payload either way.
+The endpoint applies this filter on both of its branches. One branch adds an explicit `user_ids` batch (at most 500 IDs per request). The other copies members from another course or space, and its payload also has `next_offset`. A callback sees the same counters on either branch.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$response` | `array` | Counters: added, skipped, failed, processed, total, has_more, message. |
-| 2 | `$requestData` | `array` | The full request parameters. |
-| 3 | `$spaceSlug` | `string` | Slug of the target space. |
+| 1 | `$response` | `array` | Counters: `added`, `skipped`, `failed`, `processed`, `total`, `has_more` and `message`. |
+| 2 | `$requestData` | `array` | All request parameters. |
+| 3 | `$spaceSlug` | `string` | The slug of the target space. |
 
 **Return:** The response payload array.
 
@@ -376,8 +400,11 @@ Applied on both branches of the endpoint — the explicit user_ids batch (capped
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/bulk_members/add_members_response', function ($response, $requestData, $spaceSlug) {
+    // Change $response here, using the other arguments if needed...
     return $response;
 }, 10, 3);
 ```
@@ -391,17 +418,17 @@ add_filter('fluent_community/bulk_members/add_members_response', function ($resp
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 2
-- **When it fires:** Filters the response of the bulk enroll-students-in-course endpoint.
+- **When it fires:** Filters the response of the endpoint that enrolls students in a course in bulk.
 
-Applied on both branches of the endpoint — the explicit user_ids batch (capped at 500 ids per request) and the copy-from-another-source batch.
+The endpoint applies this filter on both of its branches. One branch enrolls an explicit `user_ids` batch (at most 500 IDs per request). The other copies members from another course or space, and its payload also has `next_offset`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$response` | `array` | Counters: added, skipped, failed, processed, total, has_more, message. |
-| 2 | `$requestData` | `array` | The full request parameters. |
-| 3 | `$courseId` | `int` | Target course id. |
+| 1 | `$response` | `array` | Counters: `added`, `skipped`, `failed`, `processed`, `total`, `has_more` and `message`. |
+| 2 | `$requestData` | `array` | All request parameters. |
+| 3 | `$courseId` | `int` | The target course ID. |
 
 **Return:** The response payload array.
 
@@ -414,8 +441,11 @@ Applied on both branches of the endpoint — the explicit user_ids batch (capped
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/bulk_members/add_students_response', function ($response, $requestData, $courseId) {
+    // Change $response here, using the other arguments if needed...
     return $response;
 }, 10, 3);
 ```
@@ -436,15 +466,15 @@ The source assembles this name at runtime from `fluent_community/bulk_members/{f
 is the concrete name to hook; the pattern is documented under that placeholder.
 :::
 
-The hook name is assembled at runtime from a prefix and a suffix, so a source scan for the literal string will not find it — the call site is the shared runCrmTagResolve() helper. Requires FluentCRM to be active. The payload is a page of resolved user ids plus counters; the caller pages through with offset and per_page, and create_missing controls whether contacts without a WordPress user get one created.
+The code builds this hook name at runtime from a prefix and a suffix. A search for the literal string does not find it; the call site is the shared `runCrmTagResolve()` helper. FluentCRM must be active. The payload is one page of resolved user IDs plus counters. The caller pages through the tag with `offset` and `per_page` (50 to 500, 200 by default). With `create_missing`, the helper creates a WordPress user for each contact that has none. It does this only when the caller can create users; otherwise `creation_denied` is `true`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$response` | `array` | Resolved user_ids plus failed / processed counters. |
-| 2 | `$requestData` | `array` | The full request parameters. |
-| 3 | `$spaceSlug` | `string` | Slug of the space the tag is being resolved for. |
+| 1 | `$response` | `array` | The resolved `user_ids`, the `failed`, `processed` and `total` counters, `next_offset`, `has_more` and `creation_denied`. |
+| 2 | `$requestData` | `array` | All request parameters. |
+| 3 | `$spaceSlug` | `string` | The slug of the space the tag is resolved for. |
 
 **Return:** The response payload array.
 
@@ -456,8 +486,11 @@ The hook name is assembled at runtime from a prefix and a suffix, so a source sc
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/bulk_members/crm_tag_members_resolve_response', function ($response, $requestData, $spaceSlug) {
+    // Change $response here, using the other arguments if needed...
     return $response;
 }, 10, 3);
 ```
@@ -478,15 +511,15 @@ The source assembles this name at runtime from `fluent_community/bulk_members/{f
 is the concrete name to hook; the pattern is documented under that placeholder.
 :::
 
-The course-side counterpart, from the same runtime-assembled hook name in runCrmTagResolve(). Requires FluentCRM to be active.
+This is the course version of the member filter. It comes from the same runtime hook name in `runCrmTagResolve()`. FluentCRM must be active.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$response` | `array` | Resolved user_ids plus failed / processed counters. |
-| 2 | `$requestData` | `array` | The full request parameters. |
-| 3 | `$courseId` | `int` | Course the tag is being resolved for. |
+| 1 | `$response` | `array` | The resolved `user_ids`, the `failed`, `processed` and `total` counters, `next_offset`, `has_more` and `creation_denied`. |
+| 2 | `$requestData` | `array` | All request parameters. |
+| 3 | `$courseId` | `int` | The course the tag is resolved for. |
 
 **Return:** The response payload array.
 
@@ -498,8 +531,11 @@ The course-side counterpart, from the same runtime-assembled hook name in runCrm
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/bulk_members/crm_tag_students_resolve_response', function ($response, $requestData, $courseId) {
+    // Change $response here, using the other arguments if needed...
     return $response;
 }, 10, 3);
 ```
@@ -513,17 +549,17 @@ add_filter('fluent_community/bulk_members/crm_tag_students_resolve_response', fu
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Filters the response of the CSV/list import-members-into-space endpoint.
+- **When it fires:** Filters the response of the endpoint that imports a CSV or list of members into a space.
 
-This is the import path, which may create WordPress users that do not exist yet; the add path never does. Chunked — has_more and the counters describe the current chunk against the running total.
+This is the import path. It can create WordPress users that do not exist yet; the add path never does. The importer creates users only when the request sends `create_missing` and the caller can create users. Each request handles at most 500 rows and stops early when it reaches the time limit. The counters cover the rows of this request. `has_more` is `true` when the importer stopped before the last row.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$response` | `array` | Counters: added, skipped, failed, processed, total, has_more, message. |
-| 2 | `$requestData` | `array` | The full request parameters. |
-| 3 | `$spaceSlug` | `string` | Slug of the target space. |
+| 1 | `$response` | `array` | Counters: `added`, `skipped`, `failed`, `processed`, `total`, `has_more` and `message`. |
+| 2 | `$requestData` | `array` | All request parameters. |
+| 3 | `$spaceSlug` | `string` | The slug of the target space. |
 
 **Return:** The response payload array.
 
@@ -535,8 +571,11 @@ This is the import path, which may create WordPress users that do not exist yet;
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/bulk_members/import_members_response', function ($response, $requestData, $spaceSlug) {
+    // Change $response here, using the other arguments if needed...
     return $response;
 }, 10, 3);
 ```
@@ -550,17 +589,17 @@ add_filter('fluent_community/bulk_members/import_members_response', function ($r
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Filters the response of the CSV/list import-students-into-course endpoint.
+- **When it fires:** Filters the response of the endpoint that imports a CSV or list of students into a course.
 
-The course-side counterpart of the member import; may create WordPress users that do not exist yet, and is chunked the same way.
+This is the course version of the member import. It can create WordPress users that do not exist yet, under the same rules. It splits the work in the same way: at most 500 rows per request, with a time limit.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$response` | `array` | Counters: added, skipped, failed, processed, total, has_more, message. |
-| 2 | `$requestData` | `array` | The full request parameters. |
-| 3 | `$courseId` | `int` | Target course id. |
+| 1 | `$response` | `array` | Counters: `added`, `skipped`, `failed`, `processed`, `total`, `has_more` and `message`. |
+| 2 | `$requestData` | `array` | All request parameters. |
+| 3 | `$courseId` | `int` | The target course ID. |
 
 **Return:** The response payload array.
 
@@ -572,8 +611,11 @@ The course-side counterpart of the member import; may create WordPress users tha
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/bulk_members/import_students_response', function ($response, $requestData, $courseId) {
+    // Change $response here, using the other arguments if needed...
     return $response;
 }, 10, 3);
 ```
@@ -587,18 +629,18 @@ add_filter('fluent_community/bulk_members/import_students_response', function ($
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the WordPress role given to accounts FluentCommunity creates for existing contacts.
+- **When it fires:** Filters the WordPress role of accounts that FluentCommunity creates for existing contacts.
 
-Narrower than the name suggests. It is only consulted by `ProfileHelper::createWpUser()`, which serves the FluentForms integration and Pro's bulk member and student imports. Portal signup goes through `Modules/Auth/AuthHelper` and does not reach this filter, so it is not the hook for changing the role new members register with. The value is passed straight to `wp_insert_user()` and is not validated against registered roles.
+The filter covers less than its name suggests. Only `ProfileHelper::createWpUser()` reads it. That method serves the FluentForms integration and these Pro features: bulk member and student imports, FluentCRM tag resolution and manual certificates. Portal signup goes through `Modules/Auth/AuthHelper` and does not reach this filter. So this filter does not change the role of members who register themselves. The method passes the value straight to `wp_insert_user()` and does not check it against registered roles.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$role` | `string` | The role slug, `subscriber` by default. |
-| 2 | `$userData` | `array` | The supplied account data: `email`, `full_name`, `password`, `username`. |
+| 1 | `$role` | `string` | The role slug. `subscriber` by default. |
+| 2 | `$userData` | `array` | The account data the caller supplied: `email`, `full_name`, `password`, `username`. |
 
-**Return:** `string` — a role slug. An unregistered slug leaves the user with no capabilities.
+**Return:** `string`: a role slug. An unregistered slug leaves the user with no capabilities.
 
 ### Call Sites
 
@@ -608,8 +650,11 @@ Narrower than the name suggests. It is only consulted by `ProfileHelper::createW
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/created_user_role', function ($role, $userData) {
+    // Change $role here, using the other arguments if needed...
     return $role;
 }, 10, 2);
 ```
@@ -621,15 +666,15 @@ add_filter('fluent_community/created_user_role', function ($role, $userData) {
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Filters the field types available when building custom profile fields.
+- **When it fires:** Filters the field types available for custom profile fields.
 
-A map of type slug to label backing the admin field-type picker. Registering a type here only offers it in the picker — storage, validation and rendering for a new type have to be supplied separately.
+The map of type slug to label feeds the admin field-type picker. When an admin saves the field definitions, the service accepts only types in this map and saves any other type as `text`. Registering a type here does not give it storage, validation or rendering; you must supply those separately.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$fieldTypes` | `array` | Map of type slug => label (text, textarea, number, date, select, radio, url, multiselect). |
+| 1 | `$fieldTypes` | `array` | Map of type slug => label (`text`, `textarea`, `number`, `date`, `select`, `radio`, `url`, `multiselect`). |
 
 **Return:** The field type map.
 
@@ -641,8 +686,11 @@ A map of type slug to label backing the admin field-type picker. Registering a t
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/custom_profile_field_types', function ($fieldTypes) {
+    // Change $fieldTypes here...
     return $fieldTypes;
 }, 10, 1);
 ```
@@ -656,16 +704,16 @@ add_filter('fluent_community/custom_profile_field_types', function ($fieldTypes)
 - **Call sites:** 4
 - **When it fires:** Filters the avatar URL used when a member has no usable profile image.
 
-The default value differs by call site: when Gravatar is disabled it is the bundled `placeholder.png`, and when Gravatar is enabled it is a `ui-avatars.com` URL passed to `get_avatar_url()` as the `default` parameter. Returning a falsy value is safe — every caller falls back to the bundled placeholder. Be aware that `XProfile::getAvatarAttribute()` caches the resolved URL per user for a week, so changes will not be visible immediately for existing members.
+The default value depends on the call site. When Gravatar is off, it is the bundled `placeholder.png`. When Gravatar is on, it is a `ui-avatars.com` URL that `XProfile::getAvatarAttribute()` passes to `get_avatar_url()` as the `default` parameter. A falsy return is not safe everywhere. `XProfile::getAvatarAttribute()` falls back to the bundled placeholder. `User::getPhotoAttribute()` returns your value as it is. On the Gravatar path, `XProfile::getAvatarAttribute()` caches the resolved URL per user for a week. So existing members do not see a change at once.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$avatarUrl` | `string` | The default avatar URL for this context. |
-| 2 | `$userId` | `int` | The user whose avatar is being resolved. |
+| 2 | `$userId` | `int` | The user whose avatar the code resolves. |
 
-**Return:** `string` — an absolute image URL. A falsy return falls back to the bundled placeholder image.
+**Return:** `string`: an absolute image URL. In `XProfile`, a falsy return falls back to the bundled placeholder image.
 
 ### Call Sites
 
@@ -678,8 +726,11 @@ The default value differs by call site: when Gravatar is disabled it is the bund
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/default_avatar', function ($avatarUrl, $userId) {
+    // Change $avatarUrl here, using the other arguments if needed...
     return $avatarUrl;
 }, 10, 2);
 ```
@@ -691,9 +742,9 @@ add_filter('fluent_community/default_avatar', function ($avatarUrl, $userId) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Sets the page size the portal's member lists start with.
+- **When it fires:** Filters the page size that the portal's member lists start with.
 
-Defaults to 24, and the result is cast to an integer and clamped between 1 and 150 — so zero, a negative number or a non-numeric value all become 1, and anything larger becomes 150. It is published to the portal app as a starting value, not applied to any query.
+The default is 24. The result is cast to an integer and clamped between 1 and 150. Zero, a negative number or a non-numeric value becomes 1, and a larger number becomes 150. The value goes to the portal app as a starting value. No query uses it directly.
 
 ### Parameters
 
@@ -701,7 +752,7 @@ Defaults to 24, and the result is cast to an integer and clamped between 1 and 1
 | --- | --- | --- | --- |
 | 1 | `$perPage` | `int` | Members per page. 24 by default. |
 
-**Return:** `int` — cast, then clamped to 1-150.
+**Return:** `int`: cast, then clamped to 1-150.
 
 ### Call Sites
 
@@ -711,8 +762,11 @@ Defaults to 24, and the result is cast to an integer and clamped between 1 and 1
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/default_members_per_page', function ($perPage) {
+    // Change $perPage here...
     return $perPage;
 }, 10, 1);
 ```
@@ -726,7 +780,7 @@ add_filter('fluent_community/default_members_per_page', function ($perPage) {
 - **Call sites:** 1
 - **When it fires:** Filters which tab a member profile opens on.
 
-Surfaces as `portal_vars.default_profile_tab` and is matched against a fixed map of tab keys: `about`, `posts`, `spaces`, `comments` and `courses`. Anything outside that set is ignored and the profile opens on the default tab. The redirect happens client-side with `router.replace`, so the profile URL changes as the page settles.
+The value reaches the portal as `portal_vars.default_profile_tab`. The portal looks it up in a fixed map of tab keys: `about`, `posts`, `spaces`, `comments` and `courses`. It ignores any other value, and the profile opens on the default tab. The portal redirects with `router.replace`, so the profile URL changes after the page loads.
 
 ### Parameters
 
@@ -734,7 +788,7 @@ Surfaces as `portal_vars.default_profile_tab` and is matched against a fixed map
 | --- | --- | --- | --- |
 | 1 | `$tab` | `string` | One of `about`, `posts`, `spaces`, `comments`, `courses`. Empty by default. |
 
-**Return:** `string` — a recognised tab key, or an empty string to keep the default tab.
+**Return:** `string`: a known tab key, or an empty string to keep the default tab.
 
 ### Call Sites
 
@@ -744,8 +798,11 @@ Surfaces as `portal_vars.default_profile_tab` and is matched against a fixed map
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/default_profile_tab_route', function ($tab) {
+    // Change $tab here...
     return $tab;
 }, 10, 1);
 ```
@@ -759,17 +816,17 @@ add_filter('fluent_community/default_profile_tab_route', function ($tab) {
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Filters the GET /leaderboard response.
+- **When it fires:** Filters the `GET /leaderboard` response.
 
-The payload holds a leaderboard list of exactly three boards, keyed 7_days, 30_days and all_time, each with a title and up to ten items. Entries whose XProfile is missing or not active have already been dropped, and the all-time pass may have written back a corrected total_points before this filter runs. The boards themselves are served from a cache that is cleared when leaderboard levels are saved.
+The payload holds a `leaderboard` list of exactly three boards. Each board has a `key` (`7_days`, `30_days` or `all_time`), a `title` and up to ten `items`. The controller has already dropped entries whose XProfile is missing or not active. The all-time pass may also have saved a corrected `total_points` before this filter runs. The boards come from a cache that lasts five minutes. Saving the leaderboard levels clears it.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$response` | `array` | Response payload with a `leaderboard` key. |
-| 2 | `$xProfiles` | `\FluentCommunity\Framework\Database\Orm\Collection` | The XProfiles appearing on any board, keyed by user_id. |
-| 3 | `$requestData` | `array` | The full request parameters. |
+| 1 | `$response` | `array` | The response payload, with a `leaderboard` key. |
+| 2 | `$xProfiles` | `\FluentCommunity\Framework\Database\Orm\Collection` | The active XProfiles that appear on any board, keyed by `user_id`. |
+| 3 | `$requestData` | `array` | All request parameters. |
 
 **Return:** The response payload array.
 
@@ -781,8 +838,11 @@ The payload holds a leaderboard list of exactly three boards, keyed 7_days, 30_d
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/leaderboard_api_response', function ($response, $xProfiles, $requestData) {
+    // Change $response here, using the other arguments if needed...
     return $response;
 }, 10, 3);
 ```
@@ -798,15 +858,15 @@ add_filter('fluent_community/leaderboard_api_response', function ($response, $xP
 - **Call sites:** 1
 - **When it fires:** Filters the maximum length of a member's profile bio.
 
-Defaults to 5000 and is measured with `strlen()` on the sanitised markdown, so it counts bytes rather than characters — multi-byte text hits the limit sooner than the number suggests. Note the headline limit next to it uses `mb_strlen()` instead. Exceeding it returns a validation error rather than truncating.
+The default is 5000. The controller measures the sanitised Markdown with `mb_strlen()` in UTF-8, so the limit counts characters, not bytes. A bio over the limit returns a validation error; the controller does not truncate it.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$maxDescriptionLength` | `int` | Maximum bio length in bytes, 5000 by default. |
+| 1 | `$maxDescriptionLength` | `int` | The maximum bio length in characters. 5000 by default. |
 
-**Return:** `int` — the limit.
+**Return:** `int`: the limit.
 
 ### Call Sites
 
@@ -816,8 +876,11 @@ Defaults to 5000 and is measured with `strlen()` on the sanitised markdown, so i
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/max_profile_description_length', function ($maxDescriptionLength) {
+    // Change $maxDescriptionLength here...
     return $maxDescriptionLength;
 }, 10, 1);
 ```
@@ -833,15 +896,15 @@ add_filter('fluent_community/max_profile_description_length', function ($maxDesc
 - **Call sites:** 1
 - **When it fires:** Filters the maximum length of a member's profile headline.
 
-Defaults to 60 and is measured with `mb_strlen()`, so it is a true character count — unlike the bio limit alongside it. Exceeding it returns a validation error rather than truncating. The headline is stored in `xprofile.meta`, so there is no column width forcing the value down.
+The default is 60. The controller measures the headline with `mb_strlen()`, so the limit counts characters. A headline over the limit returns a validation error; the controller does not truncate it. The headline is stored in `xprofile.meta`, so no column width limits the value.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$maxHeadlineLength` | `int` | Maximum headline length in characters, 60 by default. |
+| 1 | `$maxHeadlineLength` | `int` | The maximum headline length in characters. 60 by default. |
 
-**Return:** `int` — the limit.
+**Return:** `int`: the limit.
 
 ### Call Sites
 
@@ -851,8 +914,11 @@ Defaults to 60 and is measured with `mb_strlen()`, so it is a true character cou
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/max_profile_headline_length', function ($maxHeadlineLength) {
+    // Change $maxHeadlineLength here...
     return $maxHeadlineLength;
 }, 10, 1);
 ```
@@ -866,17 +932,17 @@ add_filter('fluent_community/max_profile_headline_length', function ($maxHeadlin
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the members-directory listing response.
+- **When it fires:** Filters the response of the members directory listing.
 
-Reached only after the members page permission check passes and only on the non-mention branch — the @-mention autocomplete returns through `fluent_community/mention_members_api_response` instead. Moderators may additionally filter by status; everyone else is held to active profiles. Note the paginator is passed again as the second argument, and the request data is third.
+The filter runs only after the members page permission check passes, and only on the non-mention branch. The @-mention autocomplete returns through `fluent_community/mention_members_api_response` instead. Moderators can also filter by status; everyone else sees active profiles only. The paginator comes again as the second argument, and the request data comes third.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | Response payload: `members` paginator and `execution_time`. |
-| 2 | `$members` | `mixed` | The paginated XProfile result, also present inside the payload. |
-| 3 | `$requestData` | `array` | The full request parameters. |
+| 1 | `$data` | `array` | The response payload: the `members` paginator and `execution_time`. |
+| 2 | `$members` | `mixed` | The paginated XProfile result. The payload holds it too. |
+| 3 | `$requestData` | `array` | All request parameters. |
 
 **Return:** The response payload array.
 
@@ -888,8 +954,11 @@ Reached only after the members page permission check passes and only on the non-
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/members_api_response', function ($data, $members, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 3);
 ```
@@ -905,14 +974,14 @@ add_filter('fluent_community/members_api_response', function ($data, $members, $
 - **Call sites:** 1
 - **When it fires:** Filters the @-mention autocomplete results.
 
-A separate early-return branch of the members endpoint, triggered by a `mention` query parameter. It requires a logged-in viewer, is capped at ten active profiles, always excludes the viewer, and is scoped to the space when one is supplied — with membership of that space enforced first. It does not pass through `fluent_community/members_query_ref` or the members page permission check.
+This is a separate early-return branch of the members endpoint. A `mention` query parameter starts it. The viewer must be logged in. The results hold at most ten active profiles and never include the viewer. The request can name a space by `space` (slug) or `space_id`. The viewer must belong to that space, and the results come from its active members. Without a space, a viewer who cannot open the members page sees only members who share a space with them. The branch skips the members page permission check and `fluent_community/members_query_ref`. It runs `fluent_community/mention_members_query_ref` instead.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | Response payload: a `members.data` list and `execution_time`. |
-| 2 | `$requestData` | `array` | The full request parameters, including `mention` and the space. |
+| 1 | `$data` | `array` | The response payload: a `members.data` list and `execution_time`. |
+| 2 | `$requestData` | `array` | All request parameters, including `mention` and the space. |
 
 **Return:** The response payload array.
 
@@ -924,8 +993,11 @@ A separate early-return branch of the members endpoint, triggered by a `mention`
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/mention_members_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -939,18 +1011,18 @@ add_filter('fluent_community/mention_members_api_response', function ($data, $re
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the space groups and their spaces as shown in one member's sidebar.
+- **When it fires:** Filters the space groups and their spaces as one member's sidebar shows them.
 
-Runs after per-viewer visibility has been applied: secret spaces the viewer does not belong to are removed entirely, private spaces they are not in are marked `show_lock`, and groups left with no visible spaces are dropped unless the viewer moderates the space. Each group carries `id`, `title`, `slug`, `logo` and a `children` list. Adding an entry here bypasses those checks, so re-apply them yourself.
+The filter runs after the code applies visibility for the viewer. It removes secret spaces the viewer does not belong to. It marks private spaces the viewer is not in with `show_lock`. It drops groups with no visible spaces, unless the viewer is a space moderator. Community moderators skip the privacy checks for spaces that are not courses. Each group has `id`, `title`, `slug`, `logo` and a `children` list. An entry you add here skips those checks, so apply them yourself.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$formattedGroups` | `array` | The visible space groups, each with a `children` list of spaces. |
+| 1 | `$formattedGroups` | `array` | The visible space groups. Each has a `children` list of spaces. |
 | 2 | `$user` | `\FluentCommunity\App\Models\User` | The viewing member, or `null` for a guest. |
 
-**Return:** `array` — the group list.
+**Return:** `array`: the group list.
 
 ### Call Sites
 
@@ -960,8 +1032,11 @@ Runs after per-viewer visibility has been applied: secret spaces the viewer does
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/menu_groups_for_user', function ($formattedGroups, $user) {
+    // Change $formattedGroups here, using the other arguments if needed...
     return $formattedGroups;
 }, 10, 2);
 ```
@@ -975,16 +1050,16 @@ add_filter('fluent_community/menu_groups_for_user', function ($formattedGroups, 
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the list of space IDs a member actively belongs to.
+- **When it fires:** Filters the list of space IDs that a member actively belongs to.
 
-Returns bare IDs under a `memberships` key, not space models — the portal uses it to tick membership state in bulk. Only active memberships are counted, and secret spaces are included only when the viewer is the profile owner or a community moderator.
+The payload holds bare IDs under a `memberships` key, not space models. The portal uses it to set the membership state of many spaces at once. Only active memberships count. Secret spaces appear only when the viewer is the profile owner or a community moderator.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | Response payload with a `memberships` list of space IDs. |
-| 2 | `$requestData` | `array` | The full request parameters. |
+| 1 | `$data` | `array` | The response payload, with a `memberships` list of space IDs. |
+| 2 | `$requestData` | `array` | All request parameters. |
 
 **Return:** The response payload array.
 
@@ -996,8 +1071,11 @@ Returns bare IDs under a `memberships` key, not space models — the portal uses
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/profile_all_memberships_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -1013,14 +1091,14 @@ add_filter('fluent_community/profile_all_memberships_api_response', function ($d
 - **Call sites:** 1
 - **When it fires:** Filters the social link providers returned to the admin profile-links screen.
 
-Returns every registered provider, including the ones currently disabled, because the screen has to be able to switch them back on — `ProfileHelper::socialLinkProviders(true)` is the enabled-only variant used when rendering profiles. Each provider carries `title`, `icon_svg`, `placeholder`, `domain` and `enabled`.
+The response holds every registered provider, disabled ones too, so the screen can switch them back on. `ProfileHelper::socialLinkProviders(true)` is the enabled-only version that profiles use. Each provider has `title`, `icon_svg`, `placeholder`, `domain` and `enabled`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | Response payload with a `providers` map keyed by provider slug. |
-| 2 | `$requestData` | `array` | The full request parameters. |
+| 1 | `$data` | `array` | The response payload, with a `providers` map keyed by provider slug. |
+| 2 | `$requestData` | `array` | All request parameters. |
 
 **Return:** The response payload array.
 
@@ -1032,8 +1110,11 @@ Returns every registered provider, including the ones currently disabled, becaus
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/profile_link_providers_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -1049,14 +1130,14 @@ add_filter('fluent_community/profile_link_providers_api_response', function ($da
 - **Call sites:** 1
 - **When it fires:** Filters the spaces listed on a member profile.
 
-Only active memberships appear, and secret spaces are shown only to the profile owner and to community moderators. Member counts are zeroed for spaces that hide them from viewers without `can_view_members`. Courses are excluded — they are served by the separate profile courses endpoint.
+Only active memberships appear. Secret spaces appear only to the profile owner and to community moderators. When a space hides its member count, viewers without `can_view_members` see a count of zero. Courses are not in this list; the separate profile courses endpoint serves them.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | Response payload with a `spaces` collection. |
-| 2 | `$requestData` | `array` | The full request parameters. |
+| 1 | `$data` | `array` | The response payload, with a `spaces` collection. |
+| 2 | `$requestData` | `array` | All request parameters. |
 
 **Return:** The response payload array.
 
@@ -1068,8 +1149,11 @@ Only active memberships appear, and secret spaces are shown only to the profile 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/profile_spaces_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -1083,9 +1167,9 @@ add_filter('fluent_community/profile_spaces_api_response', function ($data, $req
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the assembled profile payload for the member profile page.
+- **When it fires:** Filters the profile payload that the member profile page receives.
 
-The main extension point for profiles, and the busiest — Pro attaches follower counts, custom fields, scheduled posts and moderation flags here. The payload is trimmed by visibility before the filter runs: bio, website, social links and join date are absent when the viewer may not see the profile, and the account management keys only appear for the owner or a site admin. `profile_navs` is the tab list and `profile_nav_actions` an empty array left for extensions to fill.
+This is the main extension point for profiles, and Pro uses it most. Pro adds follower counts, custom fields, scheduled posts and moderation flags here. The handler trims the payload by visibility before the filter runs. When the viewer may not see the profile, the bio, website, social links and join date are absent. The account management keys appear only for the profile owner or a site admin. `profile_navs` is the tab list. `profile_nav_actions` is an empty array that extensions can fill.
 
 ### Parameters
 
@@ -1093,9 +1177,9 @@ The main extension point for profiles, and the busiest — Pro attaches follower
 | --- | --- | --- | --- |
 | 1 | `$profile` | `array` | The profile payload, including `profile_navs` and `profile_nav_actions`. |
 | 2 | `$xprofile` | `\FluentCommunity\App\Models\XProfile` | The profile being viewed. |
-| 3 | `$isAdmin` | `bool` | Whether the viewer is a site administrator. Optional — several Pro callbacks register for two arguments only. |
+| 3 | `$isAdmin` | `bool` | Whether the viewer is a site administrator. Optional: several Pro callbacks register for two arguments only. |
 
-**Return:** `array` — the profile payload. Removing keys the portal expects will break the profile page.
+**Return:** `array`: the profile payload. If you remove keys that the portal expects, the profile page breaks.
 
 ### Call Sites
 
@@ -1105,8 +1189,11 @@ The main extension point for profiles, and the busiest — Pro attaches follower
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/profile_view_data', function ($profile, $xprofile, $isAdmin) {
+    // Change $profile here, using the other arguments if needed...
     return $profile;
 }, 10, 3);
 ```
@@ -1120,9 +1207,9 @@ add_filter('fluent_community/profile_view_data', function ($profile, $xprofile, 
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the name used for a member wherever the community refers to them publicly.
+- **When it fires:** Filters the name that the community shows for a member in public places.
 
-Resolves to the community profile's `display_name`, falling back to the WordPress user's. It exists specifically to keep a legal name out of notifications and emails, so overriding it carelessly reintroduces that leak. It runs once per name lookup with no caching — on a notification digest or an activity list that is once per row, so keep the callback free of queries.
+The default is the community profile's `display_name`, with the WordPress user's `display_name` as the fallback. `User::getPublicDisplayName()` exists to keep a legal name out of notifications and emails. A careless override can leak that name again. The filter runs once per name lookup, with no caching. On a notification digest or an activity list, that is once per row, so keep the callback free of queries.
 
 ### Parameters
 
@@ -1131,7 +1218,7 @@ Resolves to the community profile's `display_name`, falling back to the WordPres
 | 1 | `$name` | `string` | The resolved public name. |
 | 2 | `$user` | `\FluentCommunity\App\Models\User` | The member whose name is being resolved. |
 
-**Return:** `string` — the display name. It is escaped by callers, not here.
+**Return:** `string`: the display name. Callers escape it; this function does not.
 
 ### Call Sites
 
@@ -1141,8 +1228,11 @@ Resolves to the community profile's `display_name`, falling back to the WordPres
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/public_display_name', function ($name, $user) {
+    // Change $name here, using the other arguments if needed...
     return $name;
 }, 10, 2);
 ```
@@ -1154,9 +1244,9 @@ add_filter('fluent_community/public_display_name', function ($name, $user) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the list of usernames members are not allowed to claim.
+- **When it fires:** Filters the list of usernames that members cannot claim.
 
-A large default list covering administrative, role-based and routing names. The check is a case-insensitive `in_array()` against a lowercased candidate, so add lowercase entries. It applies alongside a minimum length of three characters and a uniqueness check against existing WordPress logins. Removing entries is a real risk here: several of the defaults collide with portal route segments.
+The default list is large and covers administrative, role and routing names. The check lowercases the candidate and then runs a strict `in_array()` against the list. Entries with capital letters never match, so add lowercase entries. The check runs together with a minimum length of three characters and a uniqueness check against existing WordPress logins. Removing entries is risky: several defaults collide with portal route segments.
 
 ### Parameters
 
@@ -1164,7 +1254,7 @@ A large default list covering administrative, role-based and routing names. The 
 | --- | --- | --- | --- |
 | 1 | `$reservedNames` | `array` | Lowercase reserved usernames. |
 
-**Return:** `array` — a flat list of lowercase strings.
+**Return:** `array`: a flat list of lowercase strings.
 
 ### Call Sites
 
@@ -1174,8 +1264,11 @@ A large default list covering administrative, role-based and routing names. The 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/reserved_usernames', function ($reservedNames) {
+    // Change $reservedNames here...
     return $reservedNames;
 }, 10, 1);
 ```
@@ -1187,9 +1280,9 @@ add_filter('fluent_community/reserved_usernames', function ($reservedNames) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the social link providers members can add to their profile.
+- **When it fires:** Filters the social link providers that members can add to their profile.
 
-Keyed by provider slug, each entry carrying `title`, `icon_svg`, `placeholder`, `domain` and `enabled`. The keys are stored verbatim in `xprofile.meta.social_links`, so renaming one orphans links already saved under the old key. A separate stored option decides which providers are actually enabled, defaulting to Instagram, Twitter/X, YouTube, LinkedIn and Facebook when nothing has been saved, so adding a provider here does not by itself switch it on.
+The map is keyed by provider slug. Each entry has `title`, `icon_svg`, `placeholder`, `domain` and `enabled`. Saved links are stored under these keys in `xprofile.meta.social_links`. If you rename a key, links already saved under the old key are orphaned. After the filter, the function sets `enabled` on every entry from a stored option and overwrites your value. When nothing is saved, the enabled providers are Instagram, Twitter/X, YouTube, LinkedIn and Facebook. So adding a provider here does not switch it on.
 
 ### Parameters
 
@@ -1197,7 +1290,7 @@ Keyed by provider slug, each entry carrying `title`, `icon_svg`, `placeholder`, 
 | --- | --- | --- | --- |
 | 1 | `$links` | `array` | Provider definitions keyed by slug. |
 
-**Return:** `array` — the provider map. `icon_svg` is rendered as markup, so supply trusted SVG only.
+**Return:** `array`: the provider map. The function runs each `icon_svg` through `CustomSanitizer::sanitizeSvg()` after the filter, and the portal renders it as markup.
 
 ### Call Sites
 
@@ -1207,8 +1300,11 @@ Keyed by provider slug, each entry carrying `title`, `icon_svg`, `placeholder`, 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/social_link_providers', function ($links) {
+    // Change $links here...
     return $links;
 }, 10, 1);
 ```
@@ -1224,13 +1320,13 @@ add_filter('fluent_community/social_link_providers', function ($links) {
 - **Call sites:** 2
 - **When it fires:** Filters the member listing for one space.
 
-Two call sites with the same payload shape but different contents: requesting `status=pending` returns pending join requests, and only for a viewer with `can_add_member`, while the default path returns active members. Both carry `pending_count`, which stays 0 for viewers who cannot add members. Rows are `SpaceUserPivot` models with `xprofile` eager-loaded, not profiles. The paginator is repeated as the second argument, with the request data third.
+There are two call sites with the same payload shape but different contents. A request with `status=pending` returns pending join requests, but only for a viewer with `can_add_member`. The default path returns active members. Both carry `pending_count`, which stays 0 for viewers who cannot add members. The rows are `SpaceUserPivot` models with `xprofile` eager-loaded, not profiles. The paginator is also the second argument, and the request data is the third.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | Response payload: `members` paginator and `pending_count`. |
+| 1 | `$data` | `array` | Response payload: the `members` paginator and `pending_count`. |
 | 2 | `$members` | `mixed` | The paginated membership rows, also present inside the payload. |
 | 3 | `$requestData` | `array` | The full request parameters. |
 
@@ -1245,8 +1341,11 @@ Two call sites with the same payload shape but different contents: requesting `s
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/space_members_api_response', function ($data, $members, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 3);
 ```
@@ -1262,7 +1361,7 @@ add_filter('fluent_community/space_members_api_response', function ($data, $memb
 - **Call sites:** 1
 - **When it fires:** Filters the list of site users who are not yet in a given space.
 
-Backs the admin add-member picker. The result is doubly capped — an inner query takes at most 100 candidate IDs before the outer query paginates at 100 — so it is a search-as-you-type source rather than a complete directory, and an unsearched call returns an arbitrary hundred. On multisite it is narrowed to users with capabilities on the current blog. Rows are `User` models, not profiles.
+This list backs the admin add-member picker. It has two caps. An inner query takes at most 100 candidate IDs, and the outer query then paginates at 100. So it is a search-as-you-type source, not a complete directory. A call without a search returns an arbitrary 100 users. On multisite, the query keeps only users with capabilities on the current blog. A viewer without `list_users` sees only users with an active profile, and gets no email addresses. The rows are `User` models, not profiles.
 
 ### Parameters
 
@@ -1281,8 +1380,11 @@ Backs the admin add-member picker. The result is doubly capped — an inner quer
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/space_non_members_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -1305,8 +1407,11 @@ add_filter('fluent_community/space_non_members_api_response', function ($data, $
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/space_page/manager_row', function ($row, $page) {
+    // Change $row here, using the other arguments if needed...
     return $row;
 }, 10, 2);
 ```
@@ -1318,17 +1423,17 @@ add_filter('fluent_community/space_page/manager_row', function ($row, $page) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters how long a member's last-seen timestamp is left alone before it is written again.
+- **When it fires:** Filters how many seconds must pass before a member's last-seen timestamp is written again.
 
-Defaults to 300. The portal ticker polls every 45 to 75 seconds per session, and without this debounce every poll would issue a profile write, so lowering it materially increases database load on a busy community. Returning 0 disables the debounce entirely. The value also determines how stale `last_activity` may be, which in turn shifts the unread-post cut-off.
+The default is 300. The portal ticker polls every 45 to 75 seconds per session. Without this debounce, every poll would write to the profile. Lowering the value adds a lot of database load on a busy community. Return 0 to turn the debounce off. The value also sets how stale `last_activity` can be, and that moves the cut-off for unread posts.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$throttleSeconds` | `int` | Minimum seconds between `last_activity` writes, 300 by default. |
+| 1 | `$throttleSeconds` | `int` | Minimum seconds between `last_activity` writes. 300 by default. |
 
-**Return:** `int` — seconds.
+**Return:** `int`: seconds.
 
 ### Call Sites
 
@@ -1338,8 +1443,11 @@ Defaults to 300. The portal ticker polls every 45 to 75 seconds per session, and
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/track_activity_throttle_seconds', function ($throttleSeconds) {
+    // Change $throttleSeconds here...
     return $throttleSeconds;
 }, 10, 1);
 ```
@@ -1362,8 +1470,11 @@ add_filter('fluent_community/track_activity_throttle_seconds', function ($thrott
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/unread_badge_max_days', function ($param1, $xprofile) {
+    // Change $param1 here, using the other arguments if needed...
     return $param1;
 }, 10, 2);
 ```
@@ -1377,7 +1488,7 @@ add_filter('fluent_community/unread_badge_max_days', function ($param1, $xprofil
 - **Call sites:** 1
 - **When it fires:** Filters the profile attributes about to be saved from the profile edit form.
 
-Runs early, on a payload narrowed to `first_name`, `last_name`, `short_description` and `website`, and before the moderator-only fields, the username change and the display name are resolved. That ordering matters: `display_name` and `short_description` are both overwritten from the request after this filter, so setting them here is pointless, while extra keys you add survive to the save. Pro uses it for custom profile fields and user moderation flags.
+The filter runs early. The payload holds only `first_name`, `last_name`, `short_description` and `website`. It runs before the handler resolves the moderator-only fields, the username change and the display name. After the filter, the handler overwrites `display_name`, `short_description` and `meta` from the request, so setting them here has no effect. Other keys you add reach `$xProfile->fill()`, so only fillable columns such as `custom_fields` are saved. Pro uses this filter for custom profile fields and user moderation flags.
 
 ### Parameters
 
@@ -1386,9 +1497,9 @@ Runs early, on a payload narrowed to `first_name`, `last_name`, `short_descripti
 | 1 | `$updateData` | `array` | The attributes to save: `first_name`, `last_name`, `short_description`, `website`. |
 | 2 | `$data` | `array` | The full submitted form data, including `headline` and `social_links`. |
 | 3 | `$xProfile` | `\FluentCommunity\App\Models\XProfile` | The profile being edited. |
-| 4 | `$currentUser` | `\FluentCommunity\App\Models\User` | The acting user, who may be a moderator editing someone else. Optional — some Pro callbacks register for three arguments. |
+| 4 | `$currentUser` | `\FluentCommunity\App\Models\User` | The acting user, who may be a moderator editing someone else. Optional: some Pro callbacks register for three arguments. |
 
-**Return:** `array` — the attribute map.
+**Return:** `array`: the attribute map.
 
 ### Call Sites
 
@@ -1398,8 +1509,11 @@ Runs early, on a payload narrowed to `first_name`, `last_name`, `short_descripti
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/update_profile_data', function ($updateData, $data, $xProfile, $currentUser) {
+    // Change $updateData here, using the other arguments if needed...
     return $updateData;
 }, 10, 4);
 ```
@@ -1413,9 +1527,9 @@ add_filter('fluent_community/update_profile_data', function ($updateData, $data,
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the profile columns selected whenever a member is embedded in another response.
+- **When it fires:** Filters the profile columns selected when a member is embedded in another response.
 
-Used as the `select()` list for the `xprofile` relation across posts, comments, reactions, member listings and notifications, so every entry must be a real column on `fcom_xprofile` or the query fails. The default set already varies with the privacy settings: `created_at` and `short_description` are added when profiles are viewable, `last_activity` when last-seen display is on. Adding columns here widens what is exposed everywhere at once.
+The list is the `select()` list for the `xprofile` relation in posts, comments, reactions, member listings and notifications. Every entry must be a real column on `fcom_xprofile`, or the query fails. The default set already depends on the privacy settings. `created_at` and `short_description` are added when profiles are viewable. `last_activity` is added when last-seen display is on. A column you add here is exposed everywhere at once.
 
 ### Parameters
 
@@ -1423,7 +1537,7 @@ Used as the `select()` list for the `xprofile` relation across posts, comments, 
 | --- | --- | --- | --- |
 | 1 | `$fields` | `array` | Column names on `fcom_xprofile`. |
 
-**Return:** `array` — a flat list of column names. Non-existent columns produce SQL errors rather than being ignored.
+**Return:** `array`: a flat list of column names. A column that does not exist causes an SQL error; the query does not ignore it.
 
 ### Call Sites
 
@@ -1433,8 +1547,11 @@ Used as the `select()` list for the `xprofile` relation across posts, comments, 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/xprofile_public_fields', function ($fields) {
+    // Change $fields here...
     return $fields;
 }, 10, 1);
 ```
@@ -1448,9 +1565,9 @@ add_filter('fluent_community/xprofile_public_fields', function ($fields) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the badge object exposed as XProfile::$badge.
+- **When it fires:** Filters the badge object exposed as `XProfile::$badge`.
 
-Backs a model accessor, so it runs every time $xprofile->badge is read — including once per profile in any serialized member list. Nothing in core or Pro attaches a callback, and the default is null: this is an unimplemented extension point. Note that the shipped Pro badge feature does not go through it — those badges are stored per profile in xprofile meta under badge_slug and published to the portal separately via the user_badges portal var.
+It backs a model accessor that is in `$appends`. So it runs every time `$xprofile->badge` is read, which includes once per profile in any serialized member list. No callback in core or Pro uses it, and the default is null. It is an extension point with no implementation yet. The shipped Pro badge feature does not use it. Pro stores those badges per profile in xprofile meta under `badge_slug`. It sends them to the portal separately through the `user_badges` portal var.
 
 ### Parameters
 
@@ -1459,7 +1576,7 @@ Backs a model accessor, so it runs every time $xprofile->badge is read — inclu
 | 1 | `$badge` | `mixed` | Null by default. |
 | 2 | `$xprofile` | `\FluentCommunity\App\Models\XProfile` | The profile whose badge is being resolved. |
 
-**Return:** The badge value to expose on the profile, or null for none. Keep it cheap — this runs per profile, per render.
+**Return:** The badge value to expose on the profile, or null for none. Keep the callback cheap, because it runs once per profile on every render.
 
 ### Call Sites
 
@@ -1469,8 +1586,11 @@ Backs a model accessor, so it runs every time $xprofile->badge is read — inclu
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/xprofile/badge', function ($badge, $xprofile) {
+    // Change $badge here, using the other arguments if needed...
     return $badge;
 }, 10, 2);
 ```

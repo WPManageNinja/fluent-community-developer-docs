@@ -22,7 +22,7 @@ description: "Moderation filter hooks for FluentCommunity."
 - **Call sites:** 1
 - **When it fires:** Filters the reasons a member can pick when reporting a post or comment.
 
-Defaults to harassment, spam, offensive, incorrect space, against community rules, and other. Keys are stored verbatim in the moderation record's `reason` column, so renaming a key orphans the label on reports already filed under the old one. Labels are translated through the `fluent-community` text domain; translate additions yourself.
+The defaults are harassment, spam, offensive, incorrect space, against community rules, and other. The plugin stores the key as it is in the moderation record's `reason` column. If you rename a key, reports already filed under the old key lose their label. The default labels use the `fluent-community` text domain, so translate the reasons you add yourself.
 
 ### Parameters
 
@@ -30,7 +30,7 @@ Defaults to harassment, spam, offensive, incorrect space, against community rule
 | --- | --- | --- | --- |
 | 1 | `$reasons` | `array` | Reason keys mapped to translated labels. |
 
-**Return:** `array` — an associative map of stored key to display label.
+**Return:** `array`, a map of stored key to display label.
 
 ### Call Sites
 
@@ -40,8 +40,11 @@ Defaults to harassment, spam, offensive, incorrect space, against community rule
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/report_reasons', function ($reasons) {
+    // Change $reasons here...
     return $reasons;
 }, 10, 1);
 ```

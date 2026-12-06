@@ -29,8 +29,11 @@ description: "Miscellaneous action hooks for FluentCommunity."
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/update_verification_failed', function ($slug, $code, $message) {
+    // Your code here, with $slug, $code and $message...
 }, 10, 3);
 ```
 

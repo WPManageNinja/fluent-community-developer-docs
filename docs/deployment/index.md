@@ -1,17 +1,17 @@
 ---
 title: Deployment
-description: Operational guidance for running FluentCommunity in production.
+description: Run FluentCommunity in production, from server requirements and background jobs to performance tuning and benchmark results.
 ---
 
 # Deployment
 
-These pages cover the operational side of a FluentCommunity installation: minimum requirements, background jobs, storage strategy, and performance tuning for larger communities.
+These pages are for the people who host a FluentCommunity site. They cover what the server needs, how background jobs run, and how to keep a large community fast.
 
 ## Pages
 
-- [Server Requirements](/deployment/server-requirements)
-- [Performance Optimization](/deployment/performance-optimization)
-- [Benchmarks](/deployment/benchmarks)
+- [Server Requirements](/deployment/server-requirements): the minimum WordPress and PHP versions, a recommended server, and the cron setup for background jobs.
+- [Performance Optimization](/deployment/performance-optimization): cron, object cache, media storage and plugin load on busy sites.
+- [Benchmarks](/deployment/benchmarks): response times measured at five community sizes.
 
 ## Related Guides
 

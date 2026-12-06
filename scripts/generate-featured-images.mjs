@@ -58,34 +58,105 @@ const SECTION_LABELS = {
   restapi: 'REST API'
 }
 
-// Dark-mode wordmark. `width` sizes a ready-made lockup; `recolor` swaps SVG fills that
-// vanish on a dark ground; `wordmark` sets the product name beside an icon-only mark.
+// Light-ground wordmark. `width` sizes a ready-made lockup; `recolor` swaps SVG fills;
+// `wordmark` sets the product name beside an icon-only mark.
 const LOGO = {
-  path: 'public/images/dev-logo-dark.png',
-  width: 380
+  path: 'public/images/dev-logo-light.png',
+  width: 340
 }
 
-// Brand palette (see .vitepress/theme CSS): near-black ground tinted toward the brand hue,
-// three blurred brand-colour fields, and a light tint of the brand for the eyebrow.
+// Brand palette (see .vitepress/theme/custom.css). Light and flat: no gradients.
 const PALETTE = {
-  bgTop: '#171A3A',
-  bgBottom: '#0A0B14',
-  accent: '#4F5BD5',
-  eyebrow: '#A3ABFF',
-  glows: [
-    {
-      color: '#4F5BD5',
-      opacity: 0.5
-    },
-    {
-      color: '#2F3799',
-      opacity: 0.55
-    },
-    {
-      color: '#7B85F0',
-      opacity: 0.22
-    }
+  bg: '#FFFFFF',
+  ink: '#1B1E33',
+  muted: '#6B7088',
+  brand: '#4F5BD5',
+  line: '#E3E6F3',
+  dot: '#DADDF3',
+  string: '#1F9D6B',
+  amber: '#B7791F'
+}
+
+// The artifact drawn in the code window on the right of each card, chosen by section.
+// Each line is a list of [text, colour] tokens; colours are PALETTE keys.
+const hookSnippet = (fn, arg) => [
+  [[fn, 'brand'], ['(', 'ink']],
+  [["  'fluent_community/", 'string']],
+  [["   feed/created'", 'string'], [',', 'ink']],
+  [['  function', 'brand'], [` (${arg}) {`, 'ink']],
+  [[fn === 'add_filter' ? '    return $feed;' : '    // React to the post...', fn === 'add_filter' ? 'ink' : 'muted']],
+  [['}', 'ink'], [', 10, 1);', 'ink']]
+]
+const ARTIFACTS = {
+  guides: [
+    [['add_action', 'brand'], ['(', 'ink']],
+    [["  'fluent_community/", 'string']],
+    [["   on_wp_init'", 'string'], [',', 'ink']],
+    [['  function', 'brand'], [' () {', 'ink']],
+    [['    // Your code here...', 'muted']],
+    [['}', 'ink'], [');', 'ink']]
+  ],
+  'hooks/actions': hookSnippet('add_action', '$feed'),
+  'hooks/filters': hookSnippet('add_filter', '$feed'),
+  hooks: hookSnippet('add_action', '$feed'),
+  restapi: [
+    [['GET', 'string'], ['  /spaces', 'ink']],
+    [['POST', 'brand'], [' /feeds', 'ink']],
+    [['PUT', 'amber'], ['  /profile/{user}', 'ink']],
+    [['', 'ink']],
+    [['{', 'ink']],
+    [['  "spaces"', 'string'], [': [ ... ]', 'ink']],
+    [['}', 'ink']]
+  ],
+  database: [
+    [['fcom_spaces', 'brand']],
+    [['  id', 'ink'], ['         bigint', 'muted']],
+    [['  title', 'ink'], ['      varchar', 'muted']],
+    [['  privacy', 'ink'], ['    varchar', 'muted']],
+    [['  settings', 'ink'], ['   longtext', 'muted']]
+  ],
+  helpers: [
+    [['use', 'brand'], [' FluentCommunity\\', 'ink']],
+    [['  App\\Services\\Helper;', 'ink']],
+    [['', 'ink']],
+    [['Helper', 'ink'], ['::', 'muted'], ['getPortalSlug', 'brand'], ['();', 'ink']],
+    [["// 'portal'", 'muted']]
+  ],
+  deployment: [
+    [['$', 'muted'], [' wp cron event run', 'ink']],
+    [['    --due-now', 'ink']],
+    [['', 'ink']],
+    [['Executed the cron event', 'string']],
+    [["'fluent_community_", 'string']],
+    [[" scheduled_hour_jobs'", 'string']]
+  ],
+  modules: [
+    [['class', 'brand'], [' MyModule', 'ink']],
+    [['{', 'ink']],
+    [['  public function', 'brand'], [' register()', 'ink']],
+    [['  {', 'ink']],
+    [['    // Add hooks here...', 'muted']],
+    [['  }', 'ink']],
+    [['}', 'ink']]
+  ],
+  default: [
+    [['add_action', 'brand'], ['(', 'ink']],
+    [["  'fluent_community/", 'string']],
+    [["   on_wp_init'", 'string'], [',', 'ink']],
+    [['  function', 'brand'], [' () {', 'ink']],
+    [['    // Your add-on here...', 'muted']],
+    [['}', 'ink'], [');', 'ink']]
   ]
+}
+
+/** The artifact key for a page: its first one or two folders, else `default`. */
+function artifactFor(relFromSrc) {
+  const parts = relFromSrc.split('/')
+  parts.pop()
+  const two = parts.slice(0, 2).join('/')
+  if (ARTIFACTS[two]) return two
+  if (parts[0] && ARTIFACTS[parts[0]]) return parts[0]
+  return 'default'
 }
 
 // No `rewrites` in this repo: pages are served at their source path.
@@ -94,16 +165,19 @@ function servedPath(rel) {
 }
 
 // =========================================================================
-// Shared implementation — identical across repos; fix bugs here in all of them.
+// Shared implementation. This repo uses the light, flat template with a code-window
+// artifact; the other WPManageNinja docs repos may still use the older dark one.
 // =========================================================================
 
 const CANVAS_W = 1200
 const CANVAS_H = 630
-const MARGIN_X = 88
-const TEXT_MAX_W = 1000
+const MARGIN_X = 80
+// The title column stops short of the code window on the right.
+const TEXT_MAX_W = 600
 const LOGO_X = MARGIN_X
-const LOGO_Y = 76
+const LOGO_Y = 70
 const FONT_STACK = 'Helvetica, Arial, sans-serif'
+const MONO_STACK = 'Menlo, Monaco, Consolas, monospace'
 
 const SRC_DIR = join(REPO_ROOT, SRC_DIR_REL)
 const PUBLIC_DIR = join(REPO_ROOT, PUBLIC_DIR_REL)
@@ -203,7 +277,7 @@ function escapeXml(text) {
 // ones step down instead of running off the canvas.
 
 const CHAR_WIDTH_RATIO = 0.55
-const FONT_SIZE_TIERS = [66, 58, 50, 44, 38]
+const FONT_SIZE_TIERS = [60, 52, 46, 40, 36]
 const MAX_LINES = 3
 
 function wrapAt(title, fontSize) {
@@ -242,54 +316,54 @@ function layoutTitle(title) {
 // SVG template
 // -------------------------------------------------------------------------
 
-function buildSvg({ title, eyebrow }) {
+/** A flat code window at (x, y): the section's artifact. */
+function codeWindow(x, y, w, lines) {
+  const lineHeight = 34
+  const h = 64 + lines.length * lineHeight + 22
+  const rows = lines
+    .map((tokens, i) => {
+      const spans = tokens.map(([text, colour]) => `<tspan fill="${PALETTE[colour]}">${escapeXml(text)}</tspan>`).join('')
+      return `<text x="${x + 28}" y="${y + 92 + i * lineHeight}" font-family="${MONO_STACK}" font-size="21" xml:space="preserve">${spans}</text>`
+    })
+    .join('\n  ')
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="#FFFFFF" stroke="${PALETTE.line}" stroke-width="2"/>
+  <line x1="${x}" y1="${y + 52}" x2="${x + w}" y2="${y + 52}" stroke="${PALETTE.line}" stroke-width="2"/>
+  <circle cx="${x + 28}" cy="${y + 26}" r="7" fill="${PALETTE.dot}"/>
+  <circle cx="${x + 50}" cy="${y + 26}" r="7" fill="${PALETTE.dot}"/>
+  <circle cx="${x + 72}" cy="${y + 26}" r="7" fill="${PALETTE.dot}"/>
+  ${rows}`
+}
+
+function buildSvg({ title, eyebrow, artifact }) {
   const { fontSize, lines } = layoutTitle(title)
-  const lineHeight = Math.round(fontSize * 1.18)
+  const lineHeight = Math.round(fontSize * 1.16)
 
   // Bottom-anchored above the footer, so one-, two- and three-line cards share
   // the same optical baseline. The eyebrow and the accent rule travel with it.
-  const blockBottom = 468
+  const blockBottom = 470
   const firstBaseline = blockBottom - (lines.length - 1) * lineHeight
-  const eyebrowBaseline = firstBaseline - fontSize - 22
-  const ruleY = blockBottom + 40
+  const eyebrowBaseline = firstBaseline - fontSize - 20
+  const ruleY = blockBottom + 36
 
   const tspans = lines
-    .map(
-      (line, i) =>
-        `<tspan x="${MARGIN_X}" y="${firstBaseline + i * lineHeight}">${escapeXml(line)}</tspan>`
-    )
+    .map((line, i) => `<tspan x="${MARGIN_X}" y="${firstBaseline + i * lineHeight}">${escapeXml(line)}</tspan>`)
     .join('')
 
-  const [g1, g2, g3] = PALETTE.glows
+  // A quiet dot grid behind the code window.
+  let dots = ''
+  for (let x = 700; x <= 1170; x += 26) {
+    for (let y = 30; y <= 600; y += 26) dots += `<circle cx="${x}" cy="${y}" r="2" fill="${PALETTE.dot}"/>`
+  }
 
   return `<svg width="${CANVAS_W}" height="${CANVAS_H}" viewBox="0 0 ${CANVAS_W} ${CANVAS_H}" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="${PALETTE.bgTop}"/>
-      <stop offset="100%" stop-color="${PALETTE.bgBottom}"/>
-    </linearGradient>
-    <linearGradient id="rule" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="${PALETTE.accent}"/>
-      <stop offset="100%" stop-color="${PALETTE.eyebrow}"/>
-    </linearGradient>
-    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="90"/>
-    </filter>
-  </defs>
-  <rect width="${CANVAS_W}" height="${CANVAS_H}" fill="url(#bg)"/>
-  <!-- Soft brand-colour fields pushed to the edges so the text column stays on the
-       darkest part of the ground. -->
-  <g filter="url(#blur)">
-    <ellipse cx="1020" cy="110" rx="340" ry="230" fill="${g1.color}" opacity="${g1.opacity}"/>
-    <ellipse cx="1180" cy="540" rx="300" ry="240" fill="${g2.color}" opacity="${g2.opacity}"/>
-    <ellipse cx="120" cy="650" rx="360" ry="200" fill="${g3.color}" opacity="${g3.opacity}"/>
-  </g>
-  <text x="${MARGIN_X}" y="${eyebrowBaseline}" font-family="${FONT_STACK}" font-size="21" font-weight="700" letter-spacing="4" fill="${PALETTE.eyebrow}">${escapeXml(
-    eyebrow.toUpperCase()
-  )}</text>
-  <text font-family="${FONT_STACK}" font-weight="700" font-size="${fontSize}" fill="#FFFFFF">${tspans}</text>
-  <rect x="${MARGIN_X}" y="${ruleY}" width="132" height="5" rx="2.5" fill="url(#rule)"/>
-  <text x="${MARGIN_X}" y="574" font-family="${FONT_STACK}" font-size="18" font-weight="400" letter-spacing="1" fill="#FFFFFF" opacity="0.55">${FOOTER_TEXT}</text>
+  <rect width="${CANVAS_W}" height="${CANVAS_H}" fill="${PALETTE.bg}"/>
+  ${dots}
+  ${codeWindow(720, 150, 420, ARTIFACTS[artifact] || ARTIFACTS.default)}
+  <text x="${MARGIN_X}" y="${eyebrowBaseline}" font-family="${FONT_STACK}" font-size="20" font-weight="700" letter-spacing="3" fill="${PALETTE.brand}">${escapeXml(eyebrow.toUpperCase())}</text>
+  <text font-family="${FONT_STACK}" font-weight="700" font-size="${fontSize}" fill="${PALETTE.ink}">${tspans}</text>
+  <rect x="${MARGIN_X}" y="${ruleY}" width="96" height="6" rx="3" fill="${PALETTE.brand}"/>
+  <text x="${MARGIN_X}" y="570" font-family="${FONT_STACK}" font-size="19" fill="${PALETTE.muted}">${FOOTER_TEXT}</text>
+  <rect x="0" y="${CANVAS_H - 10}" width="${CANVAS_W}" height="10" fill="${PALETTE.brand}"/>
 </svg>`
 }
 
@@ -333,10 +407,10 @@ async function loadLogo() {
   return sharp(Buffer.from(svg)).composite([{ input: icon, left: 0, top: 0 }]).png().toBuffer()
 }
 
-async function renderCard({ title, eyebrow, outPath, logo }) {
-  await sharp(Buffer.from(buildSvg({ title, eyebrow })))
+async function renderCard({ title, eyebrow, artifact, outPath, logo }) {
+  await sharp(Buffer.from(buildSvg({ title, eyebrow, artifact })))
     .composite([{ input: logo, left: LOGO_X, top: LOGO_Y }])
-    // Flat gradient + text compresses well at max effort, and this is lossless.
+    // Flat colour + text compresses well at max effort, and this is lossless.
     .png({ compressionLevel: 9, effort: 10 })
     .toFile(outPath)
 }
@@ -351,7 +425,7 @@ async function main() {
   const logo = await loadLogo()
 
   const jobs = [
-    { outPath: join(OUTPUT_DIR, 'default.png'), title: DEFAULT_TITLE, eyebrow: 'Documentation' },
+    { outPath: join(OUTPUT_DIR, 'default.png'), title: DEFAULT_TITLE, eyebrow: 'Documentation', artifact: 'default' },
   ]
 
   if (existsSync(HOME_PATH)) {
@@ -359,6 +433,7 @@ async function main() {
       outPath: join(OUTPUT_DIR, 'index.png'),
       title: extractTitle(HOME_PATH, 'index'),
       eyebrow: 'Documentation',
+      artifact: 'default',
     })
   }
 
@@ -387,6 +462,7 @@ async function main() {
       outPath: join(OUTPUT_DIR, card),
       title: extractTitle(filePath, basename(relFromSrc, '.md')),
       eyebrow: sectionLabel(relFromSrc),
+      artifact: artifactFor(relFromSrc),
     })
   }
 

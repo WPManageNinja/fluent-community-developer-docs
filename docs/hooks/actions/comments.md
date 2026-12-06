@@ -40,7 +40,7 @@ description: "Comments action hooks for FluentCommunity."
 - **Call sites:** 1
 - **When it fires:** Fires with the prepared comment attributes just before the row is inserted.
 
-Read-only: the attributes are passed by value, so mutating them changes nothing. The filter that runs on the very next line, `fluent_community/comment/comment_data`, is the one that can alter them. Everything is already resolved at this point — rendered HTML, media, `parent_id` for replies, `is_admin`, and `meta.mentioned_user_ids` — which makes this a convenient point for validation logging or for throwing to abort the request.
+It is read-only: the attributes are passed by value, so changing them does nothing. The filter on the next line, `fluent_community/comment/comment_data`, can change them. Everything is resolved at this point: rendered HTML, media, `parent_id` for replies, `is_admin` and `meta.mentioned_user_ids`. So it is a good place to log for validation, or to throw to stop the request.
 
 ### Parameters
 
@@ -57,8 +57,11 @@ Read-only: the attributes are passed by value, so mutating them changes nothing.
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/before_comment_create', function ($commentData, $feed) {
+    // Your code here, with $commentData and $feed...
 }, 10, 2);
 ```
 
@@ -71,9 +74,9 @@ add_action('fluent_community/before_comment_create', function ($commentData, $fe
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Runs immediately before a comment row is deleted, while it and its relations are still readable.
+- **When it fires:** Fires just before a comment row is deleted, while the comment and its related rows can still be read.
 
-The only place to capture a comment before it disappears — `fluent_community/comment_deleted` receives just the ID. Attached media is announced separately through `fluent_community/comment/media_deleted` right after this hook, and the post's comment count is recalculated after the delete, so the count on `$comment->post` is still the pre-delete value here.
+It is the only place to capture a comment before it is gone, because `fluent_community/comment_deleted` gets only the ID. Attached media is reported separately through `fluent_community/comment/media_deleted`, right after this hook. The post's comment count is counted again after the delete. So the count on `$comment->post` is still the old value here. The delete endpoint fires it, and so does the member content purge (`MemberContentPurgeService`).
 
 ### Parameters
 
@@ -90,8 +93,11 @@ The only place to capture a comment before it disappears — `fluent_community/c
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/before_comment_delete', function ($comment) {
+    // Your code here, with $comment...
 }, 10, 1);
 ```
 
@@ -104,15 +110,15 @@ add_action('fluent_community/before_comment_delete', function ($comment) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Runs at the top of the create-comment endpoint so rate limiters can abort the request.
+- **When it fires:** Fires while a comment is created, so rate limiters can stop the request.
 
-Core attaches `RateLimitHandler::maybeLimitComment()`, which throws once the member has exceeded `fluent_community/rate_limit/comments_per_minute` within the last 60 seconds. It fires before the comment text is validated and before the target post is even loaded, so the user is all you get. Throw to refuse; there is no return value.
+It fires inside the database transaction, after a lock on the user. At this point the comment text is validated and the target post is loaded, but only the user is passed. It runs just before the duplicate check and the insert. Core attaches `RateLimitHandler::maybeLimitComment()`. It throws when the member has reached the `fluent_community/rate_limit/comments_per_minute` limit for the last 60 seconds. To refuse a comment, throw an exception; the controller returns its message with HTTP 429. There is no return value.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$user` | `\FluentCommunity\App\Models\User` | The authenticated commenter. |
+| 1 | `$user` | `\FluentCommunity\App\Models\User` | The logged-in commenter. |
 
 ### Call Sites
 
@@ -122,8 +128,11 @@ Core attaches `RateLimitHandler::maybeLimitComment()`, which throws once the mem
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/check_rate_limit/create_comment', function ($user) {
+    // Your code here, with $user...
 }, 10, 1);
 ```
 
@@ -136,9 +145,9 @@ add_action('fluent_community/check_rate_limit/create_comment', function ($user) 
 - **Type:** action
 - **Edition:** Core <span class="edition-note">(also fired by Pro)</span>
 - **Call sites:** 2
-- **When it fires:** Runs after a published comment or reply has been stored and its media attached.
+- **When it fires:** Fires after a published comment or reply is stored and its media attached.
 
-Comments held for moderation never reach it — those fire `fluent_community/comment/new_comment_{status}` instead. A type-scoped twin, `fluent_community/comment_added_{feed->type}`, fires immediately before it, so listening to both double-handles the same comment. Note the third argument is only supplied by `CommentsController::store()`; the Pro moderation-approval path passes just two.
+Comments held for moderation never reach it; they fire `fluent_community/comment/new_comment_{status}` instead. A post-type version, `fluent_community/comment_added_{feed->type}`, fires right before it. So if you listen to both, you handle the same comment twice. Only `CommentsController::store()` passes the third argument. The Pro moderation-approval path passes only two.
 
 ### Parameters
 
@@ -146,7 +155,7 @@ Comments held for moderation never reach it — those fire `fluent_community/com
 | --- | --- | --- | --- |
 | 1 | `$comment` | `\FluentCommunity\App\Models\Comment` | The stored comment, with relations loaded. |
 | 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post the comment belongs to. |
-| 3 | `$mentionedUsers` | `array` | Mentioned user models parsed out of the comment body. Optional; absent on the moderation-approval path. |
+| 3 | `$mentionedUsers` | `array` | Mentioned user models found in the comment body. Optional; missing on the moderation-approval path. |
 
 ### Call Sites
 
@@ -157,8 +166,11 @@ Comments held for moderation never reach it — those fire `fluent_community/com
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/comment_added', function ($comment, $feed, $mentionedUsers) {
+    // Your code here, with $comment, $feed and $mentionedUsers...
 }, 10, 3);
 ```
 
@@ -171,9 +183,9 @@ add_action('fluent_community/comment_added', function ($comment, $feed, $mention
 - **Type:** action
 - **Edition:** Core <span class="edition-note">(also fired by Pro)</span>
 - **Call sites:** 2
-- **When it fires:** Post-type-scoped twin of `fluent_community/comment_added`, suffixed with the parent post's type.
+- **When it fires:** Fires for a new published comment, with the parent post's type as the suffix.
 
-The suffix is `$feed->type`, so the live names are `fluent_community/comment_added_text` for ordinary posts and `fluent_community/comment_added_document` for course lessons. It fires immediately before the generic `fluent_community/comment_added`, so listening to both double-handles the same comment. Pro fires it a second time from the moderation-approval path when a held comment is published.
+The suffix is `$feed->type`. So the names in use are `fluent_community/comment_added_text` for normal posts and `fluent_community/comment_added_course_lesson` for course lessons. It fires right before the generic `fluent_community/comment_added`, so if you listen to both, you handle the same comment twice. Pro fires it again from the moderation-approval path when a held comment is published.
 
 ### Parameters
 
@@ -191,8 +203,11 @@ The suffix is `$feed->type`, so the live names are `fluent_community/comment_add
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/comment_added_{feed}', function ($comment, $feed) {
+    // Your code here, with $comment and $feed...
 }, 10, 2);
 ```
 
@@ -205,7 +220,7 @@ add_action('fluent_community/comment_added_{feed}', function ($comment, $feed) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 4
-- **When it fires:** Action Scheduler task that sends the comment notification emails for one comment.
+- **When it fires:** Action Scheduler job that sends the comment notification emails for one comment.
 
 ::: info Scheduled job
 This action is not fired inline. It is registered as a recurring background job
@@ -213,14 +228,14 @@ and runs on a schedule, so the source below is where the job is *scheduled*, not
 where it fires. Hook it with `add_action()` as usual.
 :::
 
-Queued for immediate execution from `EmailNotificationHandler::handleNewCommentEvent()` whenever the comment mentions somebody, the post author wants comment mail, or a thread participant wants reply mail. The handler re-queues this same action when it approaches its run-time budget, passing the last notified user ID as the cursor, so it fires repeatedly for a busy thread.
+`EmailNotificationHandler::handleNewCommentEvent()` queues it to run at once in three cases: the comment mentions someone, the post author wants comment email, or a reply-thread participant wants reply email. When the handler nears its time limit, it queues the same action again. It passes the last notified user ID as the position. So it fires many times for a busy thread.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$commentId` | `int` | ID of the comment to notify about. |
-| 2 | `$lastUserId` | `int` | Highest recipient ID already mailed; 0 on the first batch. |
+| 1 | `$commentId` | `int` | ID of the comment to send notifications for. |
+| 2 | `$lastUserId` | `int` | Highest recipient ID already emailed; 0 on the first batch. |
 
 ### Call Sites
 
@@ -233,8 +248,11 @@ Queued for immediate execution from `EmailNotificationHandler::handleNewCommentE
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/comment_added_async', function ($commentId, $lastUserId) {
+    // Your code here, with $commentId and $lastUserId...
 }, 10, 2);
 ```
 
@@ -247,9 +265,9 @@ add_action('fluent_community/comment_added_async', function ($commentId, $lastUs
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Runs after a comment row has been deleted and the post's comment count recalculated.
+- **When it fires:** Fires after a comment row is deleted and the post's comment count is counted again.
 
-The first argument is the comment ID, not a model — the row is already gone by the time the hook runs, so anything you need from the comment must be captured earlier via `fluent_community/before_comment_delete`. Attached media is announced beforehand through `fluent_community/comment/media_deleted`.
+The first argument is the comment ID, not a model. The row is already gone when the hook runs. So capture what you need from the comment earlier, in `fluent_community/before_comment_delete`. Attached media is reported earlier through `fluent_community/comment/media_deleted`. The delete endpoint fires it, and so does the member content purge (`MemberContentPurgeService`).
 
 ### Parameters
 
@@ -267,8 +285,11 @@ The first argument is the comment ID, not a model — the row is already gone by
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/comment_deleted', function ($commentId, $feed) {
+    // Your code here, with $commentId and $feed...
 }, 10, 2);
 ```
 
@@ -281,9 +302,9 @@ add_action('fluent_community/comment_deleted', function ($commentId, $feed) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Post-type-scoped twin of `fluent_community/comment_deleted`.
+- **When it fires:** Fires after a comment is deleted, with the parent post's type as the suffix.
 
-Suffixed with `$feed->type`, and fired immediately before the generic hook, so both run for every deletion. As with the generic hook the first argument is an ID, not a model — the row is already gone. The post's `comments_count` has been recounted and saved without bumping `updated_at`.
+The suffix is `$feed->type`. It fires right before the generic hook, so both run for every delete. As with the generic hook, the first argument is an ID, not a model, because the row is already gone. The post's `comments_count` is already counted again and saved, and `updated_at` is unchanged.
 
 ### Parameters
 
@@ -301,8 +322,11 @@ Suffixed with `$feed->type`, and fired immediately before the generic hook, so b
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/comment_deleted_{feed}', function ($commentId, $feed) {
+    // Your code here, with $commentId and $feed...
 }, 10, 2);
 ```
 
@@ -315,9 +339,9 @@ add_action('fluent_community/comment_deleted_{feed}', function ($commentId, $fee
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Runs after an edited comment is saved, provided the save changed something.
+- **When it fires:** Fires after an edited comment is saved, if the save changed something.
 
-Guarded by a dirty check, so a no-op edit is silent. Media attached to the comment is reconciled first, and any media dropped by the edit is announced separately through `fluent_community/comment/media_deleted`. The type-scoped `fluent_community/comment_updated_{feed->type}` fires directly after this one.
+It fires only when the comment has changed attributes, so an edit that changes nothing is silent. Media attached to the comment is updated first. Media that the edit dropped is reported separately through `fluent_community/comment/media_deleted`. The post-type version, `fluent_community/comment_updated_{feed->type}`, fires right after this one.
 
 ### Parameters
 
@@ -334,8 +358,11 @@ Guarded by a dirty check, so a no-op edit is silent. Media attached to the comme
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/comment_updated', function ($comment, $feed) {
+    // Your code here, with $comment and $feed...
 }, 10, 2);
 ```
 
@@ -348,9 +375,9 @@ add_action('fluent_community/comment_updated', function ($comment, $feed) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Post-type-scoped twin of `fluent_community/comment_updated`.
+- **When it fires:** Fires after an edited comment is saved, with the parent post's type as the suffix.
 
-Suffixed with `$feed->type` and fired immediately after the generic hook, under the same dirty-check guard — an edit that changed nothing fires neither. Media dropped by the edit has already been announced through `fluent_community/comment/media_deleted`.
+The suffix is `$feed->type`. It fires right after the generic hook, under the same changed-attributes check. So an edit that changed nothing fires neither hook. Media that the edit dropped is already reported through `fluent_community/comment/media_deleted`.
 
 ### Parameters
 
@@ -367,8 +394,11 @@ Suffixed with `$feed->type` and fired immediately after the generic hook, under 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/comment_updated_{feed}', function ($comment, $feed) {
+    // Your code here, with $comment and $feed...
 }, 10, 2);
 ```
 
@@ -381,9 +411,9 @@ add_action('fluent_community/comment_updated_{feed}', function ($comment, $feed)
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 3
-- **When it fires:** Signals that media attached to a comment should be detached and cleaned up.
+- **When it fires:** Asks for media attached to a comment to be detached and cleaned up.
 
-A request to clean up rather than a report that a delete happened: core's `CleanupHandler::queueMediaDelete()` is what removes local files and deactivates remote ones. Two call sites, and they pass different things — editing a comment passes only the media rows the edit dropped, whereas deleting a comment passes the whole `media` relation. It is not fired at all when an edit drops no media.
+It is a request to clean up, not a report that a delete happened. Core's `CleanupHandler::queueMediaDelete()` deletes local media and deactivates remote media. The call sites pass different things. Editing a comment passes only the media rows that the edit dropped. Deleting a comment, by the endpoint or the member content purge, passes the whole `media` relation. It does not fire when an edit drops no media.
 
 ### Parameters
 
@@ -401,8 +431,11 @@ A request to clean up rather than a report that a delete happened: core's `Clean
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/comment/media_deleted', function ($media) {
+    // Your code here, with $media...
 }, 10, 1);
 ```
 
@@ -415,15 +448,15 @@ add_action('fluent_community/comment/media_deleted', function ($media) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Status-scoped action for a comment that was not published, where the suffix is the comment status.
+- **When it fires:** Fires for a new comment that was not published; the suffix is the comment status.
 
-In practice the live name is `fluent_community/comment/new_comment_pending`, fired when moderation holds a comment back; Pro listens there to attach the flag record. A held comment fires neither `fluent_community/comment_added` nor its type-scoped twin, so if you are counting comments you must handle this branch as well.
+In practice the name in use is `fluent_community/comment/new_comment_pending`. It fires when moderation holds a comment back. Pro listens there to attach the flag record. A held comment fires neither `fluent_community/comment_added` nor its post-type version. So if you count comments, handle this case too.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$comment` | `\FluentCommunity\App\Models\Comment` | The stored comment, in its non-published status. |
+| 1 | `$comment` | `\FluentCommunity\App\Models\Comment` | The stored comment, with its status that is not published. |
 | 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post the comment belongs to. |
 
 ### Call Sites
@@ -434,8 +467,11 @@ In practice the live name is `fluent_community/comment/new_comment_pending`, fir
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/comment/new_comment_{comment}', function ($comment, $feed) {
+    // Your code here, with $comment and $feed...
 }, 10, 2);
 ```
 
@@ -450,7 +486,7 @@ add_action('fluent_community/comment/new_comment_{comment}', function ($comment,
 - **Call sites:** 1
 - **When it fires:** Fires when a member likes a comment.
 
-Guarded by `wasRecentlyCreated`, so re-sending the same like is a no-op that does not fire again. The comment's incremented `reactions_count` is already saved. Comment reactions have no type dimension — unlike post reactions there is no bookmark variant. Core uses it to raise the reply-liked notification.
+It fires only when `wasRecentlyCreated` is true. So sending the same like again does nothing and does not fire it again. The comment's higher `reactions_count` is already saved. Comment reactions have no type: unlike post reactions, there is no bookmark version. Core uses it to create the reply-liked notification.
 
 ### Parameters
 
@@ -468,8 +504,11 @@ Guarded by `wasRecentlyCreated`, so re-sending the same like is a no-op that doe
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/comment/react_added', function ($reaction, $comment, $feed) {
+    // Your code here, with $reaction, $comment and $feed...
 }, 10, 3);
 ```
 
@@ -482,15 +521,15 @@ add_action('fluent_community/comment/react_added', function ($reaction, $comment
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires when a member withdraws a like from a comment.
+- **When it fires:** Fires when a member removes a like from a comment.
 
-Only fires when a row was actually deleted, so a stray un-like is silent. The reaction is gone by then, and unlike the add side no reaction model is passed, so the acting user is not available from the arguments.
+It fires only when a row was actually deleted, so removing a like that does not exist is silent. The reaction is gone at this point. Unlike the add side, no reaction model is passed, so the arguments do not tell you which user acted.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$comment` | `\FluentCommunity\App\Models\Comment` | The comment, with the decremented count already saved. |
+| 1 | `$comment` | `\FluentCommunity\App\Models\Comment` | The comment, with the lower count already saved. |
 | 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post the comment belongs to. |
 
 ### Call Sites
@@ -501,8 +540,11 @@ Only fires when a row was actually deleted, so a stray un-like is silent. The re
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/comment/react_removed', function ($comment, $feed) {
+    // Your code here, with $comment and $feed...
 }, 10, 2);
 ```
 
@@ -517,14 +559,14 @@ add_action('fluent_community/comment/react_removed', function ($comment, $feed) 
 - **Call sites:** 1
 - **When it fires:** Fires after a comment is changed through the moderator patch endpoint.
 
-A different event from `fluent_community/comment_updated`, which covers author edits to the body. This one only ever runs for the pin toggle: the patch endpoint accepts `is_sticky` alone, requires moderator or admin rights, and refuses to pin a reply. Pinning a comment un-pins every other comment on the post first, and those bulk un-pins do not fire the hook.
+It is a different event from `fluent_community/comment_updated`, which covers an author's edits to the body. This one runs only for the pin toggle. The patch endpoint accepts only `is_sticky`, needs moderator or admin rights, and refuses to pin a reply. Pinning a comment first unpins every other comment on the post. Those bulk unpins do not fire the hook.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$comment` | `\FluentCommunity\App\Models\Comment` | The comment after saving. |
-| 2 | `$dirty` | `array` | The changed attributes as returned by `getDirty()`; in practice just `is_sticky`. |
+| 2 | `$dirty` | `array` | The changed attributes as `getDirty()` returned them; in practice only `is_sticky`. |
 
 ### Call Sites
 
@@ -534,8 +576,11 @@ A different event from `fluent_community/comment_updated`, which covers author e
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/comment/updated', function ($comment, $dirty) {
+    // Your code here, with $comment and $dirty...
 }, 10, 2);
 ```
 
@@ -548,9 +593,9 @@ add_action('fluent_community/comment/updated', function ($comment, $dirty) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Fires after the post author has been notified about a new comment.
+- **When it fires:** Fires after the post author gets a notification about a new comment.
 
-Takes a single associative array rather than positional arguments — the shape is shared by all four `notification/comment/*` hooks, and `key` repeats the hook name so one callback can serve several. Skipped when the commenter is the author, and skipped when the author was @-mentioned, in which case `fluent_community/notification/comment/notifed_to_mentions` covers them instead. `created` distinguishes a new notification row from an existing one that was updated and marked unread again. The bundled push notification module listens here.
+It passes one associative array, not separate arguments. All four `notification/comment/*` hooks share this shape. `key` repeats the hook name, so one callback can serve several hooks. It does not fire when the commenter is the author. It also does not fire when the comment @-mentions the author; `fluent_community/notification/comment/notifed_to_mentions` covers them instead. `created` is true for a new notification row. It is false when an existing row was updated and marked unread again. The bundled push notification module listens here.
 
 ### Parameters
 
@@ -567,8 +612,11 @@ Takes a single associative array rather than positional arguments — the shape 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/notification/comment/notifed_to_author', function ($eventData) {
+    // Your code here, with $eventData...
 }, 10, 1);
 ```
 
@@ -581,9 +629,9 @@ add_action('fluent_community/notification/comment/notifed_to_author', function (
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires after the users @-mentioned in a comment have been notified.
+- **When it fires:** Fires after the users @-mentioned in a comment get a notification.
 
-Runs for both top-level comments and replies, and always creates a fresh notification rather than updating an existing one, so there is no `created` key in the payload. It runs before the author and thread notifications, and mentioned users are then subtracted from those recipient lists, so a mentioned reader gets exactly one notification.
+It runs for top-level comments and for replies. It always creates a new notification and never updates an old one, so the payload has no `created` key. It runs after the author notification and before the thread and other-participant notifications. The author step skips a mentioned author, and the other lists remove mentioned users. So a mentioned reader gets exactly one notification.
 
 ### Parameters
 
@@ -599,8 +647,11 @@ Runs for both top-level comments and replies, and always creates a fresh notific
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/notification/comment/notifed_to_mentions', function ($eventData) {
+    // Your code here, with $eventData...
 }, 10, 1);
 ```
 
@@ -613,9 +664,9 @@ add_action('fluent_community/notification/comment/notifed_to_mentions', function
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires after other participants on a post have been notified about a new top-level comment.
+- **When it fires:** Fires after other participants on a post get a notification about a new top-level comment.
 
-The odd one out of the four. Its `notification` value is the raw attribute array used as a template, not a `Notification` model — a separate row is created per recipient — so code that reads `$notification->content` will fatal here. It only runs for top-level comments, never replies, and the bundled push notification module deliberately leaves it unsubscribed. `user_ids` merges freshly notified users with subscribers of pre-existing notifications that were refreshed.
+This one differs from the other three. Its `notification` value is the raw attribute array used as a template, not a `Notification` model, because core creates a separate row for each recipient. So code that reads `$notification->content` fails here. It runs only for top-level comments, never for replies. `user_ids` combines newly notified users with subscribers of existing notifications that were updated. The bundled push notification module listens here too and handles the array form.
 
 ### Parameters
 
@@ -631,8 +682,11 @@ The odd one out of the four. Its `notification` value is the raw attribute array
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/notification/comment/notifed_to_other_users', function ($eventData) {
+    // Your code here, with $eventData...
 }, 10, 1);
 ```
 
@@ -645,9 +699,9 @@ add_action('fluent_community/notification/comment/notifed_to_other_users', funct
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Fires after participants in a reply thread have been notified of a new reply.
+- **When it fires:** Fires after participants in a reply thread get a notification about a new reply.
 
-Note the misspelling in the hook name; it is part of the public surface and is documented as written. Only reached for replies, that is comments with a `parent_id`. Two call sites: one updates an existing `child_comment_added` notification and re-marks it unread, the other creates a new one. Neither passes a `created` key, so compare `$notification->wasRecentlyCreated` if you need to tell them apart.
+The hook name has a spelling mistake. It is part of the public API, so this page uses the name as written. It runs only for replies, that is, comments with a `parent_id`. There are two call sites. One updates an existing `child_comment_added` notification and marks it unread again. The other creates a new one. Neither passes a `created` key. To tell them apart, check `$notification->wasRecentlyCreated`.
 
 ### Parameters
 
@@ -664,8 +718,11 @@ Note the misspelling in the hook name; it is part of the public surface and is d
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/notification/comment/notifed_to_thread_commetenter', function ($eventData) {
+    // Your code here, with $eventData...
 }, 10, 1);
 ```
 

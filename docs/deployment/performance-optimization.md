@@ -1,48 +1,62 @@
 ---
 title: Performance Optimization
-description: Operational tuning guidance for FluentCommunity production sites.
+description: Keep a busy FluentCommunity site fast with a server cron, an object cache, remote media storage and a lighter plugin load on portal API requests.
+outline: [2, 3]
 ---
 
 # Performance Optimization
 
-FluentCommunity already ships as a Vue SPA with custom tables and Action Scheduler-backed background work. The biggest gains usually come from the surrounding WordPress environment.
+FluentCommunity stores its data in its own `fcom_` tables, serves the portal as a single-page app, and sends slow work to Action Scheduler. Most speed problems on a busy site come from the WordPress setup around it. Make these changes first, in this order:
 
-## Start with the High-Impact Wins
+1. Run WP-Cron from a server cron job, so background jobs do not wait for traffic.
+2. Add a persistent object cache such as Redis.
+3. Move uploaded media to remote storage when members upload often.
+4. Keep the number of active plugins low.
 
-1. Use server cron for WP-Cron so scheduled emails, digests, and async jobs do not depend on traffic.
-2. Enable an object cache such as Redis.
-3. Offload user-uploaded media to remote storage if uploads are frequent.
-4. Keep the active plugin set on the portal lean.
+## Background Jobs
 
-## Understand the Scheduler Load
+FluentCommunity and Pro run this work in Action Scheduler:
 
-Core and Pro both schedule background work heavily:
+- New-post and comment notifications, and their emails
+- Email digests
+- Scheduled posts <span class="pro-badge">PRO</span>
+- Moderation and follower notifications <span class="pro-badge">PRO</span>
 
-- notification fan-out
-- daily digests
-- scheduled post publication
-- moderation and follower notifications
+When the queue falls behind, members see late notifications and emails first. The portal itself keeps working, so a stuck queue is easy to miss. Set up the server cron as shown on [Server Requirements](/deployment/server-requirements#background-jobs), and check **Tools > Scheduled Actions** for past-due actions in the `fluent-community` group.
 
-If Action Scheduler is lagging, users feel it as delayed notifications or slow admin tools long before the portal itself looks broken.
+FluentCommunity keeps the Action Scheduler tables small by itself. The daily job deletes completed and failed `fluent-community` actions older than 7 days, in batches of 500.
 
-## Media Offload
+## Object Cache
 
-Remote storage reduces I/O pressure on the main WordPress server and keeps the portal node focused on PHP, database, and API work.
+FluentCommunity caches settings and lookups with `wp_cache_set()` in the `fluent_community` group. Without a persistent object cache, that cache lasts for one request only. With Redis or Memcached, it lasts across requests.
 
-- [Cloud Storage Overview](/guides/cloud-storage/) <span class="pro-badge">PRO</span>
+Some caches work only with a persistent object cache:
 
-## Advanced: Trim Plugin Load for FluentCommunity REST Requests
+- Link previews (oEmbed) are cached for one day per URL. Without a persistent object cache, FluentCommunity fetches the preview again each time, so it does not fill `wp_options` with transients. The `fluent_community/oembed_cache_ttl` filter changes the time; return `0` to turn the cache off.
+- Insights report cards use the object cache, and fall back to transients without one.
 
-On plugin-heavy sites, a small MU plugin that narrows the loaded plugin set for `wp-json/fluent-community/v2` requests can help materially. This is an advanced technique and should be tested carefully because integrations that rely on normal plugin boot order can break.
+## Media Storage
+
+Remote storage moves upload traffic and disk use off the WordPress server. The server then handles only PHP, database and API work. See [Cloud Storage](/guides/cloud-storage/) <span class="pro-badge">PRO</span> to set it up.
+
+## Loading Fewer Plugins on Portal API Requests
+
+The portal loads its data from the REST API under `wp-json/fluent-community/v2`. WordPress loads every active plugin for each of these requests. On a site with many plugins, a must-use plugin can load only the plugins the portal needs for these requests.
+
+::: warning Test this on a staging site first
+A plugin left out of the list does not run on portal API requests. Integrations that hook into FluentCommunity from those plugins stop working there, with no error shown.
+:::
+
+Save this file as `wp-content/mu-plugins/fcom-rest-plugins.php`, and change the list to the plugins your portal uses:
 
 ```php
 <?php
 defined('ABSPATH') || exit;
 
 add_filter('option_active_plugins', function ($plugins) {
-    $requestUrl = $_SERVER['REQUEST_URI'] ?? '';
+    $requestUri = isset($_SERVER['REQUEST_URI']) ? (string) $_SERVER['REQUEST_URI'] : '';
 
-    if (strpos($requestUrl, 'wp-json/fluent-community/v2') === false) {
+    if (strpos($requestUri, '/wp-json/fluent-community/v2/') === false) {
         return $plugins;
     }
 
@@ -51,11 +65,10 @@ add_filter('option_active_plugins', function ($plugins) {
         'fluent-community-pro/fluent-community-pro.php',
         'fluent-smtp/fluent-smtp.php',
         'fluent-crm/fluent-crm.php',
-        'easy-code-manager/easy-code-manager.php',
     ];
 
-    return array_values(array_intersect($plugins, $allowList));
+    return array_values(array_intersect((array) $plugins, $allowList));
 });
 ```
 
-Use this only when you understand the dependencies of the features you expose through the portal and REST API.
+The filter changes only the plugin list WordPress loads for the request. It does not change the saved option. The check matches the default REST URL. It does not match sites with plain permalinks (`?rest_route=`), or sites that set another namespace with the `FLUENT_COMMUNITY_REST_NAMESPACE` constant.

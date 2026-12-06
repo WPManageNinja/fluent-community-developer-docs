@@ -41,7 +41,7 @@ description: "Members action hooks for FluentCommunity."
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Action Scheduler task that recalculates leaderboard points for a batch of members.
+- **When it fires:** Fires as an Action Scheduler task that recalculates leaderboard points for a batch of members.
 
 ::: info Scheduled job
 This action is not fired inline. It is registered as a recurring background job
@@ -49,7 +49,7 @@ and runs on a schedule, so the source below is where the job is *scheduled*, not
 where it fires. Hook it with `add_action()` as usual.
 :::
 
-Pro-only, part of the leaderboard module, and note the underscore-only naming — it does not use the `fluent_community/` prefix. The handler walks members in batches, storing its cursor in the `last_leaderboard_synced_user_id` option, and re-queues itself when it runs out of time, so it fires repeatedly for one logical sync. It takes no arguments. Each recalculation that changes a total fires `fluent_community/user_points_updated`.
+This hook is Pro only and belongs to the leaderboard module. Its name has no `fluent_community/` prefix. The handler also runs on `fluent_community_daily_jobs` and skips the run when today's sync is already done. It reads up to 100 members per batch and stores its cursor in the `last_leaderboard_synced_user_id` option. It keeps going for about 45 seconds of the request, then queues this action again. So one sync can fire the hook many times. The hook takes no arguments. Each recalculation that changes a member's total fires `fluent_community/user_points_updated`.
 
 ### Call Sites
 
@@ -59,8 +59,11 @@ Pro-only, part of the leaderboard module, and note the underscore-only naming �
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community_sync_user_points', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -73,9 +76,9 @@ add_action('fluent_community_sync_user_points', function () {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Fires after a batch of BuddyPress users has been migrated into FluentCommunity.
+- **When it fires:** Fires after a batch of BuddyPress users is migrated into FluentCommunity.
 
-Two call sites — the WP-CLI migrator and the admin migration screen — both firing once per batch rather than once per migration, and the controller loops until every user is done, so expect many invocations. The profiles have already been created by `BPMigratorHelper::syncUser()`. Pro uses it to carry BuddyPress follower relationships across.
+There are two call sites: the WP-CLI migrator and the admin migration screen. Both fire once per batch, not once per migration. The migration repeats batches until every user is done, so expect many calls. `BPMigratorHelper::syncUser()` has already created the profiles. Pro uses this action to copy BuddyPress follower relationships.
 
 ### Parameters
 
@@ -92,8 +95,11 @@ Two call sites — the WP-CLI migrator and the admin migration screen — both f
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/after_sync_bp_users', function ($users) {
+    // Your code here, with $users...
 }, 10, 1);
 ```
 
@@ -104,9 +110,9 @@ add_action('fluent_community/after_sync_bp_users', function ($users) {
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Fires just before a block is lifted.
+- **When it fires:** Fires just before a member lifts a block.
 
-The row still exists when callbacks run; the handler deletes it on the next line. Unblocking deletes the row outright rather than restoring it to level 1, so the previous follow relationship is not recovered and no follow action fires afterwards.
+The row still exists when callbacks run; the handler deletes it on the next line. Unblocking deletes the row. It does not restore it to level 1, so the old follow relationship is lost and no follow action fires afterwards.
 
 ### Parameters
 
@@ -123,8 +129,11 @@ The row still exists when callbacks run; the handler deletes it on the next line
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/before_unblocking_user', function ($follow, $xProfile) {
+    // Your code here, with $follow and $xProfile...
 }, 10, 2);
 ```
 
@@ -139,7 +148,7 @@ add_action('fluent_community/before_unblocking_user', function ($follow, $xProfi
 - **Call sites:** 2
 - **When it fires:** Fires just before a follow relationship is deleted.
 
-Fired from both the explicit POST /profile/{username}/unfollow endpoint and the toggle-follow endpoint when the toggle resolves to "unfollow". The row still exists when callbacks run — this is the last chance to read it, since the handler calls $follow->delete() on the next line. There is no matching "after" action.
+Two endpoints fire it: `POST /profile/{username}/unfollow`, and `POST /profile/{userId}/toggle-follow` when the toggle means "unfollow". The row still exists when callbacks run. This is the last chance to read it, because the handler calls `$follow->delete()` on the next line. There is no matching "after" action.
 
 ### Parameters
 
@@ -157,8 +166,11 @@ Fired from both the explicit POST /profile/{username}/unfollow endpoint and the 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/before_unfollowing_user', function ($follow, $xProfile) {
+    // Your code here, with $follow and $xProfile...
 }, 10, 2);
 ```
 
@@ -173,7 +185,7 @@ add_action('fluent_community/before_unfollowing_user', function ($follow, $xProf
 - **Call sites:** 1
 - **When it fires:** Fires after one member blocks another.
 
-A block is stored as a Follow row with level 0, so this fires both when a brand new row is created and when an existing follow is demoted to a block. This is a member-to-member block, not a moderation action: the endpoint explicitly refuses when the target has community moderator access, and also refuses when the *caller* is a moderator.
+The plugin stores a block as a Follow row with level 0. The action fires when the handler creates a new row, and when it demotes an existing follow to a block. It also fires again when the row is already a block. This is a block between members, not a moderation action. The endpoint refuses when the target has community moderator access. It also refuses when the caller is a moderator.
 
 ### Parameters
 
@@ -190,8 +202,11 @@ A block is stored as a Follow row with level 0, so this fires both when a brand 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/blocked_user', function ($follow, $xProfile) {
+    // Your code here, with $follow and $xProfile...
 }, 10, 2);
 ```
 
@@ -204,15 +219,15 @@ add_action('fluent_community/blocked_user', function ($follow, $xProfile) {
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 2
-- **When it fires:** Fires immediately after one member starts following another.
+- **When it fires:** Fires right after one member starts following another.
 
-Fired from two call sites — the explicit POST /profile/{username}/follow endpoint and the POST /profile/{userId}/toggle-follow endpoint when the toggle resolves to "follow". The Follow row has already been inserted with its default level of 1, so a callback can read $follow->id. It does not fire when an existing block is lifted, and it never fires for self-follows or for a user who already has any Follow row (including a block, which is a Follow row at level 0).
+Two endpoints fire it: `POST /profile/{username}/follow`, and `POST /profile/{userId}/toggle-follow` when the toggle means "follow". The handler has already inserted the Follow row with its default level of 1, so a callback can read `$follow->id`. It does not fire when a block is lifted. It never fires for a self-follow. It also never fires when a Follow row already exists for the pair, and a block is such a row (level 0).
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$follow` | `\FluentCommunityPro\App\Models\Follow` | The newly created follow row (follower_id, followed_id, level). |
+| 1 | `$follow` | `\FluentCommunityPro\App\Models\Follow` | The newly created follow row (`follower_id`, `followed_id`, `level`). |
 | 2 | `$xProfile` | `\FluentCommunity\App\Models\XProfile` | Profile of the user being followed. |
 
 ### Call Sites
@@ -224,8 +239,11 @@ Fired from two call sites — the explicit POST /profile/{username}/follow endpo
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/followed_user', function ($follow, $xProfile) {
+    // Your code here, with $follow and $xProfile...
 }, 10, 2);
 ```
 
@@ -238,13 +256,13 @@ add_action('fluent_community/followed_user', function ($follow, $xProfile) {
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Fires after a user's community manager roles have been deleted.
+- **When it fires:** Fires after a user's community manager roles are deleted. Deprecated since 2.8.1.
 
 ::: warning Deprecated
 This hook is fired through `do_action_deprecated()` as of 2.8.1. Use `fluent_community/manager/after_remove` instead.
 :::
 
-The paired action for `manager/before_remove`. The segment is spelled `managed` rather than `manager`, which looks like a typo but is part of the public surface; the role row no longer exists by the time this runs.
+Pro fires it with `do_action_deprecated()`, so a callback triggers a deprecation notice. Use `fluent_community/manager/after_remove` instead. That action fires on the line before, with the same argument. Both run after the role row is deleted. This is the pair of `manager/before_remove`.
 
 ### Parameters
 
@@ -260,8 +278,11 @@ The paired action for `manager/before_remove`. The segment is spelled `managed` 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/managed/after_remove', function ($user) {
+    // Your code here, with $user...
 }, 10, 1);
 ```
 
@@ -274,15 +295,15 @@ add_action('fluent_community/managed/after_remove', function ($user) {
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Fires when a user is given community manager roles for the first time.
+- **When it fires:** Fires when a user gets community manager roles for the first time.
 
-Fires only on first assignment — updating an existing manager fires fluent_community/manager/updated instead. The roles array has already been normalised: "admin" collapses the list to just ["admin"], and course_creatror is dropped when course_admin is also present.
+It fires only on the first assignment. Updating an existing manager fires `fluent_community/manager/updated` instead. The roles array is already normalised. If it contains `admin`, the list becomes `["admin"]`. If it contains `course_admin`, the handler drops `course_creator`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$user` | `\FluentCommunity\App\Models\User` | The user, with community_role freshly loaded. |
+| 1 | `$user` | `\FluentCommunity\App\Models\User` | The user, with `community_role` freshly loaded. |
 | 2 | `$roles` | `array` | Normalised list of role slugs. |
 
 ### Call Sites
@@ -293,8 +314,11 @@ Fires only on first assignment — updating an existing manager fires fluent_com
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/manager/added', function ($user, $roles) {
+    // Your code here, with $user and $roles...
 }, 10, 2);
 ```
 
@@ -316,8 +340,11 @@ add_action('fluent_community/manager/added', function ($user, $roles) {
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/manager/after_remove', function ($user) {
+    // Your code here, with $user...
 }, 10, 1);
 ```
 
@@ -330,13 +357,13 @@ add_action('fluent_community/manager/after_remove', function ($user) {
 - **Call sites:** 1
 - **When it fires:** Fires just before a user's community manager roles are deleted.
 
-The community_role relation is still readable here, which is the only place to capture which roles are being taken away — the paired after-action runs once the row is gone. Note the after-action is named `managed/after_remove`, not `manager/after_remove`.
+The `community_role` relation is still readable here. This is the only place to see which roles the handler is removing. The paired after-action, `fluent_community/manager/after_remove`, runs once the row is gone. Pro also fires the deprecated name `fluent_community/managed/after_remove` right after it.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$user` | `\FluentCommunity\App\Models\User` | The manager being demoted, with community_role still loaded. |
+| 1 | `$user` | `\FluentCommunity\App\Models\User` | The manager being demoted, with `community_role` still loaded. |
 
 ### Call Sites
 
@@ -346,8 +373,11 @@ The community_role relation is still readable here, which is the only place to c
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/manager/before_remove', function ($user) {
+    // Your code here, with $user...
 }, 10, 1);
 ```
 
@@ -362,7 +392,7 @@ add_action('fluent_community/manager/before_remove', function ($user) {
 - **Call sites:** 1
 - **When it fires:** Fires when an existing community manager's roles change.
 
-Guarded by a value comparison, so re-saving the same set of roles fires nothing. The roles have already been normalised the same way as on add.
+A value comparison guards it, so saving the same set of roles again fires nothing. The roles are already normalised in the same way as on add.
 
 ### Parameters
 
@@ -379,8 +409,11 @@ Guarded by a value comparison, so re-saving the same set of roles fires nothing.
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/manager/updated', function ($user, $roles) {
+    // Your code here, with $user and $roles...
 }, 10, 2);
 ```
 
@@ -393,9 +426,9 @@ add_action('fluent_community/manager/updated', function ($user, $roles) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires once after an administrator's content purge of a member has finished.
+- **When it fires:** Fires once after a content purge of a member has finished.
 
-The member is already blocked, and every row of every requested kind is already deleted, so a listener cannot stop or alter anything — it exists to let a feature clean up what the purge does not know about. Pro uses it to remove that member's course reviews when posts were purged. The types it carries are the merged set for the purge, which may be wider than any single request asked for.
+Two flows start a purge. An administrator can ban a member and choose the content to delete; the member is blocked before the purge starts. When a WordPress user is deleted, core purges that user's posts. Large purges continue in Action Scheduler jobs, so the hook can fire in a later background request. It fires only after every row of every chosen type is deleted. A callback cannot stop or change the purge. Use it to clean up data that the purge does not know about. For example, Pro deletes the member's course reviews when posts were purged. The types are the merged set for the purge. A purge that was still running keeps its own types, so the set can be wider than one request asked for.
 
 ### Parameters
 
@@ -412,8 +445,11 @@ The member is already blocked, and every row of every requested kind is already 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/member/content_purged', function ($userId, $types) {
+    // Your code here, with $userId and $types...
 }, 10, 2);
 ```
 
@@ -426,16 +462,16 @@ add_action('fluent_community/member/content_purged', function ($userId, $types) 
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Carries a moderation flag from the admin quick actions to whatever stores it.
+- **When it fires:** Fires when an administrator sets or clears a member's moderation flag from the admin quick actions.
 
-Core fires this and stores nothing itself: Pro's moderation module is what writes the flag, and it only listens while content moderation is switched on. On a core-only site, or with that feature off, the request still reports success and the flag is simply never recorded. It fires after the profile has been saved and cannot veto anything.
+It fires only when the request contains `is_flagged`, and after the profile is saved. A callback cannot stop the update. Core stores nothing itself. Pro's moderation module writes the flag, and it listens only while content moderation is on. A flagged member's new posts and comments need approval. On a site without Pro, or with content moderation off, the request still reports success. The flag is never recorded.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$user` | `\\FluentCommunity\\App\\Models\\User` | The member being flagged or unflagged. |
-| 2 | `$isFlagged` | `bool` | True when the request asked for the flag, already resolved from the exact string `yes`. |
+| 2 | `$isFlagged` | `bool` | `true` when the request asked for the flag. Core sets it from the exact string `yes`. |
 
 ### Call Sites
 
@@ -445,8 +481,11 @@ Core fires this and stores nothing itself: Pro's moderation module is what write
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/member/update_flag', function ($user, $isFlagged) {
+    // Your code here, with $user and $isFlagged...
 }, 10, 2);
 ```
 
@@ -457,16 +496,16 @@ add_action('fluent_community/member/update_flag', function ($user, $isFlagged) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Passes the members-directory query by reference before it is paginated.
+- **When it fires:** Passes a member query by reference before it runs.
 
-Fired with `do_action_ref_array()`, so take `&$query` and mutate it — a return value is ignored. It runs after sorting, search and status scoping, and immediately before `paginate()`. The mention-autocomplete branch of the same endpoint returns earlier and never reaches this hook, so anything you add here does not affect who can be @-mentioned.
+The plugin fires it with `do_action_ref_array()`. Take `&$query` and change it; any return value is ignored. In the members directory, it runs after sorting, search and status scoping, and right before `paginate()`. Global search fires it too, from `MemberSearchProvider`. There it runs before ordering and the offset and limit. `$requestData` then holds only `search` and `is_global_search` (true). The mention-autocomplete branch of the directory endpoint returns earlier and never reaches this hook. So a change here does not affect who can be @-mentioned.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$members` | `\FluentCommunity\Framework\Database\Orm\Builder` | The XProfile query, passed by reference. |
-| 2 | `$requestData` | `array` | The full request parameters. |
+| 2 | `$requestData` | `array` | The full request parameters. From global search, only `search` and `is_global_search`. |
 
 ### Call Sites
 
@@ -477,8 +516,11 @@ Fired with `do_action_ref_array()`, so take `&$query` and mutate it — a return
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/members_query_ref', function ($members, $requestData) {
+    // Your code here, with $members and $requestData...
 }, 10, 2);
 ```
 
@@ -491,9 +533,9 @@ add_action('fluent_community/members_query_ref', function ($members, $requestDat
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Adjusts the query behind the member suggestions shown while typing a mention.
+- **When it fires:** Fires with the query that finds member suggestions while someone types a mention.
 
-The query arrives by reference, just before the ten suggestions are fetched and after every access rule has been applied — the caller must be logged in, must belong to the space, and a member without wider privileges is already narrowed to people they share a space with. Those clauses are the access control for who may be mentioned, so removing them exposes members. Adding a limit here is pointless, because ten is applied immediately afterwards. This is deliberately separate from the general member listing hook, so an existing callback does not start reshaping mention suggestions.
+The query arrives by reference, just before the handler fetches ten suggestions. Every access rule is already applied at that point. The caller must be logged in. When the request names a space, the caller must belong to it, and the query is limited to that space's active members. Without a space, a caller who cannot view the members page only sees people who share a space with them. These clauses control who can be mentioned. If you remove them, you expose members. A limit you add here has no effect, because the handler applies a limit of ten right after. This hook is separate from the general member list hook on purpose. A callback written for the member list does not change mention suggestions.
 
 ### Parameters
 
@@ -501,7 +543,7 @@ The query arrives by reference, just before the ten suggestions are fetched and 
 | --- | --- | --- | --- |
 | 1 | `$query` | `\FluentCommunity\Framework\Database\Orm\Builder` | The profile query, by reference. |
 | 2 | `$requestData` | `array` | The request payload. |
-| 3 | `$space` | `\FluentCommunity\App\Models\BaseSpace&#124;null` | The space the mention is being made in. |
+| 3 | `$space` | `\FluentCommunity\App\Models\BaseSpace&#124;null` | The space the mention is made in, or `null` when the request names no space. |
 
 ### Call Sites
 
@@ -511,8 +553,11 @@ The query arrives by reference, just before the ten suggestions are fetched and 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/mention_members_query_ref', function ($query, $requestData, $space) {
+    // Your code here, with $query, $requestData and $space...
 }, 10, 3);
 ```
 
@@ -527,7 +572,7 @@ add_action('fluent_community/mention_members_query_ref', function ($query, $requ
 - **Call sites:** 1
 - **When it fires:** Fires when a member deactivates their community profile.
 
-Deactivation blanks `xprofile.status` to an empty string rather than setting a `deactivated` value, and stamps `_fcom_deactivated_at` on the WordPress user; the WordPress account itself is untouched. It requires either the `can_deactive_account` privacy setting or site-admin rights, and the profile is already saved by the time the hook runs. Reactivation fires `fluent_community/reactivate_account`.
+Deactivation sets `xprofile.status` to an empty string, not to a `deactivated` value. It also stores `_fcom_deactivated_at` on the WordPress user. The WordPress account itself does not change. It needs either the `can_deactive_account` privacy setting or site-admin rights. The profile is already saved when the hook runs. Reactivation fires `fluent_community/reactivate_account`.
 
 ### Parameters
 
@@ -543,8 +588,11 @@ Deactivation blanks `xprofile.status` to an empty string rather than setting a `
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/profile_deactivated', function ($xprofile) {
+    // Your code here, with $xprofile...
 }, 10, 1);
 ```
 
@@ -557,9 +605,9 @@ add_action('fluent_community/profile_deactivated', function ($xprofile) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires when a member reactivates their previously deactivated profile.
+- **When it fires:** Fires when a member reactivates a profile they deactivated.
 
-Reached through the portal action URL rather than the REST API, and only after a nonce check, a confirmed empty status, and the `can_deactive_account` privacy setting still being enabled — turn that setting off and deactivated members can no longer come back. The profile is already saved as `active`; the `_fcom_deactivated_at` user meta is deleted immediately after the hook, and the request then redirects to the portal home.
+The member reaches it through the portal action URL, not the REST API. It fires only when three checks pass: the nonce is valid, the status is empty, and the `can_deactive_account` privacy setting is still on. If you turn that setting off, deactivated members cannot come back. The profile is already saved as `active`. The handler deletes the `_fcom_deactivated_at` user meta right after the hook. The request then redirects to the portal home.
 
 ### Parameters
 
@@ -575,8 +623,11 @@ Reached through the portal action URL rather than the REST API, and only after a
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/reactivate_account', function ($xprofile) {
+    // Your code here, with $xprofile...
 }, 10, 1);
 ```
 
@@ -589,9 +640,9 @@ add_action('fluent_community/reactivate_account', function ($xprofile) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Adjusts the query behind a space's member list and its join requests.
+- **When it fires:** Fires with the query behind a space's member list or its join requests, before pagination.
 
-One hook name covers two different queries, and only one of them runs in a request: the pending join requests when the viewer may approve members and asked for that status, and the active member list otherwise. Tell them apart by the requested status, or a listener written for one will quietly reshape the other. The active branch sometimes joins the profile table, so qualify column names — an unqualified condition is ambiguous. It fires after the view-members permission check and immediately before pagination, so adding a limit fights the paginator. Shaping the output belongs in the matching response filter; this hook is for the query.
+One hook name covers two different queries, and only one runs in a request. The join request query runs when the viewer can approve members and asked for the `pending` status. The active member query runs in every other case. Check the requested status to tell them apart. Otherwise a callback written for one query also changes the other. The active member query sometimes joins the profile table for sorting. Qualify your column names, for example `fcom_space_user.user_id`, because an unqualified column can be ambiguous. The hook fires after the view-members permission check and just before pagination. A limit you add here conflicts with the paginator. To change the output, use the matching response filter. Use this hook for the query only.
 
 ### Parameters
 
@@ -599,7 +650,7 @@ One hook name covers two different queries, and only one of them runs in a reque
 | --- | --- | --- | --- |
 | 1 | `$query` | `\FluentCommunity\Framework\Database\Orm\Builder` | The membership query, by reference. |
 | 2 | `$requestData` | `array` | The request payload, including the requested status. |
-| 3 | `$space` | `\FluentCommunity\App\Models\Space` | The space being listed. |
+| 3 | `$space` | `\FluentCommunity\App\Models\Space` | The space whose members are listed. |
 
 ### Call Sites
 
@@ -610,8 +661,11 @@ One hook name covers two different queries, and only one of them runs in a reque
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/space_members_query_ref', function ($query, $requestData, $space) {
+    // Your code here, with $query, $requestData and $space...
 }, 10, 3);
 ```
 
@@ -624,9 +678,9 @@ add_action('fluent_community/space_members_query_ref', function ($query, $reques
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 3
-- **When it fires:** A no-argument ping that a user did something worth refreshing their last-seen timestamp for.
+- **When it fires:** Fires with no arguments when the current user does something that should refresh their last-seen timestamp.
 
-Fired after a post or comment activity row is written, and on every portal ticker poll. It carries no payload — the handler resolves the current profile itself, and debounces so `last_activity` is written at most once every five minutes. Do not treat it as a content event; use the specific content hooks for that.
+It fires after a post or comment activity row is written, and on every portal ticker poll. It carries no payload. The handler finds the current profile itself. It debounces the write, so `last_activity` changes at most once every five minutes by default (see `fluent_community/track_activity_throttle_seconds`). Do not use it as a content event; use the specific content hooks for that.
 
 ### Call Sites
 
@@ -638,8 +692,11 @@ Fired after a post or comment activity row is written, and on every portal ticke
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/track_activity', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -652,9 +709,9 @@ add_action('fluent_community/track_activity', function () {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Delivers the set of social link providers an administrator has enabled.
+- **When it fires:** Fires with the social link providers that an administrator has enabled.
 
-The free plugin does not persist this itself — the endpoint validates the submitted keys against the known providers, fires the hook and returns a success message, and it is Pro that writes the `enabled_profile_link_keys` option from a callback. Without Pro the setting appears to save but has no effect. The payload is a re-indexed list of provider keys, not a map.
+The free plugin does not save this setting itself. The endpoint checks the submitted keys against the known providers, fires the hook and returns a success message. Pro saves the `enabled_profile_link_keys` option from a callback. Without Pro, the setting seems to save but has no effect. The payload is a list of provider keys, not a map. The keys that pass the check keep their original array indexes.
 
 ### Parameters
 
@@ -670,8 +727,11 @@ The free plugin does not persist this itself — the endpoint validates the subm
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/update_profile_link_providers', function ($config) {
+    // Your code here, with $config...
 }, 10, 1);
 ```
 
@@ -686,14 +746,14 @@ add_action('fluent_community/update_profile_link_providers', function ($config) 
 - **Call sites:** 1
 - **When it fires:** Fires when a member's point total moves them into a higher leaderboard level.
 
-Fires only on a genuine level change, not on every point change: the handler first checks that the new total exceeds the old level's ceiling and then that the level slug actually differs. Because it hangs off fluent_community/user_points_updated it can fire from the hourly point recalculation or the daily sync job, not only from live activity. It is one-directional — there is no downgrade action. Requires the leader_board_module feature to be enabled; FluentCRM automations use it as a trigger.
+It fires only on a real level change, not on every point change. The handler first checks that the new total is above the old level's `max_points`. It then checks that the level slug is different. It listens to `fluent_community/user_points_updated`. So it can fire from any point recalculation, such as the hourly renewal or the daily sync job, not only from live activity. It works in one direction only; there is no downgrade action. It needs the `leader_board_module` feature. FluentCRM automations use it as a trigger.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$xprofile` | `\FluentCommunity\App\Models\XProfile` | The member who levelled up, with the new total_points already saved. |
-| 2 | `$newLevel` | `array` | The new level — title, tagline, slug, level, min_points, max_points. |
+| 1 | `$xprofile` | `\FluentCommunity\App\Models\XProfile` | The member who levelled up, with the new `total_points` already saved. |
+| 2 | `$newLevel` | `array` | The new level: `title`, `tagline`, `slug`, `level`, `min_points`, `max_points`. |
 | 3 | `$oldLevel` | `array` | The previous level, same shape. |
 
 ### Call Sites
@@ -704,8 +764,11 @@ Fires only on a genuine level change, not on every point change: the handler fir
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/user_level_upgraded', function ($xprofile, $newLevel, $oldLevel) {
+    // Your code here, with $xprofile, $newLevel and $oldLevel...
 }, 10, 3);
 ```
 
@@ -720,7 +783,7 @@ add_action('fluent_community/user_level_upgraded', function ($xprofile, $newLeve
 - **Call sites:** 3
 - **When it fires:** Fires after a member's total leaderboard points are recalculated to a different value.
 
-Points are recalculated lazily and cached for an hour per user, so this fires at most once an hour per member under normal traffic, and not at all when the recalculated total matches the stored one. The profile is already saved with the new total; `$oldPoints` is the only way to see the delta. Pro's leaderboard listens here to detect level changes.
+There are three call sites. `LeaderBoardHelper::maybeRenewPoints()` caches the result for an hour per user. It fires there at most once an hour per member, on any change up or down. The leaderboard listing and the WP-CLI command `recalculate_user_points` fire it only when the new total is higher than the stored one. The profile is already saved with the new total. `$oldPoints` is the only way to see the change. Pro's leaderboard listens here to detect level changes.
 
 ### Parameters
 
@@ -739,8 +802,11 @@ Points are recalculated lazily and cached for an hour per user, so this fires at
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/user_points_updated', function ($xprofile, $oldPoints) {
+    // Your code here, with $xprofile and $oldPoints...
 }, 10, 2);
 ```
 

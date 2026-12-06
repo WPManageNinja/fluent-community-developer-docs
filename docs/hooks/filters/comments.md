@@ -35,7 +35,7 @@ description: "Comments filter hooks for FluentCommunity."
 - **Call sites:** 1
 - **When it fires:** Filters the single-comment response.
 
-Serves the endpoint the portal calls when deep-linking to a comment and when opening one for editing. With `context=edit` the payload has been reshaped first: `meta` is unset and any attached images are lifted onto a `media_images` property, or a non-uploader preview is put back under `meta.media_preview`. Access is verified against the parent post before the filter runs.
+The portal calls this endpoint when it links straight to a comment and when it opens a comment for editing. With `context=edit`, the controller changes the payload first. It removes `meta` and moves any attached images to a `media_images` property. If the comment has a preview not from the uploader, the controller puts it back under `meta.media_preview`. The controller checks access against the parent post before the filter runs.
 
 ### Parameters
 
@@ -54,8 +54,11 @@ Serves the endpoint the portal calls when deep-linking to a comment and when ope
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/comment_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -69,9 +72,9 @@ add_filter('fluent_community/comment_api_response', function ($data, $requestDat
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the comment sort options a space administrator can choose from as that space's default.
+- **When it fires:** Filters the comment sort options that a space admin can choose as the space default.
 
-Defaults to `oldest` (labelled "Earliest"), `latest`, `popular` and `most_replied`. It reaches the portal as `comment_order_by_options`, and the only consumer is the space settings form. The reader-facing sort dropdown is hard-coded in the Vue components and the sorting itself is done client-side, so adding a key here makes it selectable as a space default but nothing will know how to apply it. Removing keys is the safe direction. `$context` is `comment` at the only current call site.
+The defaults are `oldest` (labelled "Earliest"), `latest`, `popular` and `most_replied`. The list reaches the portal as `comment_order_by_options`, and only the space settings form uses it. The sort dropdown that readers see is fixed in the Vue components, and the client does the sorting. So a key you add here becomes a valid space default, but no code knows how to apply it. Removing keys is safe. `$context` is `comment` at the only current call site.
 
 ### Parameters
 
@@ -80,7 +83,7 @@ Defaults to `oldest` (labelled "Earliest"), `latest`, `popular` and `most_replie
 | 1 | `$options` | `array` | Sort keys mapped to translated labels. |
 | 2 | `$context` | `string` | The list being sorted; `comment` today. |
 
-**Return:** `array` — an associative map of sort key to label, preserving order.
+**Return:** `array`: a map of sort key to label, in display order.
 
 ### Call Sites
 
@@ -90,8 +93,11 @@ Defaults to `oldest` (labelled "Earliest"), `latest`, `popular` and `most_replie
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/comment_order_options', function ($options, $context) {
+    // Change $options here, using the other arguments if needed...
     return $options;
 }, 10, 2);
 ```
@@ -105,9 +111,9 @@ add_filter('fluent_community/comment_order_options', function ($options, $contex
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the attributes a new comment is about to be created from.
+- **When it fires:** Filters the attributes that a new comment is created from.
 
-The pre-save hook for comments, applied immediately after the read-only `fluent_community/before_comment_create` action. Setting `status` to something other than `published` here diverts the request into the held-comment branch — that is how Pro's moderation holds a comment back. There is no `WP_Error` contract: unlike the post-side filters, whatever you return is passed straight to `Comment::create()`, so throw if you need to abort.
+It is the filter that runs before a comment is saved. It runs right after the read-only `fluent_community/before_comment_create` action. Set `status` to a value other than `published` to send the comment to the held-comment branch. Pro's moderation holds comments this way. There is no `WP_Error` rule, unlike the post filters. The controller passes what you return straight to `Comment::create()`, so throw if you need to stop.
 
 ### Parameters
 
@@ -116,7 +122,7 @@ The pre-save hook for comments, applied immediately after the read-only `fluent_
 | 1 | `$commentData` | `array` | The attributes to create the comment with: `post_id`, `message`, `message_rendered`, `parent_id`, `is_admin`, `meta`, `status`. |
 | 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post being commented on. |
 
-**Return:** `array` — the attribute map. It is not validated, so unknown keys will reach the model.
+**Return:** `array`: the attribute map. Core does not validate it, so unknown keys reach the model.
 
 ### Call Sites
 
@@ -126,8 +132,11 @@ The pre-save hook for comments, applied immediately after the read-only `fluent_
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/comment/comment_data', function ($commentData, $feed) {
+    // Change $commentData here, using the other arguments if needed...
     return $commentData;
 }, 10, 2);
 ```
@@ -143,14 +152,14 @@ add_filter('fluent_community/comment/comment_data', function ($commentData, $fee
 - **Call sites:** 1
 - **When it fires:** Filters the response returned when a new comment is not published.
 
-Only applied on the held-for-moderation branch. The success path returns its payload without any filter at all, so this is not a general "comment created" response hook — it exists so Pro can explain to the author why their comment is pending. The `comment` value is the raw model with its relations loaded.
+The controller applies it only on the held-for-moderation branch. The success path returns its payload with no filter. So this is not a general response filter for new comments. It exists so Pro can tell the author why the comment is pending. The `comment` value is the raw model with its relations loaded.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$response` | `array` | Response payload: `comment` and `message`. |
-| 2 | `$comment` | `\FluentCommunity\App\Models\Comment` | The stored comment, in its non-published status. |
+| 2 | `$comment` | `\FluentCommunity\App\Models\Comment` | The stored comment, with its status that is not published. |
 
 **Return:** The response payload array.
 
@@ -162,8 +171,11 @@ Only applied on the held-for-moderation branch. The success path returns its pay
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/comment/new_comment_response', function ($response, $comment) {
+    // Change $response here, using the other arguments if needed...
     return $response;
 }, 10, 2);
 ```
@@ -179,7 +191,7 @@ add_filter('fluent_community/comment/new_comment_response', function ($response,
 - **Call sites:** 1
 - **When it fires:** Filters the response of the comment patch endpoint.
 
-The patch endpoint handles the pin toggle only and is restricted to moderators and admins. The filter is applied whether or not anything changed, and receives four arguments — note that the request data is last, not second as in most response filters.
+The patch endpoint handles only the pin toggle, and only moderators and admins may call it. The controller applies the filter whether or not anything changed. It passes four arguments. The request data is last, not second as in most response filters.
 
 ### Parameters
 
@@ -200,8 +212,11 @@ The patch endpoint handles the pin toggle only and is restricted to moderators a
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/comment/patch_comment_response', function ($response, $comment, $feed, $requestData) {
+    // Change $response here, using the other arguments if needed...
     return $response;
 }, 10, 4);
 ```
@@ -215,9 +230,9 @@ add_filter('fluent_community/comment/patch_comment_response', function ($respons
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the attributes an edited comment is about to be saved with.
+- **When it fires:** Filters the attributes that an edited comment is about to be saved with.
 
-The update-side twin of `fluent_community/comment/comment_data`, with two extra arguments. What you return is filled onto the model and determines the dirty check, so returning the attributes unchanged makes the edit a silent no-op that fires neither `fluent_community/comment_updated` nor its type-scoped twin. Pro uses it to re-flag an edited comment.
+It is the update-side partner of `fluent_community/comment/comment_data`, with two more arguments. The controller fills what you return onto the model, and the changed-attributes check uses the result. If the returned attributes match the stored comment, nothing is saved. Then neither `fluent_community/comment_updated` nor its post-type version fires. Pro uses this filter to flag an edited comment again.
 
 ### Parameters
 
@@ -225,10 +240,10 @@ The update-side twin of `fluent_community/comment/comment_data`, with two extra 
 | --- | --- | --- | --- |
 | 1 | `$commentData` | `array` | The attributes for the edit. |
 | 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post the comment belongs to. |
-| 3 | `$requestData` | `array` | The full request payload; carries `is_admin`. |
-| 4 | `$comment` | `\FluentCommunity\App\Models\Comment` | The comment as currently stored. |
+| 3 | `$requestData` | `array` | The full request payload. It holds `is_admin`. |
+| 4 | `$comment` | `\FluentCommunity\App\Models\Comment` | The comment as it is stored now. |
 
-**Return:** `array` — the attribute map.
+**Return:** `array`: the attribute map.
 
 ### Call Sites
 
@@ -238,8 +253,11 @@ The update-side twin of `fluent_community/comment/comment_data`, with two extra 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/comment/update_comment_data', function ($commentData, $feed, $requestData, $comment) {
+    // Change $commentData here, using the other arguments if needed...
     return $commentData;
 }, 10, 4);
 ```
@@ -255,7 +273,7 @@ add_filter('fluent_community/comment/update_comment_data', function ($commentDat
 - **Call sites:** 1
 - **When it fires:** Filters the comment listing response for one post.
 
-The endpoint returns every comment on the post in one go — there is no paging, and sorting is done client side — so on a busy thread the payload can be large. Replies are flat in the list, distinguished by `parent_id`. When `fluent_community/can_view_comments_{type}` denies access the endpoint returns an empty list early and this filter never runs.
+The endpoint returns every comment on the post at once. There is no paging, and the client does the sorting, so the payload can be large on a busy thread. Replies sit in the same flat list and have a `parent_id`. The endpoint returns an empty list early, without this filter, in two cases. One is a locked course lesson. The other is when `fluent_community/can_view_comments_{type}` hides the comments.
 
 ### Parameters
 
@@ -274,8 +292,11 @@ The endpoint returns every comment on the post in one go — there is no paging,
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/comments_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -289,15 +310,15 @@ add_filter('fluent_community/comments_api_response', function ($data, $requestDa
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the comment collection for a post before the viewer's likes are marked on it.
+- **When it fires:** Filters a post's comment collection before the viewer's likes are marked on it.
 
-Receives an Eloquent collection of `Comment` models, not an array and not a response payload — return a collection or the `each()` call that follows will fail. It runs after moderation-status scoping and after inactive-profile comments have been excluded, which makes it the right place to drop or reorder comments; `fluent_community/comments_api_response` is the place to reshape the response.
+It receives a collection of `Comment` models, not an array and not a response payload. Return a collection, or the `each()` call that follows fails. It runs after moderation-status scoping and after comments from inactive profiles are removed. So it is the right place to drop or reorder comments. Use `fluent_community/comments_api_response` to change the response shape.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$comments` | `\FluentCommunity\Framework\Database\Orm\Collection` | The post's comments, with `xprofile` eager-loaded. |
+| 1 | `$comments` | `\FluentCommunity\Framework\Database\Orm\Collection` | The post's comments, with `xprofile` loaded. |
 | 2 | `$requestData` | `array` | The full request parameters. |
 
 **Return:** The comment collection.
@@ -310,8 +331,11 @@ Receives an Eloquent collection of `Comment` models, not an array and not a resp
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/comments_query_response', function ($comments, $requestData) {
+    // Change $comments here, using the other arguments if needed...
     return $comments;
 }, 10, 2);
 ```
@@ -325,9 +349,9 @@ add_filter('fluent_community/comments_query_response', function ($comments, $req
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters whether the identical-comment guard is skipped for this submission.
+- **When it fires:** Filters whether the duplicate-comment check is skipped for this submission.
 
-By default a comment whose body exactly matches an earlier comment by the same user on the same post is rejected with "No duplicate comment please!". The check only runs when the comment has text, so image-only replies bypass it regardless. Return `true` to skip it — useful for short affirmations such as "thanks" in busy spaces.
+By default, the controller rejects a comment with "No duplicate comment please!" when its body matches an earlier comment by the same user on the same post. The check runs only when the comment has text, so image-only replies always skip it. Return `true` to skip it. This helps with short replies such as "thanks" in busy spaces.
 
 ### Parameters
 
@@ -337,7 +361,7 @@ By default a comment whose body exactly matches an earlier comment by the same u
 | 2 | `$userId` | `int` | The commenting user's ID. |
 | 3 | `$feedId` | `int` | The post being commented on. |
 
-**Return:** `bool` — `true` to allow the duplicate through.
+**Return:** `bool`: `true` to allow the duplicate.
 
 ### Call Sites
 
@@ -347,8 +371,11 @@ By default a comment whose body exactly matches an earlier comment by the same u
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/disable_duplicate_comment_check', function ($skipCheck, $userId, $feedId) {
+    // Change $skipCheck here, using the other arguments if needed...
     return $skipCheck;
 }, 10, 3);
 ```
@@ -362,18 +389,18 @@ add_filter('fluent_community/disable_duplicate_comment_check', function ($skipCh
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters whether users are barred from reacting to their own comments.
+- **When it fires:** Filters whether users are blocked from liking their own comments.
 
-The name reads as a switch that is on by default, but it is not: it defaults to `false`, meaning self-reacting is permitted. Return `true` to block it, at which point the API responds with an error. It applies to comment reactions only — reactions on the user's own posts are unaffected.
+The name suggests the block is on by default, but it is not. The default is `false`, so users may like their own comments. Return `true` to block it; the API then returns an error. It applies to comment likes only. Likes on the user's own posts use `fluent_community/disable_self_post_react`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$disabled` | `bool` | Whether to reject the reaction. `false` by default, so self-reacting is allowed. |
-| 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post the comment belongs to, so the rule can be scoped per space. |
+| 1 | `$disabled` | `bool` | Whether to reject the like. `false` by default, so users may like their own comments. |
+| 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post the comment belongs to, so the rule can depend on the space. |
 
-**Return:** `bool` — `true` to reject a reaction on the user's own comment.
+**Return:** `bool`: `true` to reject a like on the user's own comment.
 
 ### Call Sites
 
@@ -383,8 +410,11 @@ The name reads as a switch that is on by default, but it is not: it defaults to 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/disable_self_comment_react', function ($disabled, $feed) {
+    // Change $disabled here, using the other arguments if needed...
     return $disabled;
 }, 10, 2);
 ```
@@ -398,15 +428,15 @@ add_filter('fluent_community/disable_self_comment_react', function ($disabled, $
 - **Call sites:** 1
 - **When it fires:** Filters the maximum number of characters allowed in a comment or reply.
 
-Defaults to 10000 and, like the post limit, is measured with `strlen()` on the Markdown source, so it is a byte count. Exceeding it throws a 422 before the comment is stored. It applies to both new comments and edits, since both run through the same validation routine.
+The default is 10000. Like the post limit, core measures it with `mb_strlen()` on the Markdown source, so it counts characters. A longer comment throws a 422 error before it is stored. It applies to new comments and to edits, because both use the same validation routine.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$maxLength` | `int` | The byte ceiling for a comment body, 10000 by default. |
+| 1 | `$maxLength` | `int` | The character limit for a comment body, 10000 by default. |
 
-**Return:** `int` — the maximum length.
+**Return:** `int`: the maximum length.
 
 ### Call Sites
 
@@ -416,8 +446,11 @@ Defaults to 10000 and, like the post limit, is measured with `strlen()` on the M
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/max_comment_char_length', function ($maxLength) {
+    // Change $maxLength here...
     return $maxLength;
 }, 10, 1);
 ```
@@ -440,8 +473,11 @@ add_filter('fluent_community/max_comment_char_length', function ($maxLength) {
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/opt_in_comment_types', function ($param1) {
+    // Change $param1 here...
     return $param1;
 }, 10, 1);
 ```
@@ -455,7 +491,7 @@ add_filter('fluent_community/opt_in_comment_types', function ($param1) {
 - **Call sites:** 1
 - **When it fires:** Filters the comment listing shown on a member profile.
 
-Scoped to comments on plain `text` posts the viewer may access, newest first, and paginated. The payload carries the paginator plus the profile itself. The parent posts of the listed comments have already been run through `FeedsHelper::transformFeedsCollection()`, so they are hydrated in place on each comment's `post` relation.
+The list holds the member's published comments, newest first, with paging. Posts in deleted spaces are left out. For other viewers, the list holds only comments on `text` posts that the viewer may read and whose author is active. The profile owner and community moderators see comments on all post types, lessons included. The payload holds the paginator and the profile. The parent posts are already transformed by `FeedsHelper::transformFeedsCollection()`, in place on each comment's `post` relation.
 
 ### Parameters
 
@@ -474,8 +510,11 @@ Scoped to comments on plain `text` posts the viewer may access, newest first, an
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/profile_comments_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -491,7 +530,7 @@ add_filter('fluent_community/profile_comments_api_response', function ($data, $r
 - **Call sites:** 1
 - **When it fires:** Filters how many comments a member may post in a rolling one-minute window.
 
-Defaults to 5. The comparison is `count > limit` against comments created in the last 60 seconds, so the effective allowance is one more than the number returned — the default lets six through before the sixth attempt is refused. Site administrators are exempt before the filter is reached, and exceeding the limit throws rather than returning a structured error.
+The default is 5. The check is `count >= limit` over comments created in the last 60 seconds. So the default lets five comments through and refuses the sixth. Site admins are exempt before the filter runs. When the limit is reached, the callback throws; it does not return a structured error.
 
 ### Parameters
 
@@ -499,7 +538,7 @@ Defaults to 5. The comparison is `count > limit` against comments created in the
 | --- | --- | --- | --- |
 | 1 | `$limitPerMinute` | `int` | Comments allowed per rolling minute, 5 by default. |
 
-**Return:** `int` — the limit. A very large value effectively disables comment rate limiting.
+**Return:** `int`: the limit. A very large value turns comment rate limiting off in practice.
 
 ### Call Sites
 
@@ -509,8 +548,11 @@ Defaults to 5. The comparison is `count > limit` against comments created in the
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/rate_limit/comments_per_minute', function ($limitPerMinute) {
+    // Change $limitPerMinute here...
     return $limitPerMinute;
 }, 10, 1);
 ```

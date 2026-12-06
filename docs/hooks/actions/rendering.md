@@ -65,9 +65,9 @@ description: "Rendering action hooks for FluentCommunity."
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Prints inside the header's left group, immediately after the logo link.
+- **When it fires:** Prints inside the header's left group, right after the logo link.
 
-The closing counterpart of `fluent_community/before_header_logo`, in the same `.top_menu_left` container and with the same argument. Nothing in core or Pro listens, so it is a clean slot for a badge or a secondary brand mark.
+It pairs with `fluent_community/before_header_logo`. Both run in the same `.top_menu_left` container and receive the same argument. Nothing in core or Pro listens, so you can use it for a badge or a second brand mark.
 
 ### Parameters
 
@@ -83,8 +83,11 @@ The closing counterpart of `fluent_community/before_header_logo`, in the same `.
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/after_header_logo', function ($auth) {
+    // Your code here, with $auth...
 }, 10, 1);
 ```
 
@@ -99,7 +102,7 @@ add_action('fluent_community/after_header_logo', function ($auth) {
 - **Call sites:** 1
 - **When it fires:** Prints in the centre group of the header, after the main navigation list.
 
-Unlike the logo hooks this one receives the render context rather than the profile. Core prints the "Portal Settings" heading here on admin routes, replacing the main menu that the same code path empties through `fluent_community/header_vars`. The surrounding `<nav>` is only emitted when there are menu items, so on an empty menu your output is the sole content of the centre group.
+The logo hooks receive the profile; this hook receives the render context. On admin routes, core prints the "Portal Settings" heading here. The same code empties the main menu through `fluent_community/header_vars`, so the heading replaces the menu. The template prints the `<nav>` only when there are menu items. With an empty menu, your output is the only content of the centre group.
 
 ### Parameters
 
@@ -115,8 +118,11 @@ Unlike the logo hooks this one receives the render context rather than the profi
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/after_header_menu', function ($context) {
+    // Your code here, with $context...
 }, 10, 1);
 ```
 
@@ -131,7 +137,7 @@ add_action('fluent_community/after_header_menu', function ($context) {
 - **Call sites:** 1
 - **When it fires:** Prints as the last item of the header's right-hand menu list, after the account menu or login button.
 
-Emit `<li>` elements. Beyond rendering, core treats this hook as an ordering probe: the sidebar footer checks `did_action()` on it to decide whether the header has already been drawn, and lays the sidebar out differently when it has not. Firing it manually will therefore change how the sidebar renders.
+Print `<li>` elements. Core also uses this hook to check the render order. The sidebar footer calls `did_action()` on it to see if the header has already rendered. If it has not, the sidebar uses a different layout. So if you fire this hook yourself, the sidebar renders differently.
 
 ### Parameters
 
@@ -147,8 +153,11 @@ Emit `<li>` elements. Beyond rendering, core treats this hook as an ordering pro
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/after_header_right_menu_items', function ($auth) {
+    // Your code here, with $auth...
 }, 10, 1);
 ```
 
@@ -163,7 +172,7 @@ add_action('fluent_community/after_header_right_menu_items', function ($auth) {
 - **Call sites:** 1
 - **When it fires:** Prints at the very bottom of the sidebar column, after the SPA mount point.
 
-Core attaches the sidebar footer here — the upgrade or wp-admin shortcut, the settings cog and the "Powered by" line — but only when the header has already rendered, which it detects with `did_action('fluent_community/after_header_right_menu_items')`. On a page where the header is suppressed, the core callback instead defers an admin cog into `fluent_community/before_header_menu_items` and prints nothing here. Also skipped for the `ajax` context.
+Core attaches the sidebar footer here. The footer holds the upgrade or wp-admin shortcut, the settings cog and the "Powered by" line. Core prints it only when the header has already rendered, which it checks with `did_action('fluent_community/after_header_right_menu_items')`. If the header has not rendered, the core callback prints nothing here. Instead, for site admins, it adds a settings cog to `fluent_community/before_header_menu_items`. The hook does not fire in the `ajax` context.
 
 ### Parameters
 
@@ -179,8 +188,11 @@ Core attaches the sidebar footer here — the upgrade or wp-admin shortcut, the 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/after_portal_sidebar', function ($context) {
+    // Your code here, with $context...
 }, 10, 1);
 ```
 
@@ -195,7 +207,7 @@ add_action('fluent_community/after_portal_sidebar', function ($context) {
 - **Call sites:** 1
 - **When it fires:** Prints at the bottom of the signup card, below the "Already have an account?" link.
 
-Fires from `app/Views/auth/user_invitation.php`, the template used for both plain signup and invitation-accepting signup, so it does not run on the login or password-reset forms. It takes no arguments and nothing in core or Pro listens.
+It fires from `app/Views/auth/user_invitation.php`. That template renders both plain signup and signup that accepts an invitation. The hook does not run on the login or password-reset forms. It takes no arguments, and nothing in core or Pro listens.
 
 ### Call Sites
 
@@ -205,8 +217,11 @@ Fires from `app/Views/auth/user_invitation.php`, the template used for both plai
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/after_registration_form', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -219,9 +234,9 @@ add_action('fluent_community/after_registration_form', function () {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Prints immediately after the `#fcom_sidebar_wrap` element closes, before the mobile menu mount point.
+- **When it fires:** Prints right after the `#fcom_sidebar_wrap` element closes, before the mobile menu mount point.
 
-The counterpart of `fluent_community/before_sidebar_wrap` and subject to the same `ajax` exclusion. Three things render in sequence at the foot of the sidebar: this hook, the empty `#fcom_menu_sidebar` div the SPA mounts into, and then `fluent_community/after_portal_sidebar`.
+It pairs with `fluent_community/before_sidebar_wrap` and is also skipped in the `ajax` context. Three things render in order at the foot of the sidebar. First this hook, then the empty `#fcom_menu_sidebar` div that the SPA mounts into, then `fluent_community/after_portal_sidebar`.
 
 ### Parameters
 
@@ -237,8 +252,11 @@ The counterpart of `fluent_community/before_sidebar_wrap` and subject to the sam
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/after_sidebar_wrap', function ($context) {
+    // Your code here, with $context...
 }, 10, 1);
 ```
 
@@ -253,13 +271,13 @@ add_action('fluent_community/after_sidebar_wrap', function ($context) {
 - **Call sites:** 3
 - **When it fires:** Prints above the heading of an auth form, with the form type as its argument.
 
-Three call sites, and their positions differ: on the signup template it fires as the first child of `#fcom_user_onboard_wrap`, above the header block; on the native login template likewise; on the FluentAuth login markup it fires inside `.fcom_onboard_header`, directly above the title. Core uses it to print the "X has invited you…" banner, registering a callback on the fly when an invitation is present, which means it can be attached after the page has already begun rendering.
+It has three call sites, and the position differs. On the signup template and the native login template, it fires as the first child of `#fcom_user_onboard_wrap`, above the header block. On the FluentAuth login markup, it fires inside `.fcom_onboard_header`, directly above the title. Core uses it to print the "X has invited you…" banner. Core adds that callback inside the form render method, and only when an invitation is present.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$formType` | `string` | `login` or `signup`. Note the invitation-accept and password-reset screens do not fire this hook. |
+| 1 | `$formType` | `string` | `login` or `signup`. The password-reset screen and the logged-in invitation-accept screen do not fire this hook. |
 
 ### Call Sites
 
@@ -271,8 +289,11 @@ Three call sites, and their positions differ: on the signup template it fires as
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/before_auth_form_header', function ($formType) {
+    // Your code here, with $formType...
 }, 10, 1);
 ```
 
@@ -287,7 +308,7 @@ add_action('fluent_community/before_auth_form_header', function ($formType) {
 - **Call sites:** 1
 - **When it fires:** Prints inside the header's left group, between the mobile menu button and the logo.
 
-Fires from `app/Views/portal/header.php`, so it applies to every surface that renders the standard header: the standalone portal, the two theme frame templates and the Gutenberg block. An empty `#fcom_before_logo` div sits just before it as a client-side mount point. Output is echoed raw into the markup — escape it yourself.
+It fires from `app/Views/portal/header.php`. So it runs on every surface that renders the standard header: the standalone portal, the two theme frame templates and the Gutenberg block. An empty `#fcom_before_logo` div sits just before it as a client-side mount point. Your output goes into the markup as is, so escape it yourself.
 
 ### Parameters
 
@@ -303,8 +324,11 @@ Fires from `app/Views/portal/header.php`, so it applies to every surface that re
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/before_header_logo', function ($auth) {
+    // Your code here, with $auth...
 }, 10, 1);
 ```
 
@@ -319,7 +343,7 @@ add_action('fluent_community/before_header_logo', function ($auth) {
 - **Call sites:** 1
 - **When it fires:** Prints in the header's right-hand menu list, between the notification bell and the account menu.
 
-The name suggests the main navigation, but this fires inside `ul.fcom_user_context_menu_items` on the right of the header — for the main menu use `fluent_community/after_header_menu`. It is the only header hook that receives the render context as a second argument. Core hangs the admin settings cog here on pages where the sidebar footer is not drawn.
+The name suggests the main navigation, but the hook fires inside `ul.fcom_user_context_menu_items` on the right of the header. For the main menu, use `fluent_community/after_header_menu`. It is the only header hook that receives the render context as a second argument. Core adds the admin settings cog here on pages where the sidebar footer is not drawn.
 
 ### Parameters
 
@@ -336,8 +360,11 @@ The name suggests the main navigation, but this fires inside `ul.fcom_user_conte
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/before_header_menu_items', function ($auth, $context) {
+    // Your code here, with $auth and $context...
 }, 10, 2);
 ```
 
@@ -352,7 +379,7 @@ add_action('fluent_community/before_header_menu_items', function ($auth, $contex
 - **Call sites:** 1
 - **When it fires:** Prints as the first item of the header's right-hand `ul.fcom_user_context_menu_items`.
 
-You are inside a `<ul>`, so emit complete `<li>` elements. It runs before the dark-mode toggle, the search placeholder and the notification bell. Core uses it for the "Customize Colors" entry shown to site administrators on admin routes.
+You are inside a `<ul>`, so print complete `<li>` elements. It runs before the search placeholder, the dark-mode toggle and the notification bell. On admin routes, core uses it to show the "Customize Colors" entry to site administrators.
 
 ### Parameters
 
@@ -368,8 +395,11 @@ You are inside a `<ul>`, so emit complete `<li>` elements. It runs before the da
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/before_header_right_menu_items', function ($auth) {
+    // Your code here, with $auth...
 }, 10, 1);
 ```
 
@@ -382,9 +412,9 @@ add_action('fluent_community/before_header_right_menu_items', function ($auth) {
 - **Type:** action
 - **Edition:** Core <span class="edition-note">(also fired by Pro)</span>
 - **Call sites:** 2
-- **When it fires:** Prints at the end of `<body>` on the standalone portal page, after the app wrapper and before the scripts.
+- **When it fires:** Prints after the portal app markup and before the scripts, at the end of `<body>` on the standalone portal page.
 
-The last hook that runs before the SPA bundle is emitted, which makes it the place for JavaScript the app must find already defined — core prints the `fluentComAdmin` and `fcom_portal_general` variable blocks here in headless mode, and Pro's emoji module preloads its data. It fires immediately before `fluent_community/portal_footer`; use that one instead for anything that should run after the bundle.
+It is the last hook before the SPA bundle is printed. Use it for JavaScript that the app expects to be defined already. In headless mode, core prints every `js_vars` entry here as a global variable, such as `fluentComAdmin` and `fcom_portal_general`. Pro's emoji module prints the CSS for its emoji sprite here. The hook fires right before `fluent_community/portal_footer`. Use that hook for anything that must run after the bundle. Pro's `ShortCodeHandler::renderApp()` also fires it, but nothing calls that method, so that call site is dead code.
 
 ### Call Sites
 
@@ -395,8 +425,11 @@ The last hook that runs before the SPA bundle is emitted, which makes it the pla
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/before_js_loaded', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -409,9 +442,9 @@ add_action('fluent_community/before_js_loaded', function () {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 4
-- **When it fires:** Prints inside the portal wrapper, immediately before the app markup.
+- **When it fires:** Prints inside the portal wrapper, right before the app markup.
 
-The one rendering hook shared by every portal surface: the standalone portal page, both WordPress frame templates, and the Gutenberg community block. Because it runs before the layout paints, it is the right place for pre-paint scripts — core uses it for the sidebar-collapse anti-flicker snippet.
+The standalone portal page, both WordPress frame templates and the Gutenberg community block all fire it. It runs before the layout paints, so it suits scripts that must run before paint. Core uses it for the sidebar-collapse anti-flicker snippet.
 
 ### Call Sites
 
@@ -424,8 +457,11 @@ The one rendering hook shared by every portal surface: the standalone portal pag
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/before_portal_dom', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -438,15 +474,15 @@ add_action('fluent_community/before_portal_dom', function () {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires in `PortalHandler::renderFullApp()` immediately before the portal page template is rendered.
+- **When it fires:** Fires in `PortalHandler::renderFullApp()` right before the portal page template renders.
 
-The last point before any markup is emitted: assets have been enqueued, dynamic meta data resolved and the collapsed-sidebar body class decided. `$data` is passed by value, so mutating it changes nothing — filter `fluent_community/portal_data_vars` if you need to alter the payload. Use it to register late output callbacks, which is what the colour customiser does.
+It is the last point before any markup is printed. At this point the assets are enqueued, the dynamic meta data is resolved and the collapsed-sidebar `html_class` is set. PHP passes `$data` by value, so changing it has no effect. To change the payload, filter `fluent_community/portal_data_vars`. Use this hook to register late output callbacks, as the colour customiser does.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | The full render payload: `title`, `css_files`, `js_files`, `js_vars`, `isHeadless`, `route_group`, `landing_route`. |
+| 1 | `$data` | `array` | The full render payload, including `title`, `css_files`, `js_files`, `js_vars`, `isHeadless`, `route_group` and `landing_route`. |
 
 ### Call Sites
 
@@ -456,8 +492,11 @@ The last point before any markup is emitted: assets have been enqueued, dynamic 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/before_portal_rendered', function ($data) {
+    // Your code here, with $data...
 }, 10, 1);
 ```
 
@@ -470,9 +509,9 @@ add_action('fluent_community/before_portal_rendered', function ($data) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Prints inside the signup card, above the registration form itself.
+- **When it fires:** Prints inside the signup card, above the registration form.
 
-Core renders the FluentAuth social login buttons here when FluentAuth is active. Note the mismatch at the call site: the core callback is declared with a `$frameData` parameter but `do_action()` is called with no arguments, so that parameter is always null — declare your own callback with none.
+When FluentAuth is active, core prints the FluentAuth social login buttons here. The call site and the core callback do not match. The core callback declares a `$frameData` parameter, but `do_action()` passes no arguments. WordPress then passes an empty string, so that parameter never holds frame data. Declare your callback with no parameters.
 
 ### Call Sites
 
@@ -482,8 +521,11 @@ Core renders the FluentAuth social login buttons here when FluentAuth is active.
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/before_registration_form', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -496,15 +538,15 @@ add_action('fluent_community/before_registration_form', function () {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Prints immediately before the `#fcom_sidebar_wrap` element in the portal sidebar.
+- **When it fires:** Prints right before the `#fcom_sidebar_wrap` element in the portal sidebar.
 
-Skipped entirely when the sidebar is being rendered for the AJAX refresh endpoint (`$context` of `ajax`), so anything printed here will be missing after a client-side sidebar reload. Pro's PWA module uses it as the `top` slot for install prompts. Echo directly.
+It does not fire when the sidebar renders for the AJAX refresh endpoint (`$context` of `ajax`). So anything printed here is missing after a client-side sidebar reload. Pro's PWA module uses it as the `top` slot for install prompts. Echo your output directly.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$context` | `string` | Render context: `headless`, `wp`, or `block_editor`. Never `ajax` — that context skips the hook. |
+| 1 | `$context` | `string` | Render context: `headless`, `wp`, or `block_editor`. It is never `ajax`, because that context skips the hook. |
 
 ### Call Sites
 
@@ -514,8 +556,11 @@ Skipped entirely when the sidebar is being rendered for the AJAX refresh endpoin
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/before_sidebar_wrap', function ($context) {
+    // Your code here, with $context...
 }, 10, 1);
 ```
 
@@ -530,7 +575,7 @@ add_action('fluent_community/before_sidebar_wrap', function ($context) {
 - **Call sites:** 1
 - **When it fires:** Prints after the editor mount point and before `</body>` in the lesson block editor document.
 
-Core attaches the entire WordPress footer sequence here — footer scripts, script modules, media templates and global styles — because `wp_footer()` is never called on this document. Register at a later priority if your output depends on those having run.
+This document never calls `wp_footer()`. So core attaches the whole WordPress footer sequence here: footer scripts, script modules, media templates and global styles. If your output depends on those, register at a later priority.
 
 ### Call Sites
 
@@ -540,8 +585,11 @@ Core attaches the entire WordPress footer sequence here — footer scripts, scri
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/block_editor_footer', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -556,7 +604,7 @@ add_action('fluent_community/block_editor_footer', function () {
 - **Call sites:** 1
 - **When it fires:** Prints as the last thing inside `<head>` of the standalone lesson block editor document.
 
-The lesson editor renders its own complete HTML document in an iframe rather than going through a theme, so `wp_head()` never runs on it; the WordPress head routines are dispatched from a private `fluent_block_editor/head` action just before this hook. Core uses it to link the editor stylesheets and inline the colour-scheme variables. The page only exists when the request carries `fluent_community_block_editor`.
+The lesson editor renders its own complete HTML document in an iframe, without a theme. So `wp_head()` never runs on it. Instead, a private `fluent_block_editor/head` action runs the WordPress head routines just before this hook. Core uses this hook to link the editor stylesheets and inline the colour-scheme variables. The page exists only when the request carries `fluent_community_block_editor`.
 
 ### Call Sites
 
@@ -566,8 +614,11 @@ The lesson editor renders its own complete HTML document in an iframe rather tha
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/block_editor_head', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -580,15 +631,15 @@ add_action('fluent_community/block_editor_head', function () {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 4
-- **When it fires:** Fires while the portal's shared stylesheet and script bundle are being enqueued.
+- **When it fires:** Fires when the portal's shared stylesheet and script bundle are enqueued.
 
-Core's own callback does the enqueueing, so this is the hook to attach dependent assets to rather than a notification that assets are already registered — register at a later priority if you need to depend on `fluent_community_global` or `portal_general`. `$useDefaultTheme` is false only for the Gutenberg block when the author opted out of the built-in theme, in which case `theme-default.css` is skipped.
+Core's own callback does the enqueueing. So this hook does not tell you that the assets are already registered; it is the place to attach dependent assets. If you depend on `fluent_community_global` or `portal_general`, register at a later priority. `$useDefaultTheme` is false only for the Gutenberg block when the author turns off the built-in theme. In that case core skips `theme-default.css`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$useDefaultTheme` | `bool` | Whether the bundled default theme stylesheet is being loaded alongside the global one. |
+| 1 | `$useDefaultTheme` | `bool` | Whether the bundled default theme stylesheet loads along with the global one. |
 
 ### Call Sites
 
@@ -601,8 +652,11 @@ Core's own callback does the enqueueing, so this is the hook to attach dependent
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/enqueue_global_assets', function ($useDefaultTheme) {
+    // Your code here, with $useDefaultTheme...
 }, 10, 1);
 ```
 
@@ -615,13 +669,13 @@ add_action('fluent_community/enqueue_global_assets', function ($useDefaultTheme)
 - **Call sites:** 1
 - **When it fires:** Prints on the auth page after the inline JavaScript variables and before the module script tags.
 
-The auth page ships no JavaScript variables of its own, so in practice the preceding `<script>` block is empty, and this is the last hook before the deferred module scripts. Nothing in core or Pro listens.
+The auth page has no JavaScript variables of its own, so the `<script>` block before this hook is empty. This is the last hook before the deferred module scripts. Nothing in core or Pro listens.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$scope` | `string` | The page scope; `user_registration` at the only live call site. |
+| 1 | `$scope` | `string` | The page scope. It is `user_registration` at the only live call site. |
 
 ### Call Sites
 
@@ -631,8 +685,11 @@ The auth page ships no JavaScript variables of its own, so in practice the prece
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/headless/before_js_loaded', function ($scope) {
+    // Your code here, with $scope...
 }, 10, 1);
 ```
 
@@ -647,13 +704,13 @@ add_action('fluent_community/headless/before_js_loaded', function ($scope) {
 - **Call sites:** 2
 - **When it fires:** Renders the body of the auth page, inside the `.fluent_com` wrapper.
 
-The whole login, signup, password-reset and invitation-acceptance UI is drawn from a single callback registered by `AuthModdule::viewAuthPage()`, which branches on the requested form. On the `signup` layout the wrapper sits in the right-hand column beside the branding panel; otherwise it is a plain full-width block. Adding your own callback appends below the form rather than replacing it — to replace it, return a non-empty string from `fluent_community/auth/pre_content` and print your own markup.
+One callback, registered by `AuthModdule::viewAuthPage()`, draws the whole login, signup, password-reset and invitation-acceptance UI. It branches on the requested form. The auth page always uses the `signup` layout, so the wrapper sits in the main column beside the branding panel. The banner `position` setting decides which side the panel is on. A callback you add at the default priority prints below the form; it does not replace it. To replace the form, return a non-empty string from `fluent_community/auth/pre_content` and print your own markup.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$scope` | `string` | The page scope; `user_registration` at the only live call site. |
+| 1 | `$scope` | `string` | The page scope. It is `user_registration` at the only live call site. |
 
 ### Call Sites
 
@@ -664,8 +721,11 @@ The whole login, signup, password-reset and invitation-acceptance UI is drawn fr
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/headless/content', function ($scope) {
+    // Your code here, with $scope...
 }, 10, 1);
 ```
 
@@ -680,13 +740,13 @@ add_action('fluent_community/headless/content', function ($scope) {
 - **Call sites:** 1
 - **When it fires:** Prints as the last thing before `</body>` on the auth page, after `wp_footer()`.
 
-Because the auth page sets `load_wp`, `wp_footer()` has already run when this fires — anything enqueued the normal way is on the page by now. Nothing in core or Pro listens.
+The auth page sets `load_wp`, so `wp_footer()` has already run when this fires. Anything enqueued the normal way is on the page by now. Nothing in core or Pro listens.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$scope` | `string` | The page scope; `user_registration` at the only live call site. |
+| 1 | `$scope` | `string` | The page scope. It is `user_registration` at the only live call site. |
 
 ### Call Sites
 
@@ -696,8 +756,11 @@ Because the auth page sets `load_wp`, `wp_footer()` has already run when this fi
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/headless/footer', function ($scope) {
+    // Your code here, with $scope...
 }, 10, 1);
 ```
 
@@ -712,13 +775,13 @@ add_action('fluent_community/headless/footer', function ($scope) {
 - **Call sites:** 1
 - **When it fires:** Prints as the last thing inside `<head>` of the auth page template, after the stylesheet links.
 
-Same scope caveat as `fluent_community/headless/head_early`: this is the auth page, not the portal. Use it for overrides that must beat the plugin stylesheets, and `head_early` for anything they should be able to override. `wp_head()` has already run on this template because the auth page sets `load_wp`.
+The scope note on `fluent_community/headless/head_early` applies here too: this is the auth page, not the portal. Use this hook for overrides that must win over the plugin stylesheets. Use `head_early` for anything those stylesheets should be able to override. `wp_head()` has already run on this template because the auth page sets `load_wp`. Pro's PWA module prints its head tags here.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$scope` | `string` | The page scope; `user_registration` at the only live call site. |
+| 1 | `$scope` | `string` | The page scope. It is `user_registration` at the only live call site. |
 
 ### Call Sites
 
@@ -728,8 +791,11 @@ Same scope caveat as `fluent_community/headless/head_early`: this is the auth pa
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/headless/head', function ($scope) {
+    // Your code here, with $scope...
 }, 10, 1);
 ```
 
@@ -744,13 +810,13 @@ add_action('fluent_community/headless/head', function ($scope) {
 - **Call sites:** 1
 - **When it fires:** Prints inside `<head>` of `headless_page.php`, before the stylesheets are linked.
 
-This template is not the portal. Despite the name, `app/Views/headless_page.php` is rendered from exactly one place — `AuthModdule::viewAuthPage()` — so every `fluent_community/headless/*` hook fires only on the FluentCommunity login, signup, reset-password and accept-invitation screens, and `$scope` is always `user_registration`. Core uses this hook for the canonical link and the auth banner colour variables. The portal's own head hook is `fluent_community/portal_head`.
+This template is not the portal. Despite the name, only one place renders `app/Views/headless_page.php`: `AuthModdule::viewAuthPage()`. So every `fluent_community/headless/*` hook fires only on the FluentCommunity login, signup, reset-password and accept-invitation screens. `$scope` is always `user_registration`. Core uses this hook for the robots `noindex` tag, the canonical link and the auth banner colour variables. The portal's own head hook is `fluent_community/portal_head`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$scope` | `string` | The page scope; `user_registration` at the only live call site. |
+| 1 | `$scope` | `string` | The page scope. It is `user_registration` at the only live call site. |
 
 ### Call Sites
 
@@ -760,8 +826,11 @@ This template is not the portal. Despite the name, `app/Views/headless_page.php`
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/headless/head_early', function ($scope) {
+    // Your code here, with $scope...
 }, 10, 1);
 ```
 
@@ -774,9 +843,9 @@ add_action('fluent_community/headless/head_early', function ($scope) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires on WordPress `init`, after the FluentCommunity application has been bootstrapped.
+- **When it fires:** Fires on WordPress `init`, after the FluentCommunity application has booted.
 
-Registered from inside the `fluent_community/portal_loaded` callback, so it always runs after every core and Pro module has had a chance to register. Use it for anything that must wait for `init` — rewrite rules, registered types, or code that needs the current user.
+Core registers its `init` callback in the `plugins_loaded` callback, right after `fluent_community/portal_loaded` fires. So modules that register on `portal_loaded` are already in place. On `init`, core first repairs a stale database schema, then fires this hook. Use it for anything that must wait for `init`: rewrite rules, registered types, or code that needs the current user.
 
 ### Parameters
 
@@ -792,8 +861,11 @@ Registered from inside the `fluent_community/portal_loaded` callback, so it alwa
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/on_wp_init', function ($app) {
+    // Your code here, with $app...
 }, 10, 1);
 ```
 
@@ -806,15 +878,15 @@ add_action('fluent_community/on_wp_init', function ($app) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Dynamic action fired for the value of the `fcom_action` query parameter on any portal URL.
+- **When it fires:** Dynamic action that fires for the value of the portal action query parameter on any portal URL.
 
-This is the plugin's front-controller extension point: `?fcom_action=my_thing` on a portal URL fires `fluent_community/portal_action_my_thing`. It runs at the very top of `renderFullApp()` — before the logged-out redirect, before the profile-status checks and before the role gate — so a handler receives completely unauthenticated requests and must do its own capability and nonce checks. Core registers `auth`, `signed_url` and `reactivate_account`; Pro adds `download_document` and `incoming_webhook`. The action name comes straight from the request and is sanitised with `sanitize_text_field()`.
+This is the plugin's front-controller extension point. `?fcom_action=my_thing` on a portal URL fires `fluent_community/portal_action_my_thing`. The parameter name can also be a custom key from the `FLUENT_COMMUNITY_ACTION_KEY` constant or the `fluent_community/action_query_key` filter; `fcom_action` always works. Core reads the key from `$_REQUEST` and sanitises the value with `sanitize_text_field()`. The hook runs at the top of `renderFullApp()`. That is before the logged-out redirect, the profile-status checks and the role gate. So a handler receives unauthenticated requests and must do its own capability and nonce checks. Core registers `auth`, `signed_url`, `reactivate_account` and `announcement_email`. Pro adds `download_document` and `incoming_webhook`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$requestData` | `array` | The raw `$_GET` superglobal, unsanitised. |
+| 1 | `$requestData` | `array` | The raw `$_GET` superglobal, not sanitised. |
 
 ### Call Sites
 
@@ -824,8 +896,11 @@ This is the plugin's front-controller extension point: `?fcom_action=my_thing` o
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/portal_action_{action}', function ($requestData) {
+    // Your code here, with $requestData...
 }, 10, 1);
 ```
 
@@ -840,7 +915,7 @@ add_action('fluent_community/portal_action_{action}', function ($requestData) {
 - **Call sites:** 1
 - **When it fires:** Fires when a request asks for the portal's authentication screens.
 
-It runs before any portal HTML is produced. There are two ways in: the action query argument, and a readable auth path. Only the second adds a derived `form` to the payload, so do not rely on it being there. Both can happen in one request, so a listener that does not end the request may run twice. The payload is raw query data that has not been sanitised or unslashed. The convention is that a listener renders the screen and stops the request, which is what core's auth module does at the default priority — a second renderer produces duplicate output unless it runs earlier and exits.
+It runs before the portal prints any HTML. There are two ways in: the action query argument and a readable auth path. Only the auth path adds a derived `form` to the payload, so do not rely on `form` being there. One request can use both ways. So a listener that does not end the request may run twice. The payload is raw query data; it is not sanitised or unslashed. By convention, a listener renders the screen and stops the request. Core's auth module does this at the default priority. A second renderer prints duplicate output, unless it runs earlier and exits.
 
 ### Parameters
 
@@ -856,8 +931,11 @@ It runs before any portal HTML is produced. There are two ways in: the action qu
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/portal_action_auth', function ($requestData) {
+    // Your code here, with $requestData...
 }, 10, 1);
 ```
 
@@ -870,7 +948,9 @@ add_action('fluent_community/portal_action_auth', function ($requestData) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Server-rendered first paint for the current route. Vue's mount() empties this container before it renders, so whatever is printed here is only ever seen by crawlers and by the browser before the SPA boots - it does not need to match the Vue DOM.
+- **When it fires:** Fires inside the portal app container, so a listener can print a server-rendered first paint for the current route.
+
+Vue's `mount()` empties this container before it renders. Only crawlers, and the browser before the app starts, see what you print here, so it does not need to match the Vue markup. The argument holds the resolved `route` and `model`, so you do not need to query for the same record again.
 
 ### Call Sites
 
@@ -880,10 +960,15 @@ add_action('fluent_community/portal_action_auth', function ($requestData) {
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/portal_content_pre_render', function ($preRenderContext) {
+    // Your code here, with $preRenderContext...
 }, 10, 1);
 ```
+
+**Related:** [`fluent_community/portal_page_meta`](/hooks/filters/rendering#fluent-community-portal-page-meta)
 
 <a id="fluent-community-portal-footer"></a>
 
@@ -892,9 +977,9 @@ add_action('fluent_community/portal_content_pre_render', function ($preRenderCon
 - **Type:** action
 - **Edition:** Core <span class="edition-note">(also fired by Pro)</span>
 - **Call sites:** 2
-- **When it fires:** Prints near the end of `<body>` on the standalone portal page, after the SPA scripts.
+- **When it fires:** Prints near the end of `<body>` on the standalone portal page, after `fluent_community/before_js_loaded`.
 
-Fires from `app/Views/portal_page.php` and from the Pro portal shortcode, and runs before `wp_footer()` on non-headless renders. Core hangs custom JS snippets and customiser output off it. The theme-framed portal uses `fluent_community/template_footer` instead.
+It fires from `app/Views/portal_page.php`. Pro's `ShortCodeHandler::renderApp()` also fires it, but nothing calls that method. On non-headless renders it runs before `wp_footer()`. In headless mode, core prints the SPA module script tags from a callback on this hook at the default priority. So use a later priority for code that must come after the bundle. Pro prints its custom JS snippet here at priority 999. Core also prints the colour customiser script here. The theme-framed portal uses `fluent_community/template_footer` instead.
 
 ### Call Sites
 
@@ -905,8 +990,11 @@ Fires from `app/Views/portal_page.php` and from the Pro portal shortcode, and ru
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/portal_footer', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -921,7 +1009,7 @@ add_action('fluent_community/portal_footer', function () {
 - **Call sites:** 1
 - **When it fires:** Prints inside the `<head>` of the standalone portal page, after the plugin's colour variables.
 
-This is the SPA-only head hook: it fires from `app/Views/portal_page.php`, the template used when the portal renders itself rather than through a WordPress theme. For the theme-framed portal use `fluent_community/template_header` — Pro registers its custom CSS on both. Echo directly; there is no return value.
+This is the head hook for the standalone SPA page. It fires from `app/Views/portal_page.php`, the template used when the portal renders itself and not through a WordPress theme. For the theme-framed portal, use `fluent_community/template_header`. Pro registers its custom CSS on both. Echo your output directly; the return value is ignored.
 
 ### Call Sites
 
@@ -931,8 +1019,11 @@ This is the SPA-only head hook: it fires from `app/Views/portal_page.php`, the t
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/portal_head', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -945,9 +1036,9 @@ add_action('fluent_community/portal_head', function () {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Prints inside `<head>` of the standalone portal page, among the SEO and Open Graph tags.
+- **When it fires:** Prints inside `<head>` of the standalone portal page, after the SEO and Open Graph tags.
 
-Fires only on the branch that skips `wp_head()` — that is, when `fluent_community/portal_page_headless` is left at its default `true`. Switch to classic rendering and this hook never runs, so anything essential should also be attached to `fluent_community/portal_head`, which fires on both branches. It sits after the `og:` and `twitter:` tags and before the canonical link and the JSON-LD block, so it is the right place for robots directives. Pro's sitemap module emits the `noindex` tag here.
+It fires only on the branch that skips `wp_head()`. That is when `fluent_community/portal_page_headless` stays at its default `true`. With classic rendering this hook never runs. So also attach anything essential to `fluent_community/portal_head`, which fires on both branches. It runs after the description, `og:` and `twitter:` tags, the canonical link, the JSON-LD block and the `theme-color` tag. It suits robots directives. Pro's sitemap module prints a `noindex` tag here.
 
 ### Parameters
 
@@ -963,8 +1054,11 @@ Fires only on the branch that skips `wp_head()` — that is, when `fluent_commun
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/portal_head_meta', function ($landingRoute) {
+    // Your code here, with $landingRoute...
 }, 10, 1);
 ```
 
@@ -979,7 +1073,7 @@ add_action('fluent_community/portal_head_meta', function ($landingRoute) {
 - **Call sites:** 6
 - **When it fires:** Renders the portal header bar for a given render context.
 
-As with the sidebar, core attaches the default header renderer, so callbacks add to it. `$context` is `headless`, `wp`, or `block_editor`; unlike the sidebar there is no `ajax` context. To add items inside the default header rather than around it, use the finer-grained `fluent_community/before_header_menu_items` and `fluent_community/after_header_right_menu_items` hooks.
+Core attaches the default header renderer, as it does for the sidebar. So your callbacks add to the header and do not replace it. `$context` is `headless`, `wp`, or `block_editor`. The sidebar also has an `ajax` context; the header does not. To add items inside the default header, use the smaller hooks `fluent_community/before_header_menu_items` and `fluent_community/after_header_right_menu_items`.
 
 ### Parameters
 
@@ -1000,8 +1094,11 @@ As with the sidebar, core attaches the default header renderer, so callbacks add
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/portal_header', function ($context) {
+    // Your code here, with $context...
 }, 10, 1);
 ```
 
@@ -1016,7 +1113,7 @@ add_action('fluent_community/portal_header', function ($context) {
 - **Call sites:** 1
 - **When it fires:** Renders the portal application markup inside the `.fluent_com` wrapper of the standalone portal page.
 
-Core attaches the `portal.portal` view at the default priority, which draws the header, the sidebar column and the `#fluent_com_portal` mount point the Vue app takes over. Adding a callback appends to that markup; to replace the app shell entirely, remove the core action first. It fires from `app/Views/portal_page.php` only — the WordPress frame templates and the Gutenberg block build the same structure inline and do not fire it.
+Core attaches the `portal.portal` view at the default priority. That view draws the header, the sidebar column and the `#fluent_com_portal` mount point that the Vue app takes over. A callback you add prints after that markup. To replace the app shell, remove the core action first. Only `app/Views/portal_page.php` fires this hook. The WordPress frame templates and the Gutenberg block build the same structure inline and do not fire it.
 
 ### Call Sites
 
@@ -1026,8 +1123,11 @@ Core attaches the `portal.portal` view at the default priority, which draws the 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/portal_html', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -1042,7 +1142,7 @@ add_action('fluent_community/portal_html', function () {
 - **Call sites:** 1
 - **When it fires:** Fires on `plugins_loaded` once the FluentCommunity application container exists.
 
-The earliest safe extension point: the container, helper functions and Action Scheduler are available, but WordPress `init` has not run, so do not register post types, taxonomies or translations here. Core loads its own `Modules/` from this hook and Pro bootstraps itself from it, which is why Pro modules are always available by the time `fluent_community/on_wp_init` runs.
+This is the earliest safe extension point. The container, the helper functions and Action Scheduler are available. WordPress `init` has not run yet, so do not register post types, taxonomies or translations here. Core loads its own `Modules/` from this hook, and Pro boots from it. That is why Pro modules are always available by the time `fluent_community/on_wp_init` runs.
 
 ### Parameters
 
@@ -1058,8 +1158,11 @@ The earliest safe extension point: the container, helper functions and Action Sc
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/portal_loaded', function ($app) {
+    // Your code here, with $app...
 }, 10, 1);
 ```
 
@@ -1074,7 +1177,7 @@ add_action('fluent_community/portal_loaded', function ($app) {
 - **Call sites:** 1
 - **When it fires:** Fires on a full portal render for a signed-in member with an active profile.
 
-Reached only after the status and role gates pass, and only when an `XProfile` exists — guests and blocked, pending or deactivated members never reach it. Core uses it to re-register the daily and hourly Action Scheduler jobs for site administrators, so it doubles as the plugin's "someone is here, keep cron alive" signal. Runs on every page load, so keep the work cheap.
+It runs only after the status and role checks pass, and only when an `XProfile` exists. Guests and blocked, pending or deactivated members never reach it. For site administrators, core uses it to schedule the daily and hourly Action Scheduler jobs again if they are missing. So it also works as the plugin's "someone is here, keep cron alive" signal. Pro's leaderboard module renews the member's points here. It runs on every portal page load, so keep the work cheap.
 
 ### Parameters
 
@@ -1090,8 +1193,11 @@ Reached only after the status and role gates pass, and only when an `XProfile` e
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/portal_render_for_user', function ($xprofile) {
+    // Your code here, with $xprofile...
 }, 10, 1);
 ```
 
@@ -1106,7 +1212,7 @@ add_action('fluent_community/portal_render_for_user', function ($xprofile) {
 - **Call sites:** 7
 - **When it fires:** Renders the portal's left sidebar navigation for a given render context.
 
-Core attaches the sidebar renderer itself, so adding a callback appends to the sidebar rather than replacing it. The `$context` argument distinguishes where the sidebar is being drawn: `headless` for the SPA, `wp` for the theme frame templates, `block_editor` for the Gutenberg block in edit mode, and `ajax` when `OptionController::getSidebarMenuHtml()` buffers the markup for a client-side refresh.
+Core attaches the sidebar renderer itself. So a callback you add prints after the sidebar and does not replace it. The `$context` argument tells you where the sidebar is drawn. It is `headless` for the SPA and `wp` for the theme frame templates. It is `block_editor` for the Gutenberg block in edit mode. It is `ajax` when `OptionController::getSidebarMenuHtml()` buffers the markup for a client-side refresh.
 
 ### Parameters
 
@@ -1128,8 +1234,11 @@ Core attaches the sidebar renderer itself, so adding a callback appends to the s
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/portal_sidebar', function ($context) {
+    // Your code here, with $context...
 }, 10, 1);
 ```
 
@@ -1142,9 +1251,9 @@ add_action('fluent_community/portal_sidebar', function ($context) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires when a logged-out visitor hits a portal URL on a community that is not publicly accessible.
+- **When it fires:** Fires when a logged-out visitor opens a portal URL on a community that is not publicly accessible.
 
-The redirect happens on the next line and is followed by `exit()`, so a callback cannot cancel it or change the destination — this is a notification hook, useful for logging or for setting a cookie before the visitor leaves. `$authUrl` is either the administrator-configured external auth URL or the internal auth page with a `redirect_to` back to the requested path.
+The redirect runs on the next line, followed by `exit()`. So a callback cannot cancel the redirect or change where it goes. Use this hook to log the visit or to set a cookie before the visitor leaves. `$authUrl` is the auth URL an administrator set, unless it points back into the portal. Otherwise it is the internal auth page with a `redirect_to` back to the requested path. With no internal auth page, it is `wp_login_url()`.
 
 ### Parameters
 
@@ -1160,8 +1269,11 @@ The redirect happens on the next line and is followed by `exit()`, so a callback
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/portal/not_logged_in', function ($authUrl) {
+    // Your code here, with $authUrl...
 }, 10, 1);
 ```
 
@@ -1174,9 +1286,9 @@ add_action('fluent_community/portal/not_logged_in', function ($authUrl) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires once per portal page load, after access checks pass and before the app data is assembled.
+- **When it fires:** Fires once per portal page load, after the logged-out check and before the profile-status and role checks.
 
-Takes no arguments and does not tell you who is viewing — resolve the current user yourself. It runs after the logged-out redirect, so a guest only reaches it on a publicly accessible portal, and after the pending, deactivated and role checks, which end the request on their own error page. REST API traffic from the SPA does not fire it; this is the full-page render only.
+It takes no arguments and does not tell you who is viewing, so resolve the current user yourself. It runs after the logged-out redirect. So a guest reaches it only on a publicly accessible portal. It runs before the pending, deactivated and role checks. So it also fires for a member whom those checks then stop with an error page. REST API traffic from the SPA does not fire it; only the full-page render does.
 
 ### Call Sites
 
@@ -1186,8 +1298,11 @@ Takes no arguments and does not tell you who is viewing — resolve the current 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/portal/viewed', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -1200,9 +1315,9 @@ add_action('fluent_community/portal/viewed', function () {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires while a portal page is being prepared in headless mode, in place of the classic asset enqueue.
+- **When it fires:** Fires while a portal page is prepared in headless mode, in place of the classic asset enqueue.
 
-Headless mode is the shipped default (`Modules\FeaturesHandler` returns `true` from `fluent_community/portal_page_headless`), and in it WordPress asset enqueueing is skipped entirely: core answers this hook by registering callbacks on `fluent_community/portal_head`, `fluent_community/before_js_loaded` and `fluent_community/portal_footer` that print the stylesheet and module script tags by hand. If you replace the core callback, you must print those assets yourself. When the filter is switched off, `PortalHandler::loadClassicPortalAssets()` runs instead and this hook never fires. Despite the name it has nothing to do with `app/Views/headless_page.php`.
+Headless mode is the shipped default, because `Modules\FeaturesHandler` returns `true` from `fluent_community/portal_page_headless`. In this mode WordPress asset enqueueing is skipped. Core answers this hook by registering callbacks on `fluent_community/portal_head`, `fluent_community/before_js_loaded` and `fluent_community/portal_footer`. Those callbacks print the stylesheet and module script tags by hand. If you replace the core callback, you must print those assets yourself. When the filter returns false, `PortalHandler::loadClassicPortalAssets()` runs instead and this hook never fires. Despite the name, it has nothing to do with `app/Views/headless_page.php`.
 
 ### Parameters
 
@@ -1218,8 +1333,11 @@ Headless mode is the shipped default (`Modules\FeaturesHandler` returns `true` f
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/rendering_headless_portal', function ($data) {
+    // Your code here, with $data...
 }, 10, 1);
 ```
 
@@ -1232,15 +1350,15 @@ add_action('fluent_community/rendering_headless_portal', function ($data) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Dynamic action fired for the first segment of the requested portal path, before the SPA renders.
+- **When it fires:** Dynamic action that fires for the first segment of the requested portal path, before the SPA renders.
 
-The placeholder is `$pathParts[0]` — the segment straight after the portal slug — so `/portal/checkout/x` fires `fluent_community/rendering_path_ssr_checkout`. It is the hook for server-rendering a route instead of handing it to the Vue app; the FluentCart checkout and Pro's sitemap generator both use it and end the request themselves. Like `fluent_community/portal_action_{action}` it fires before every access check, and the segment must also be registered through `fluent_community/app_route_paths` or the URL will not route to the portal at all on a root-mounted install.
+The placeholder is `$pathParts[0]`, the segment right after the portal slug. So `/portal/checkout/x` fires `fluent_community/rendering_path_ssr_checkout`. Use this hook to render a route on the server instead of handing it to the Vue app. The FluentCart checkout, Pro's certificate verification page and Pro's sitemap generator use it. Like `fluent_community/portal_action_{action}`, it fires before every access check. On a root-mounted install, also register the segment through `fluent_community/app_route_paths`. Otherwise the URL does not route to the portal at all.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$pathParts` | `array` | The requested path exploded on `/`, including the first segment. |
+| 1 | `$pathParts` | `array` | The requested path split on `/`, including the first segment. |
 
 ### Call Sites
 
@@ -1250,8 +1368,11 @@ The placeholder is `$pathParts[0]` — the segment straight after the portal slu
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/rendering_path_ssr_{pathParts}', function ($pathParts) {
+    // Your code here, with $pathParts...
 }, 10, 1);
 ```
 
@@ -1264,9 +1385,9 @@ add_action('fluent_community/rendering_path_ssr_{pathParts}', function ($pathPar
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Fires after a custom portal sidebar link has been deleted.
+- **When it fires:** Fires after a custom portal sidebar link is deleted.
 
-The in-memory model is still passed, but the row is gone by this point.
+You still receive the in-memory model, but the row is already gone from the database.
 
 ### Parameters
 
@@ -1282,8 +1403,11 @@ The in-memory model is still passed, but the row is gone by this point.
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/sidebar_link/after_delete', function ($link) {
+    // Your code here, with $link...
 }, 10, 1);
 ```
 
@@ -1298,7 +1422,7 @@ add_action('fluent_community/sidebar_link/after_delete', function ($link) {
 - **Call sites:** 1
 - **When it fires:** Fires just before a custom portal sidebar link is deleted.
 
-The record is still readable here. There is no matching hook on save — only delete is instrumented.
+The record is still readable here. Only delete has hooks; saving a link fires no matching hook.
 
 ### Parameters
 
@@ -1314,8 +1438,11 @@ The record is still readable here. There is no matching hook on save — only de
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/sidebar_link/before_delete', function ($link) {
+    // Your code here, with $link...
 }, 10, 1);
 ```
 
@@ -1330,7 +1457,7 @@ add_action('fluent_community/sidebar_link/before_delete', function ($link) {
 - **Call sites:** 3
 - **When it fires:** Prints at the end of `<body>` in the WordPress theme frame templates, after `wp_footer()`.
 
-Core renders the mobile bottom menu here. The Gutenberg community block also fires it, but indirectly — it defers the call into `wp_footer` at priority 99, so relative ordering against other footer output differs between the block and the frame templates.
+Core renders the mobile bottom menu here. The Gutenberg community block also fires it, but indirectly: the block adds the call to `wp_footer` at priority 99. So the order against other footer output differs between the block and the frame templates.
 
 ### Call Sites
 
@@ -1342,8 +1469,11 @@ Core renders the mobile bottom menu here. The Gutenberg community block also fir
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/template_footer', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -1358,7 +1488,7 @@ add_action('fluent_community/template_footer', function () {
 - **Call sites:** 3
 - **When it fires:** Prints inside `<head>` of the WordPress theme frame templates, after `wp_head()`.
 
-Applies to the `fluent-community-frame.php` and `fluent-community-frame-full.php` page templates — the theme-integrated portal, not the standalone SPA page. Pro registers PWA meta tags and custom CSS on this and on `fluent_community/portal_head` together, which is the usual pattern for head output that must appear on every portal variant.
+It applies to the `fluent-community-frame.php` and `fluent-community-frame-full.php` page templates. Those are the theme-integrated portal, not the standalone SPA page. The Gutenberg community block also fires it, from a `wp_head` callback at the default priority. Pro registers PWA meta tags and custom CSS on this hook and on `fluent_community/portal_head`. Use both hooks for head output that must appear on every portal variant.
 
 ### Call Sites
 
@@ -1370,8 +1500,11 @@ Applies to the `fluent-community-frame.php` and `fluent-community-frame-full.php
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/template_header', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -1386,7 +1519,7 @@ add_action('fluent_community/template_header', function () {
 - **Call sites:** 2
 - **When it fires:** Prints extra attributes into the `<body>` tag of the theme frame templates.
 
-Output is echoed raw into the opening tag directly after `body_class()`, so emit `key="value"` pairs and escape them yourself; returning a value does nothing. Core uses it for Blocksy support, keyed off the theme name passed in.
+Your output goes as is into the opening tag, right after `body_class()`. So print `key="value"` pairs and escape them yourself. A return value does nothing. Core uses it for Blocksy support, based on the theme name passed in.
 
 ### Parameters
 
@@ -1403,8 +1536,11 @@ Output is echoed raw into the opening tag directly after `body_class()`, so emit
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/theme_body_atts', function ($themeName) {
+    // Your code here, with $themeName...
 }, 10, 1);
 ```
 
@@ -1419,7 +1555,7 @@ add_action('fluent_community/theme_body_atts', function ($themeName) {
 - **Call sites:** 2
 - **When it fires:** Renders the WordPress page content area inside the community frame layout.
 
-Core attaches `TemplateLoader::renderWpContent()` at priority 10, so callbacks added later append to the theme content. To take the region over entirely, remove the default first — the FluentCart checkout integration does exactly that with `remove_all_actions('fluent_community/theme_content', 10)`.
+Core attaches `TemplateLoader::renderWpContent()` at priority 10. So callbacks you add at a later priority print after the theme content. To take over the region, remove the default first. The FluentCart checkout integration does this with `remove_all_actions('fluent_community/theme_content', 10)`.
 
 ### Parameters
 
@@ -1437,8 +1573,11 @@ Core attaches `TemplateLoader::renderWpContent()` at priority 10, so callbacks a
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/theme_content', function ($themeName, $layout) {
+    // Your code here, with $themeName and $layout...
 }, 10, 2);
 ```
 
@@ -1451,15 +1590,15 @@ add_action('fluent_community/theme_content', function ($themeName, $layout) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Renders the right-hand group of the portal header — search, notifications, and the account menu.
+- **When it fires:** Renders the right-hand group of the portal header: search, notifications and the account menu.
 
-Core attaches `PortalHandler::renderTopMenuRightItems()` at the default priority, so a callback added here appends beside the default block rather than replacing it; remove the core action to take the region over. For additions inside the default list use the finer-grained `fluent_community/before_header_right_menu_items` and `fluent_community/after_header_right_menu_items` instead.
+Core attaches `PortalHandler::renderTopMenuRightItems()` at the default priority. So a callback you add prints beside the default block and does not replace it. To take over the region, remove the core action. To add items inside the default list, use the smaller hooks `fluent_community/before_header_right_menu_items` and `fluent_community/after_header_right_menu_items`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$context` | `string` | Render context: `headless`, `wp`, or `block_editor`. The `headless` context suppresses the server-rendered notification bell, since the SPA draws its own. |
+| 1 | `$context` | `string` | Render context: `headless`, `wp`, or `block_editor`. In the `headless` context core skips the server-rendered notification bell, because the SPA draws its own. |
 
 ### Call Sites
 
@@ -1469,8 +1608,11 @@ Core attaches `PortalHandler::renderTopMenuRightItems()` at the default priority
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/top_menu_right_items', function ($context) {
+    // Your code here, with $context...
 }, 10, 1);
 ```
 
