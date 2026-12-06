@@ -1,15 +1,15 @@
 ---
 title: Benchmarks
-description: Historical benchmark guidance carried over from the previous FluentCommunity docs.
+description: FluentCommunity response times measured at five community sizes on a 2 CPU, 4 GB server, and how to read them.
 ---
 
 # Benchmarks
 
-This page keeps the benchmark section that existed in the earlier FluentCommunity docs. Treat the numbers as directional guidance rather than a guarantee for your exact stack.
+These results come from the earlier FluentCommunity docs. They show how response times grow with the number of members and posts. Your numbers will differ with your server, plugins and data, so use them to compare, not as a promise.
 
-## Reference Environment
+## Test Server
 
-The previous docs benchmarked FluentCommunity on a managed VPS-class setup with:
+The tests ran on a managed VPS with:
 
 - 2 vCPU
 - 4 GB RAM
@@ -18,7 +18,9 @@ The previous docs benchmarked FluentCommunity on a managed VPS-class setup with:
 - WordPress 6.x
 - PHP 8.x
 
-## Historical Results Snapshot
+## Results
+
+Each cell shows two times: the server execution time, then the total response time the browser saw. Both times are in milliseconds. The total includes the network and the request overhead.
 
 | Scenario | Users | Posts | All Feeds | Space Posts | Members Index |
 | --- | --- | --- | --- | --- | --- |
@@ -28,20 +30,17 @@ The previous docs benchmarked FluentCommunity on a managed VPS-class setup with:
 | Large community | 30,001 | 50,000 | 175 / 600 ms | 126.1 / 563 ms | 61.0 / 547 ms |
 | Very large community | 100,001 | 200,768 | 637 / 995 ms | 611.4 / 990 ms | 311.0 / 657 ms |
 
-The value format is:
+For example, with 30,001 users and 50,000 posts, the server built the All Feeds response in 175 ms, and the browser had it after 600 ms.
 
-```text
-server execution time / total observed response time
-```
+## Reading the Results
 
-## How to Read the Results
+- The server time grows with the data. The network overhead stays about the same.
+- The members index grows more slowly than the feeds, because it runs different queries.
+- A community of a few thousand members runs well on a small VPS like the test server.
+- When feeds, comments and reactions reach hundreds of thousands of rows, add an object cache such as Redis and move media to remote storage. See [Performance Optimization](/deployment/performance-optimization).
 
-- The first number reflects application and database execution.
-- The second number includes network and request overhead.
-- The members index tends to age differently from feed queries because the query mix is different.
+Is your portal slower than this table at a similar size? Check these first:
 
-## Capacity Planning Takeaway
-
-- Communities in the low thousands usually run comfortably on a modest VPS.
-- Once feeds, comments, and reactions climb into six or seven figures, Redis and remote media storage stop being optional.
-- If your portal is slower than the reference tables at similar data sizes, inspect plugin load, scheduler backlog, and media strategy first.
+1. How many plugins load on portal requests.
+2. Whether the Action Scheduler queue has a backlog.
+3. Where media is stored.
