@@ -7126,6 +7126,10 @@ ${group.callSites
 
 ### Example
 
+${kind === 'filter'
+  ? 'To change the value, add a callback with `add_filter()` and return the value:'
+  : 'To run your code when this action fires, add a callback with `add_action()`:'}
+
 \`\`\`php
 ${buildHookExample(group)}
 \`\`\`
@@ -7246,9 +7250,16 @@ function buildHookExample(group) {
   const signature = args
     .map((name, index) => `${params[index] && params[index].byRef ? '&' : ''}$${name}`)
     .join(', ')
-  const returnLine = site.kind === 'filter' ? `\n    return $${args[0] || 'value'};` : ''
+  // A bare `{}` body tells the reader nothing. Say what the callback can use, in the
+  // Laravel "// Do something..." style, and keep the filter's return line real.
+  const shown = args.slice(0, 3).map((name) => `$${name}`)
+  const uses = shown.length > 1 ? `${shown.slice(0, -1).join(', ')} and ${shown[shown.length - 1]}` : shown.join('')
+  const body =
+    site.kind === 'filter'
+      ? `    // Change $${args[0] || 'value'} here${args.length > 1 ? ', using the other arguments if needed' : ''}...\n    return $${args[0] || 'value'};`
+      : `    // Your code here${uses ? `, with ${uses}${args.length > 3 ? ' and the rest' : ''}` : ''}...`
 
-  return `${fn}('${group.name}', function (${signature}) {${returnLine}\n}, 10, ${args.length});`
+  return `${fn}('${group.name}', function (${signature}) {\n${body}\n}, 10, ${args.length});`
 }
 
 function buildRouteOverviewAndSpecs(routes) {

@@ -28,18 +28,18 @@ description: "Insights filter hooks for FluentCommunity."
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the rows of the Overview page's "Needs attention" card.
+- **When it fires:** Filters the rows of the "Needs attention" card on the Overview page.
 
-Core contributes the queues it owns (such as members awaiting approval) and Pro appends open moderation reports. Each row carries `key`, `label`, `action`, `severity` (`crit`, `warn` or `info`), `hint`, `count`, `link` and a `preview` array. The result is re-indexed with `array_values()`, so string keys are only useful for replacing or unsetting an existing row inside the filter.
+Core adds the queues it owns: unanswered posts, content waiting for review and members waiting for approval. Pro adds open moderation reports. Each row has `key`, `label`, `action`, `severity` (`crit`, `warn` or `info`), `hint`, `count`, `link` and a `preview` array. The card re-indexes the result with `array_values()`. So string keys help only to replace or unset an existing row inside the filter.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$items` | `array` | Rows, each `[key, label, action, severity, hint, count, link, preview[]]`. |
-| 2 | `$scope` | `\FluentCommunity\App\Services\Insights\Scope` | The resolved space/course scope; row links should respect it. |
+| 2 | `$scope` | `\FluentCommunity\App\Services\Insights\Scope` | The resolved space or course scope. Row links should respect it. |
 
-**Return:** `array` — the rows to show; keys are discarded.
+**Return:** `array`: the rows to show. Keys are discarded.
 
 ### Call Sites
 
@@ -49,8 +49,11 @@ Core contributes the queues it owns (such as members awaiting approval) and Pro 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/insights/attention_items', function ($items, $scope) {
+    // Change $items here, using the other arguments if needed...
     return $items;
 }, 10, 2);
 ```
@@ -64,9 +67,9 @@ add_filter('fluent_community/insights/attention_items', function ($items, $scope
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Last-mile filter on a single card's response, after it has been computed and cached.
+- **When it fires:** Filters one card's response as the last step, after the card is computed and cached.
 
-Runs on every card payload, including one served from cache — `meta.cached` is already set by the time it fires, so it can tell a fresh computation from a replay. It receives the card object, the resolved `Range` and the `Scope` alongside the payload, which is enough to recompute or annotate a value without re-querying from scratch. Changes made here are not cached: they are reapplied on each request.
+It runs on every card payload, including one served from the cache. `meta.cached` is already set when it runs, so a callback can tell a fresh computation from a cached one. Besides the payload, it receives the card object, the resolved `Range` and the `Scope`. That is enough to recompute or annotate a value without querying from scratch. The cache does not store your changes, so the filter applies them again on each request.
 
 ### Parameters
 
@@ -75,9 +78,9 @@ Runs on every card payload, including one served from cache — `meta.cached` is
 | 1 | `$payload` | `array` | The card's response, including its `meta` block. |
 | 2 | `$card` | `\FluentCommunity\App\Services\Insights\Contracts\Card` | The card that produced it. |
 | 3 | `$range` | `\FluentCommunity\App\Services\Insights\Range` | The resolved date range. |
-| 4 | `$scope` | `\FluentCommunity\App\Services\Insights\Scope` | The resolved space/course scope. |
+| 4 | `$scope` | `\FluentCommunity\App\Services\Insights\Scope` | The resolved space or course scope. |
 
-**Return:** `array` — the payload sent to the client.
+**Return:** `array`: the payload sent to the client.
 
 ### Call Sites
 
@@ -87,8 +90,11 @@ Runs on every card payload, including one served from cache — `meta.cached` is
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/insights/card_payload', function ($payload, $card, $range, $scope) {
+    // Change $payload here, using the other arguments if needed...
     return $payload;
 }, 10, 4);
 ```
@@ -102,9 +108,9 @@ add_filter('fluent_community/insights/card_payload', function ($payload, $card, 
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Registers or removes Insights cards — the extension point Pro itself uses.
+- **When it fires:** Registers or removes Insights cards; Pro adds its own cards through this filter too.
 
-Receives the core cards (Overview, plus the Course module's own) and, on a `basic` install, the locked stubs standing in for the Pro cards. Each entry is a `Card` object, not an array: it declares its own key, page, what it supports (compare, export, a space or course scope, sorting) and how to build its payload. Cards are then indexed by key, so returning a card whose key already exists replaces it. A card assigned to a page that does not exist is not rendered anywhere.
+Core passes in the Overview cards. On a `basic` install, it also passes locked stubs that stand in for the Pro cards. The Course module and Pro add their own cards through this same filter. Each entry must be a card object that extends `AbstractCard`, and the registry drops anything else. A card declares its own key, page and supported options (compare, export, a space or course scope, sorting). It also declares how to build its payload. The registry indexes cards by key, so a card with an existing key replaces the earlier one. A card on a page that does not exist, or is not available, is dropped.
 
 ### Parameters
 
@@ -112,7 +118,7 @@ Receives the core cards (Overview, plus the Course module's own) and, on a `basi
 | --- | --- | --- | --- |
 | 1 | `$cards` | `\FluentCommunity\App\Services\Insights\Contracts\Card[]` | The registered card objects. |
 
-**Return:** `Card[]` — the cards to register; later keys win over earlier ones.
+**Return:** `Card[]`: the cards to register. A later key wins over an earlier one.
 
 ### Call Sites
 
@@ -122,8 +128,11 @@ Receives the core cards (Overview, plus the Course module's own) and, on a `basi
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/insights/cards', function ($cards) {
+    // Change $cards here...
     return $cards;
 }, 10, 1);
 ```
@@ -137,17 +146,17 @@ add_filter('fluent_community/insights/cards', function ($cards) {
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Filters the per-action weights behind the top-contributors score.
+- **When it fires:** Filters the weight of each action in the top-contributors score.
 
-Defaults to posts 3, comments 2, reactions 1 — a post counts for three reactions. The returned array is merged over those defaults and every value is cast to float, so a partial array only changes the keys it names and an unknown key is ignored. Weights decide the ranking only; the underlying counts are unaffected.
+The defaults are posts 3, comments 2 and reactions 1, so one post counts as much as three reactions. The returned array is merged over the defaults, and every value is cast to float. So a partial array changes only the keys it names, and an unknown key is ignored. The weights decide the ranking only. They do not change the underlying counts.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$weights` | `array` | `posts`, `comments` and `reactions` weights. Defaults to 3, 2 and 1. |
+| 1 | `$weights` | `array` | `posts`, `comments` and `reactions` weights. 3, 2 and 1 by default. |
 
-**Return:** `array` — merged over the defaults and cast to float.
+**Return:** `array`: merged over the defaults and cast to float.
 
 ### Call Sites
 
@@ -157,8 +166,11 @@ Defaults to posts 3, comments 2, reactions 1 — a post counts for three reactio
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/insights/contributor_weights', function ($weights) {
+    // Change $weights here...
     return $weights;
 }, 10, 1);
 ```
@@ -174,7 +186,7 @@ add_filter('fluent_community/insights/contributor_weights', function ($weights) 
 - **Call sites:** 1
 - **When it fires:** Filters the members left out of every Insights metric.
 
-Seeded from the leaderboard's exclusion list (`fcom_leaderboard_excluded_user_ids`), so an install that already hides staff from the leaderboard hides them from reporting too. The IDs are normalised to integers. Unlike `fluent_community/insights/track_visit`, this is applied at read time and across all metrics, so changing it reshapes past ranges as well.
+The default comes from the leaderboard's exclusion list (`fcom_leaderboard_excluded_user_ids`). So a site that already hides staff from the leaderboard also hides them from reporting. The plugin normalises the IDs to integers. Unlike `fluent_community/insights/track_visit`, this filter applies at read time and to all metrics. So a change also reshapes past ranges.
 
 ### Parameters
 
@@ -182,7 +194,7 @@ Seeded from the leaderboard's exclusion list (`fcom_leaderboard_excluded_user_id
 | --- | --- | --- | --- |
 | 1 | `$userIds` | `int[]` | Member IDs to exclude. Defaults to the leaderboard exclusion option. |
 
-**Return:** `int[]` — the IDs to exclude; values are cast to integers.
+**Return:** `int[]`: the IDs to exclude, cast to integers.
 
 ### Call Sites
 
@@ -192,8 +204,11 @@ Seeded from the leaderboard's exclusion list (`fcom_leaderboard_excluded_user_id
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/insights/excluded_user_ids', function ($userIds) {
+    // Change $userIds here...
     return $userIds;
 }, 10, 1);
 ```
@@ -209,15 +224,15 @@ add_filter('fluent_community/insights/excluded_user_ids', function ($userIds) {
 - **Call sites:** 1
 - **When it fires:** Filters how much of Insights an install gets: `basic` (free) or `full` (Pro).
 
-Core returns `basic`, which registers the Overview page and, when the course module is on, Courses. Pro returns `full`, which unlocks Engagement, Members, Spaces, Content and Moderation. Anything other than the exact string `full` is treated as `basic`, so a boolean or a typo silently downgrades the install. At `basic` the Pro pages are still listed, filled with locked card stubs so the UI can show what an upgrade adds.
+Core returns `basic`. At `basic`, Overview and Courses (when the course module is on) show real cards. Pro returns `full`, which unlocks Engagement, Members, Spaces, Content and Moderation. Any value other than the exact string `full` counts as `basic`. So a boolean or a typo downgrades the install, with no warning. At `basic` the Pro pages are still listed. Locked card stubs fill them, so the UI can show what an upgrade adds.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$level` | `string` | `basic` or `full`. Defaults to `basic`. |
+| 1 | `$level` | `string` | `basic` or `full`. `basic` by default. |
 
-**Return:** `string` — compared strictly against `full`; every other value means `basic`.
+**Return:** `string`: compared strictly with `full`. Any other value means `basic`.
 
 ### Call Sites
 
@@ -227,8 +242,11 @@ Core returns `basic`, which registers the Overview page and, when the course mod
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/insights/level', function ($level) {
+    // Change $level here...
     return $level;
 }, 10, 1);
 ```
@@ -244,7 +262,7 @@ add_filter('fluent_community/insights/level', function ($level) {
 - **Call sites:** 1
 - **When it fires:** Filters the Insights pages, before their cards are resolved.
 
-Keyed by page slug, each entry carrying `title`, `tier` (`free` or `pro`), `order` and an optional `available` flag — Courses and Moderation set `available` from their feature toggles, so a disabled feature drops its page without removing the registration. A key that is not `^[a-z0-9_-]+$`, or an entry with no title, is discarded. Add a page here and register its cards on `fluent_community/insights/cards` with a matching page key, otherwise the page renders empty.
+The array is keyed by page slug. Each entry has `title`, `tier` (`free` or `pro`), `order` and an optional `available` flag. Courses and Moderation set `available` from their feature toggles. So a disabled feature hides its page without removing the registration. The registry discards a key that does not match `^[a-z0-9_-]+$`, and an entry with no title. If you add a page, register its cards on `fluent_community/insights/cards` with a matching page key. A page with no cards is not listed.
 
 ### Parameters
 
@@ -252,7 +270,7 @@ Keyed by page slug, each entry carrying `title`, `tier` (`free` or `pro`), `orde
 | --- | --- | --- | --- |
 | 1 | `$pages` | `array` | Page slug => `[title, tier, order, available]`. |
 
-**Return:** `array` — the page map; invalid keys and untitled entries are dropped.
+**Return:** `array`: the page map. Invalid keys and entries without a title are dropped.
 
 ### Call Sites
 
@@ -262,8 +280,11 @@ Keyed by page slug, each entry carrying `title`, `tier` (`free` or `pro`), `orde
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/insights/pages', function ($pages) {
+    // Change $pages here...
     return $pages;
 }, 10, 1);
 ```
@@ -277,17 +298,17 @@ add_filter('fluent_community/insights/pages', function ($pages) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters how long daily activity rows are kept before being pruned.
+- **When it fires:** Filters how many days the plugin keeps daily activity rows before it prunes them.
 
-Defaults to 761 days (about 25 months) so a year-over-year comparison of the last 12 months still has both sides of the data. The value is cast to int; anything below 1 disables pruning entirely and keeps every row. Lowering it deletes history that cannot be rebuilt, since the daily table is the only record of visits.
+The default is 761 days (about 25 months). That keeps both sides of a year-over-year comparison of the last 12 months. The value is cast to int. Any value below 1 turns pruning off and keeps every row. A lower value deletes history that cannot be rebuilt, because the daily table is the only record of visits.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$days` | `int` | Days of history to keep. Defaults to 761. |
+| 1 | `$days` | `int` | Days of history to keep. 761 by default. |
 
-**Return:** `int` — days to keep; a value below 1 means keep everything.
+**Return:** `int`: days to keep. A value below 1 keeps everything.
 
 ### Call Sites
 
@@ -297,8 +318,11 @@ Defaults to 761 days (about 25 months) so a year-over-year comparison of the las
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/insights/retention_days', function ($days) {
+    // Change $days here...
     return $days;
 }, 10, 1);
 ```
@@ -312,18 +336,18 @@ add_filter('fluent_community/insights/retention_days', function ($days) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Return false to stop a member's visit being recorded.
+- **When it fires:** Return false to stop the plugin from recording a member's visit.
 
-Guards the only Insights metric that cannot be backfilled: visits are not stored anywhere else in FluentCommunity, so a visit suppressed here is invisible to every past-range report forever after. Intended for privacy-strict sites or for excluding staff accounts. It gates the write only — it does not hide already-recorded visits, which `fluent_community/insights/excluded_user_ids` does.
+It guards the only Insights metric that cannot be backfilled. FluentCommunity stores visits nowhere else. So a visit you skip here is missing from every past-range report for good. Use it on privacy-strict sites, or to leave out staff accounts. It controls the write only. It does not hide visits already recorded; `fluent_community/insights/excluded_user_ids` does that.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$track` | `bool` | Whether to record the visit. Defaults to true. |
+| 1 | `$track` | `bool` | Whether to record the visit. True by default. |
 | 2 | `$userId` | `int` | The member whose visit is being recorded. |
 
-**Return:** `bool` — false skips the increment.
+**Return:** `bool`: false skips the increment.
 
 ### Call Sites
 
@@ -333,8 +357,11 @@ Guards the only Insights metric that cannot be backfilled: visits are not stored
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/insights/track_visit', function ($track, $userId) {
+    // Change $track here, using the other arguments if needed...
     return $track;
 }, 10, 2);
 ```

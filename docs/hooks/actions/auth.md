@@ -24,16 +24,16 @@ description: "Auth action hooks for FluentCommunity."
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires on the auth page after the redirect shortcuts have been evaluated but before a form is chosen.
+- **When it fires:** Fires on the auth page after the redirect shortcuts run and before the plugin picks a form.
 
-By the time it runs, an already-signed-in visitor without an invitation has been redirected away and an auto-accepted invitation has been handled, so reaching this hook means a form is about to be rendered. It is the earliest place to short-circuit the auth page with a redirect and an `exit()` of your own. Both arguments can be empty: `$currentUserId` is `0` for a guest and `$invitation` is `null` unless a valid `invitation_token` was supplied.
+When it runs, a signed-in visitor without an invitation has already been redirected away. A signed-in visitor who is already in the invited space has been sent to that space. A one-click accept of a personal email invitation has been handled. The page can still redirect after this hook: to the WordPress lost-password page when FluentAuth is not available, or to a custom signup URL. This is the earliest place to stop the auth page with your own redirect and `exit()`. Both arguments can be empty. `$currentUserId` is `0` for a guest. `$invitation` is `null` unless a valid `invitation_token` was supplied.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$currentUserId` | `int` | The signed-in user ID, or `0`. |
-| 2 | `$invitation` | `\FluentCommunity\Modules\Auth\Classes\Invitation` | The resolved, still-valid invitation, or `null`. |
+| 2 | `$invitation` | `\FluentCommunity\Modules\Auth\Classes\Invitation` | The resolved invitation, still valid, or `null`. |
 
 ### Call Sites
 
@@ -43,8 +43,11 @@ By the time it runs, an already-signed-in visitor without an invitation has been
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/auth/before_auth_page_process', function ($currentUserId, $invitation) {
+    // Your code here, with $currentUserId and $invitation...
 }, 10, 2);
 ```
 
@@ -57,9 +60,9 @@ add_action('fluent_community/auth/before_auth_page_process', function ($currentU
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Renders the accept-invitation screen for a signed-in user who arrived with a valid invitation.
+- **When it fires:** Fires to render the accept-invitation screen for a signed-in user who arrived with a valid invitation.
 
-Reached only when the visitor is already logged in, the invitation is valid, and either it carries no email or its email matches the signed-in account. Core attaches `InvitationHandler::showCommunityOnBoard()`, so a callback of your own appends to that screen rather than replacing it. Output is echoed; it is drawn inside the auth page body from `fluent_community/headless/content`.
+The plugin reaches it only when the visitor is logged in and the invitation is valid. The invitation must also have no email, or an email that matches the signed-in account. Core attaches `InvitationHandler::showCommunityOnBoard()`, so your callback adds to that screen and does not replace it. Echo your output. The plugin draws it inside the auth page body from `fluent_community/headless/content`.
 
 ### Parameters
 
@@ -76,8 +79,11 @@ Reached only when the visitor is already logged in, the invitation is valid, and
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/auth/show_invitation_for_user', function ($invitation, $frameData) {
+    // Your code here, with $invitation and $frameData...
 }, 10, 2);
 ```
 
@@ -90,15 +96,15 @@ add_action('fluent_community/auth/show_invitation_for_user', function ($invitati
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires after an email invitation to a space or course has been stored.
+- **When it fires:** Fires after an email invitation to a space or course is stored.
 
-Fired from `InvitationService::invite()` once every duplicate and membership check has passed, and before the invitation email is sent — so a callback that throws will leave a stored invitation with no email behind it. The invitee's address is in `message` and the token in `message_rendered`. Link invitations take a different path and fire `fluent_community/invitation_link_created` instead.
+`InvitationService::invite()` fires it after every duplicate and membership check has passed. It fires before the plugin sends the invitation email. If a callback throws, the invitation stays stored and no email goes out. The invitee's address is in `message` and the token is in `message_rendered`. Link invitations take a different path and fire `fluent_community/invitation_link_created` instead.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$invitation` | `\FluentCommunity\Modules\Auth\Classes\Invitation` | The stored invitation; `status` is `pending`. |
+| 1 | `$invitation` | `\FluentCommunity\Modules\Auth\Classes\Invitation` | The stored invitation. Its `status` is `pending`. |
 
 ### Call Sites
 
@@ -108,8 +114,11 @@ Fired from `InvitationService::invite()` once every duplicate and membership che
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/invitation_created', function ($invitation) {
+    // Your code here, with $invitation...
 }, 10, 1);
 ```
 
@@ -122,9 +131,9 @@ add_action('fluent_community/invitation_created', function ($invitation) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires after a shareable invitation link has been created for a space.
+- **When it fires:** Fires after a shareable invitation link is created for a space.
 
-Link invitations differ from email ones: `message` is empty, `status` is `active` rather than `pending`, and `meta` carries the `title`, `limit` and `expire_date` chosen by the moderator. No email is sent. The redemption counter is kept in the row's `reactions_count` column, which is incremented each time someone signs up through the link.
+A link invitation differs from an email invitation. Its `message` is empty and its `status` is `active`, not `pending`. Its `meta` holds the `title`, `limit` and `expire_date` that the moderator chose. No email is sent. The row's `reactions_count` column counts uses of the link. The plugin adds one each time the link adds a new member to the space, by signup, login or accept.
 
 ### Parameters
 
@@ -140,8 +149,11 @@ Link invitations differ from email ones: `message` is empty, `status` is `active
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/invitation_link_created', function ($invitation) {
+    // Your code here, with $invitation...
 }, 10, 1);
 ```
 
@@ -154,9 +166,9 @@ add_action('fluent_community/invitation_link_created', function ($invitation) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires after a member changes their own password from the portal profile settings.
+- **When it fires:** Fires after a member changes their own password in the portal profile settings.
 
-Only the self-service change fires it; a password reset through WordPress or an administrator edit does not. It runs after `wp_set_password()` has destroyed every session and the controller has re-issued the auth cookie for the current one, so the user is still signed in and fresh REST and AJAX nonces are minted straight after. Only the user ID is passed.
+Only this self-service change fires it. A password reset through WordPress or an edit by an administrator does not. `wp_set_password()` has already destroyed every session. The controller has then issued a new auth cookie for the current session, so the user stays signed in. New REST and AJAX nonces are created right after the hook. Only the user ID is passed.
 
 ### Parameters
 
@@ -172,8 +184,11 @@ Only the self-service change fires it; a password reset through WordPress or an 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/user/password_changed', function ($userId) {
+    // Your code here, with $userId...
 }, 10, 1);
 ```
 

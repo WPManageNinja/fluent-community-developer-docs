@@ -27,7 +27,7 @@ description: "Moderation action hooks for FluentCommunity."
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** The one scheduling site behind the two report notification tasks.
+- **When it fires:** Schedules the two report notification tasks from one call site.
 
 ::: info Scheduled job
 This action is not fired inline. It is registered as a recurring background job
@@ -35,14 +35,14 @@ and runs on a schedule, so the source below is where the job is *scheduled*, not
 where it fires. Hook it with `add_action()` as usual.
 :::
 
-Pro's moderation handler schedules this with `as_schedule_single_action()`, and builds the name from the report's `content_type`. The name is a placeholder: it only ever becomes `fluent_community/comment_report_added_async` or `fluent_community/post_report_added_async`. Hook one of those two, not this. The task is queued immediately with the report ID and a starting user ID of 0.
+Pro's moderation handler schedules this with `as_schedule_single_action()` and builds the name from the report's `content_type`. The name is a placeholder. It only ever becomes `fluent_community/comment_report_added_async` or `fluent_community/post_report_added_async`, so hook one of those two. The handler queues the task to run at once, with the report ID and a starting user ID of 0.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$reportId` | `int` | ID of the moderation record. |
-| 2 | `$lastUserId` | `int` | The user ID to resume after; `0` on the first run. |
+| 2 | `$lastUserId` | `int` | The user ID to resume after. `0` on the first run. |
 
 ### Call Sites
 
@@ -52,8 +52,11 @@ Pro's moderation handler schedules this with `as_schedule_single_action()`, and 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/{contentType}_report_added_async', function ($reportId, $lastUserId) {
+    // Your code here, with $reportId and $lastUserId...
 }, 10, 2);
 ```
 
@@ -66,7 +69,7 @@ add_action('fluent_community/{contentType}_report_added_async', function ($repor
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 2
-- **When it fires:** Action Scheduler task that emails moderators about a reported or auto-flagged comment.
+- **When it fires:** Runs as an Action Scheduler task that emails moderators about a reported or auto-flagged comment.
 
 ::: info Scheduled job
 This action is not fired inline. It is registered as a recurring background job
@@ -79,14 +82,14 @@ The source assembles this name at runtime from `fluent_community/{contentType}_r
 is the concrete name to hook; the pattern is documented under that placeholder.
 :::
 
-The comment-side twin of `fluent_community/post_report_added_async`, with the same batching and resume behaviour and the same recipient rules. The email body is the rendered comment with a "Review the comment" button, and the link carries a `comment_id` query parameter so the portal scrolls to it. Pro-only.
+It is the comment version of `fluent_community/post_report_added_async`. It batches, resumes and picks recipients in the same way. The email has a "Review the comment" button. Its link carries a `comment_id` query parameter so the portal scrolls to the comment. The task returns without sending if the report, the comment or its post has been deleted. Pro only.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$reportId` | `int` | ID of the moderation record. |
-| 2 | `$lastUserId` | `int` | Resume point: only users with a higher ID are mailed on this run. `0` first time. |
+| 2 | `$lastUserId` | `int` | Resume point: this run mails only users with a higher ID. `0` the first time. |
 
 ### Call Sites
 
@@ -97,8 +100,11 @@ The comment-side twin of `fluent_community/post_report_added_async`, with the sa
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/comment_report_added_async', function ($reportId, $lastUserId) {
+    // Your code here, with $reportId and $lastUserId...
 }, 10, 2);
 ```
 
@@ -111,16 +117,16 @@ add_action('fluent_community/comment_report_added_async', function ($reportId, $
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 2
-- **When it fires:** Fires when accumulated reports push a post or comment over the configured flag threshold and it is unpublished.
+- **When it fires:** Fires when member reports push a post, comment or course review over the flag threshold and the plugin hides it.
 
-Only reached when content moderation is enabled, a positive `flag_after_threshold` is configured, the content is still `published`, and the report count has met the threshold. By the time callbacks run the content status is already `pending`, the report is marked `flagged`, and a flagged comment has been decremented from its post's comment count. This is Pro-only.
+The plugin reaches it only when content moderation is on and `flag_after_threshold` is above zero. The report must come from a member; auto-flag reports do not count. For a post or comment, the content must still be `published` and the report count must meet the threshold. When callbacks run, the content status is already `pending` and the report is marked `flagged`. For a flagged comment, the plugin has already lowered its post's comment count by one. For a course review, `CourseReviewService::holdOnReportThreshold()` hides an approved review and counts only open member reports. Pro only.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$report` | `\FluentCommunityPro\App\Models\Moderation` | The moderation record that crossed the threshold. |
-| 2 | `$content` | `mixed` | The flagged `Feed` or `Comment` model, already saved as `pending`. |
+| 2 | `$content` | `mixed` | The flagged `Feed`, `Comment` or course review model, already saved as `pending`. |
 
 ### Call Sites
 
@@ -131,8 +137,11 @@ Only reached when content moderation is enabled, a positive `flag_after_threshol
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/content_flagged', function ($report, $content) {
+    // Your code here, with $report and $content...
 }, 10, 2);
 ```
 
@@ -145,17 +154,17 @@ add_action('fluent_community/content_flagged', function ($report, $content) {
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 7
-- **When it fires:** Fires whenever a moderation report is created against a post or comment.
+- **When it fires:** Fires when a moderation report is created against a post, comment or course review.
 
-Covers both member-submitted reports and automatic profanity or first-post flags, which create a report with `meta.flagged_by = auto` and no `user_id` — check that before treating a report as human-submitted. Only the member-report endpoint passes the third argument; the auto-flag paths pass two. Several Pro handlers are attached, including the threshold check that may go on to fire `fluent_community/content_flagged`.
+It covers member reports and automatic flags, such as profanity or first-post approval. An automatic flag has `meta.flagged_by = auto` and no `user_id`, so check those before you treat a report as sent by a person. The automatic flag paths also fire it when an edited post or comment is flagged again; then the existing auto report is updated, not created. Member reports pass a third argument: `post` or `comment` from the report endpoint, or `course_review` from the course review report. The automatic flag paths pass only two arguments. Pro attaches several handlers here, among them the threshold check that can fire `fluent_community/content_flagged`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$report` | `\FluentCommunityPro\App\Models\Moderation` | The stored moderation record. |
-| 2 | `$content` | `mixed` | The reported `Feed` or `Comment` model. |
-| 3 | `$contentType` | `string` | `post` or `comment`. Optional — supplied only by the member-report endpoint. |
+| 2 | `$content` | `mixed` | The reported `Feed`, `Comment` or course review model. |
+| 3 | `$contentType` | `string` | `post`, `comment` or `course_review`. Optional: only member reports supply it. |
 
 ### Call Sites
 
@@ -171,8 +180,11 @@ Covers both member-submitted reports and automatic profanity or first-post flags
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/content_moderation/created', function ($report, $content, $contentType) {
+    // Your code here, with $report, $content and $contentType...
 }, 10, 3);
 ```
 
@@ -185,7 +197,7 @@ add_action('fluent_community/content_moderation/created', function ($report, $co
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 2
-- **When it fires:** Action Scheduler task that emails moderators about a reported or auto-flagged post.
+- **When it fires:** Runs as an Action Scheduler task that emails moderators about a reported or auto-flagged post.
 
 ::: info Scheduled job
 This action is not fired inline. It is registered as a recurring background job
@@ -198,14 +210,14 @@ The source assembles this name at runtime from `fluent_community/{contentType}_r
 is the concrete name to hook; the pattern is documented under that placeholder.
 :::
 
-Queued in the `fluent-community` group as soon as the report is created, and re-queued by its own handler whenever the send loop approaches its run-time budget — so it can fire several times for one report, each time resuming after `$lastUserId`. Recipients are community admins and moderators with an active profile, and the reporting user is excluded. It returns silently if the report or its post has since been deleted. Pro-only.
+The handler queues it in the `fluent-community` group as soon as the report is created. If the send loop comes near its time limit, the task queues itself again. So it can fire several times for one report, and each run resumes after `$lastUserId`. Recipients are community admins and moderators, plus the admins of the post's space, all with an active profile. The handler skips the reporting user and undeliverable addresses. It returns without sending if the report or its post has been deleted. Pro only.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$reportId` | `int` | ID of the moderation record. |
-| 2 | `$lastUserId` | `int` | Resume point: only users with a higher ID are mailed on this run. `0` first time. |
+| 2 | `$lastUserId` | `int` | Resume point: this run mails only users with a higher ID. `0` the first time. |
 
 ### Call Sites
 
@@ -216,8 +228,11 @@ Queued in the `fluent-community` group as soon as the report is created, and re-
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/post_report_added_async', function ($reportId, $lastUserId) {
+    // Your code here, with $reportId and $lastUserId...
 }, 10, 2);
 ```
 
@@ -230,16 +245,16 @@ add_action('fluent_community/post_report_added_async', function ($reportId, $las
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 2
-- **When it fires:** Dynamic action fired after a moderator sets the status of a report.
+- **When it fires:** Fires after a moderator sets the status of a report.
 
-The placeholder is one of `published`, `unpublished`, `pending`, `rejected`, `flagged` or `ignored`, validated before the update. Only `unpublished` actually unpublishes the content — every other status publishes it — and Pro listens on `fluent_community/report/unpublished` to record a strike against the author. The status is applied to every report filed against the same content, not just the one being acted on. When approving content that had been held back, the ordinary creation hooks fire first, so a post can reach `fluent_community/feed/created` from here. This is Pro-only.
+The placeholder is one of `published`, `unpublished`, `pending`, `rejected`, `flagged` or `ignored`. The controller validates it before the update. For a post or comment, only `unpublished` unpublishes the content, and every other status publishes it. Pro listens on `fluent_community/report/unpublished` to record a strike against the author. The new status goes to every report filed against the same content, not only this one. When the plugin approves content that was held back, the normal creation hooks fire first. So a post can reach `fluent_community/feed/created` from here. Course review reports also fire it, with the review as the content. Hiding a review that is already hidden does not fire it. Pro only.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$report` | `\FluentCommunityPro\App\Models\Moderation` | The moderation record, saved with the new status and an `updated_by` in its meta. |
-| 2 | `$content` | `mixed` | The `Feed` or `Comment` the report is about. Can be `null` if the content has since been deleted. |
+| 1 | `$report` | `\FluentCommunityPro\App\Models\Moderation` | The moderation record, saved with the new status and with `updated_by` in its meta. |
+| 2 | `$content` | `mixed` | The `Feed`, `Comment` or course review the report is about. It can be `null` if the content was deleted. |
 
 ### Call Sites
 
@@ -250,8 +265,11 @@ The placeholder is one of `published`, `unpublished`, `pending`, `rejected`, `fl
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/report/{status}', function ($report, $content) {
+    // Your code here, with $report and $content...
 }, 10, 2);
 ```
 
@@ -264,9 +282,9 @@ add_action('fluent_community/report/{status}', function ($report, $content) {
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Fires immediately after a moderation report row has been deleted.
+- **When it fires:** Fires right after a moderator deletes a moderation report.
 
-The model instance is still in memory and its attributes readable, but the row is gone, so relations will no longer resolve and nothing saved on it will persist. Only the report acted on is deleted; other reports filed against the same content remain. Pro-only.
+The model instance is still in memory and you can read its attributes. The row is gone, so relations no longer resolve and nothing you save on it persists. The plugin deletes only this report; other reports filed against the same content stay. It also fires for course review reports, but only when the delete succeeds. Pro only.
 
 ### Parameters
 
@@ -282,8 +300,11 @@ The model instance is still in memory and its attributes readable, but the row i
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/report/after_delete', function ($report) {
+    // Your code here, with $report...
 }, 10, 1);
 ```
 
@@ -296,9 +317,9 @@ add_action('fluent_community/report/after_delete', function ($report) {
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 2
-- **When it fires:** Fires immediately before a moderation report row is deleted.
+- **When it fires:** Fires right before a moderator deletes a moderation report.
 
-The last point at which the report and its relations can be read. Deleting a report does not touch the content it was filed against — an unpublished post stays unpublished — so this is purely about the moderation record. Pro-only.
+This is the last point where you can read the report and its relations. Deleting a report does not change the content it was filed against. For example, an unpublished post stays unpublished. For a course review report it fires inside the course lock, and only when the review is approved. Reports removed together with their post or comment do not fire it. Pro only.
 
 ### Parameters
 
@@ -315,8 +336,11 @@ The last point at which the report and its relations can be read. Deleting a rep
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/report/before_delete', function ($report) {
+    // Your code here, with $report...
 }, 10, 1);
 ```
 

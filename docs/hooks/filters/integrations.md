@@ -29,9 +29,9 @@ description: "Integrations filter hooks for FluentCommunity."
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Switches off add-on installing and activating from inside the community.
+- **When it fires:** Turns off installing and activating add-ons from inside the community.
 
-Defaults to true and is cast to bool. It is an extra restriction rather than a grant: WordPress's own `install_plugins` and `activate_plugins` capabilities still apply, so returning true elevates nobody. It gates the install endpoint itself, not only the buttons, so a host that wants to lock this down should filter it rather than hide the UI.
+The default is true, and the result is cast to bool. The filter can only restrict. WordPress's own `install_plugins` and `activate_plugins` capabilities still apply, so returning true gives no one extra rights. It guards the install endpoint itself, not only the buttons. A host that wants to lock this down should use this filter instead of hiding the UI.
 
 ### Parameters
 
@@ -39,7 +39,7 @@ Defaults to true and is cast to bool. It is an extra restriction rather than a g
 | --- | --- | --- | --- |
 | 1 | `$canInstall` | `bool` | Whether add-ons may be installed. True by default. |
 
-**Return:** `bool` — cast from whatever is returned.
+**Return:** `bool`: cast from the returned value.
 
 ### Call Sites
 
@@ -49,8 +49,11 @@ Defaults to true and is cast to bool. It is an extra restriction rather than a g
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/can_install_addons', function ($canInstall) {
+    // Change $canInstall here...
     return $canInstall;
 }, 10, 1);
 ```
@@ -64,9 +67,9 @@ add_filter('fluent_community/can_install_addons', function ($canInstall) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the timeouts the front end uses to decide the FluentPlayer embed has failed.
+- **When it fires:** Filters the timeouts that the portal uses to decide that a FluentPlayer embed has failed.
 
-All five values are milliseconds and they govern the fallback path only — how long the portal waits for the player content, its script and its initialisation before giving up and rendering a plain link. They are only added to the payload when FluentPlayer is active and are read once at page load, so changes apply on the next render. Raising them hides genuine failures for longer; lowering them risks false negatives on slow connections.
+All five values are milliseconds, and they control the fallback path only. They set how long the portal waits for the player content, its script and its start-up. After that, it gives up and shows a plain link. The plugin adds them to the payload only when FluentPlayer is active. The portal reads them once at page load, so a change applies on the next render. Higher values hide real failures for longer. Lower values can report a false failure on a slow connection.
 
 ### Parameters
 
@@ -74,7 +77,7 @@ All five values are milliseconds and they govern the fallback path only — how 
 | --- | --- | --- | --- |
 | 1 | `$timings` | `array` | `content_timeout_ms`, `script_timeout_ms`, `script_grace_ms`, `init_timeout_ms`, `stall_timeout_ms`. |
 
-**Return:** `array` — the timing map; the front end reads each key by name.
+**Return:** `array`: the timing map. The portal reads each key by name.
 
 ### Call Sites
 
@@ -84,8 +87,11 @@ All five values are milliseconds and they govern the fallback path only — how 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/fluent_player/fallback_timings', function ($timings) {
+    // Change $timings here...
     return $timings;
 }, 10, 1);
 ```
@@ -99,17 +105,17 @@ add_filter('fluent_community/fluent_player/fallback_timings', function ($timings
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters how many audio items may be attached to one post.
+- **When it fires:** Filters how many audio items one post may have.
 
-Defaults to 10 and is clamped to 1–50 after the filter, so a callback cannot lift the ceiling above 50 or disable audio by returning 0 — the clamp exists to bound the sanitisation and database work, and is documented as such at the call site. The resolved figure both trims the submitted list server-side and reaches the composer as `features.fluent_player.max_audios_per_post`.
+The default is 10. After the filter, the plugin clamps the value to between 1 and 50. So a callback cannot raise the ceiling above 50, or turn audio off by returning 0. The clamp bounds the sanitisation and database work, as the comment at the call site explains. The final number trims the submitted list on the server. It also reaches the composer as `features.fluent_player.max_audios_per_post`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$maxAudios` | `int` | Audio items allowed per post, 10 by default. |
+| 1 | `$maxAudios` | `int` | Audio items allowed per post. 10 by default. |
 
-**Return:** `int` — cast to an integer and clamped to between 1 and 50.
+**Return:** `int`: cast to an integer and clamped to between 1 and 50.
 
 ### Call Sites
 
@@ -119,8 +125,11 @@ Defaults to 10 and is clamped to 1–50 after the filter, so a callback cannot l
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/fluent_player/max_audios_per_post', function ($maxAudios) {
+    // Change $maxAudios here...
     return $maxAudios;
 }, 10, 1);
 ```
@@ -134,9 +143,9 @@ add_filter('fluent_community/fluent_player/max_audios_per_post', function ($maxA
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the default configuration of a Fluent Forms integration feed for FluentCommunity.
+- **When it fires:** Filters the default settings of a Fluent Forms integration feed for FluentCommunity.
 
-Supplies the initial state of the feed form an administrator sees when connecting a Fluent Forms form to the community — it is the shape of a new, unsaved feed, not the settings of a saved one. Field mapping keys such as `Email` and `username` hold Fluent Forms shortcodes once configured. The double underscore in the hook name is not a typo.
+These are the starting values of the feed form that an admin sees when connecting a Fluent Forms form to the community. They describe a new, unsaved feed, not the settings of a saved one. Once configured, mapping keys such as `Email` and `username` hold Fluent Forms shortcodes. The double `_` in the hook name is not a typo.
 
 ### Parameters
 
@@ -145,7 +154,7 @@ Supplies the initial state of the feed form an administrator sees when connectin
 | 1 | `$fields` | `array` | Feed defaults: `name`, `space_ids`, `Email`, `username`, `enableAutoLogin`, `sendEmailToNewUser`, `conditionals`, `enabled`. |
 | 2 | `$formId` | `int` | The Fluent Forms form being connected. |
 
-**Return:** `array` — the feed defaults, rendered into the integration settings form.
+**Return:** `array`: the feed defaults, shown in the integration settings form.
 
 ### Call Sites
 
@@ -155,8 +164,11 @@ Supplies the initial state of the feed form an administrator sees when connectin
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/fluentform__defaults', function ($fields, $formId) {
+    // Change $fields here, using the other arguments if needed...
     return $fields;
 }, 10, 2);
 ```
@@ -168,9 +180,9 @@ add_filter('fluent_community/fluentform__defaults', function ($fields, $formId) 
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the default player settings applied to a FluentPlayer embed.
+- **When it fires:** Filters the default player settings for a FluentPlayer embed.
 
-Applied last, after the plugin defaults have been merged with the stored FluentPlayer settings and after the iOS Safari compatibility pass has forced `playsinline` and `preload` — so a callback can undo those corrections, which is rarely what you want. Note `loadStrategy` is deliberately set to `idle` because the portal is a single-page app; changing it can leave players uninitialised after client-side navigation.
+The filter runs last. Before it, the plugin merges its defaults with the stored FluentPlayer settings. On iOS Safari, a compatibility pass then forces `playsinline` and `preload`, and `muted` when autoplay is on. A callback can undo those corrections, which is rarely what you want. The plugin sets `loadStrategy` to `idle` on purpose, because the portal is a single-page app. If you change it, players can stay uninitialised after client-side navigation.
 
 ### Parameters
 
@@ -178,7 +190,7 @@ Applied last, after the plugin defaults have been merged with the stored FluentP
 | --- | --- | --- | --- |
 | 1 | `$settings` | `array` | Player settings such as `viewType`, `brandColor`, `aspectRatio`, `playsInline`, `loadStrategy`, and any stored overrides. |
 
-**Return:** `array` — the settings map handed to the player.
+**Return:** `array`: the settings map passed to the player.
 
 ### Call Sites
 
@@ -188,8 +200,11 @@ Applied last, after the plugin defaults have been merged with the stored FluentP
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/fluentplayer_defaults_settings', function ($settings) {
+    // Change $settings here...
     return $settings;
 }, 10, 1);
 ```
@@ -203,9 +218,9 @@ add_filter('fluent_community/fluentplayer_defaults_settings', function ($setting
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the audio MIME types the FluentPlayer upload endpoint accepts.
+- **When it fires:** Filters the audio MIME types that the FluentPlayer upload endpoint accepts.
 
-Only applied when audio uploads are switched on in the FluentPlayer settings — with `enable_audio` off the allowed list is emptied before the filter would run, so a callback cannot enable audio uploads on its own. Defaults cover MP3, WAV, MP4 audio, AAC, Ogg and FLAC.
+The filter runs only when audio uploads are on in the FluentPlayer settings. With `enable_audio` off, the allowed list is empty and the filter never runs. So a callback cannot turn on audio uploads by itself. The defaults cover MP3, WAV, MP4 audio, AAC, Ogg and FLAC.
 
 ### Parameters
 
@@ -213,7 +228,7 @@ Only applied when audio uploads are switched on in the FluentPlayer settings —
 | --- | --- | --- | --- |
 | 1 | `$audioTypes` | `array` | MIME type strings. |
 
-**Return:** `array` — a flat list of MIME types.
+**Return:** `array`: a flat list of MIME types.
 
 ### Call Sites
 
@@ -223,8 +238,11 @@ Only applied when audio uploads are switched on in the FluentPlayer settings —
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/support_audio_types', function ($audioTypes) {
+    // Change $audioTypes here...
     return $audioTypes;
 }, 10, 1);
 ```
@@ -238,9 +256,9 @@ add_filter('fluent_community/support_audio_types', function ($audioTypes) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the video MIME types the FluentPlayer upload endpoint accepts.
+- **When it fires:** Filters the video MIME types that the FluentPlayer upload endpoint accepts.
 
-Defaults to MP4, WebM and QuickTime. The list is deduplicated, joined into the validator's `mimetypes` rule and also used to build the upload control's accept list, so it is both the client hint and the server-side check. Adding a type here does not make WordPress accept the extension elsewhere, and the browser still has to be able to play it.
+The default is MP4, WebM and QuickTime. The endpoint removes duplicates and joins the list into the validator's `mimetypes` rule. This is a server-side check only. The portal's upload control has its own fixed list of file extensions, so a new type here does not change what the file picker offers. Adding a type does not make WordPress accept the extension elsewhere. The browser must also be able to play it.
 
 ### Parameters
 
@@ -248,7 +266,7 @@ Defaults to MP4, WebM and QuickTime. The list is deduplicated, joined into the v
 | --- | --- | --- | --- |
 | 1 | `$videoTypes` | `array` | MIME type strings. |
 
-**Return:** `array` — a flat list of MIME types.
+**Return:** `array`: a flat list of MIME types.
 
 ### Call Sites
 
@@ -258,8 +276,11 @@ Defaults to MP4, WebM and QuickTime. The list is deduplicated, joined into the v
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/support_video_types', function ($videoTypes) {
+    // Change $videoTypes here...
     return $videoTypes;
 }, 10, 1);
 ```
@@ -273,17 +294,17 @@ add_filter('fluent_community/support_video_types', function ($videoTypes) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the size ceiling for FluentPlayer media uploads, in the unit set by the companion filter.
+- **When it fires:** Filters the size limit for FluentPlayer media uploads, in the unit that the companion filter sets.
 
-Defaults to 300 and is interpreted alongside `fluent_community/video_upload_max_file_unit`: with the default `MB` unit, the value is multiplied by 1024 into the kilobytes the validator expects. Any unit string other than `MB` or `GB` leaves the number unmultiplied, so it is read as kilobytes. This is only the plugin's own limit — PHP's `upload_max_filesize` and the web server still apply, and the endpoint checks for those separately.
+The default is 300. The endpoint reads it together with `fluent_community/video_upload_max_file_unit`. With the default `MB` unit, it multiplies the value by 1024 to get the kilobytes the validator expects. With `GB`, it multiplies by 1024 twice. With any other unit, it leaves the number as it is, so the validator reads it as kilobytes. This is only the plugin's own limit. PHP's `upload_max_filesize` and the web server still apply, and the endpoint checks for those separately.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$maxFileSize` | `int` | The numeric ceiling, 300 by default. |
+| 1 | `$maxFileSize` | `int` | The numeric limit. 300 by default. |
 
-**Return:** `int` — a number in the configured unit; it also appears verbatim in the error message.
+**Return:** `int`: a number in the configured unit. It also appears unchanged in the error message.
 
 ### Call Sites
 
@@ -293,8 +314,11 @@ Defaults to 300 and is interpreted alongside `fluent_community/video_upload_max_
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/video_upload_max_file_size', function ($maxFileSize) {
+    // Change $maxFileSize here...
     return $maxFileSize;
 }, 10, 1);
 ```
@@ -308,17 +332,17 @@ add_filter('fluent_community/video_upload_max_file_size', function ($maxFileSize
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the unit the FluentPlayer upload size limit is expressed in.
+- **When it fires:** Filters the unit of the FluentPlayer upload size limit.
 
-Compared case-insensitively against `MB` and `GB`; anything else means the size is used as kilobytes unchanged, which is a quiet way to shrink the limit by a factor of 1024. The string is also shown to the user in the "file must be less than…" message, so return something readable.
+The endpoint compares it with `MB` and `GB`, ignoring case. With any other value, the endpoint uses the size as kilobytes, unchanged. Compared with `MB`, that shrinks the limit by a factor of 1024, with no warning. The "file size must be less than" error message also shows the string, so return something readable.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$maxFileUnit` | `string` | `MB` by default; `GB` is also recognised. |
+| 1 | `$maxFileUnit` | `string` | `MB` by default. `GB` is also recognised. |
 
-**Return:** `string` — a unit label. Unrecognised values are treated as kilobytes.
+**Return:** `string`: a unit label. The endpoint treats an unknown value as kilobytes.
 
 ### Call Sites
 
@@ -328,8 +352,11 @@ Compared case-insensitively against `MB` and `GB`; anything else means the size 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/video_upload_max_file_unit', function ($maxFileUnit) {
+    // Change $maxFileUnit here...
     return $maxFileUnit;
 }, 10, 1);
 ```
@@ -343,16 +370,16 @@ add_filter('fluent_community/video_upload_max_file_unit', function ($maxFileUnit
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Filters the default settings for the Paymattic (WPPayForm) community integration on a form.
+- **When it fires:** Filters the default settings of the Paymattic (WPPayForm) community integration on a form.
 
-Supplies the starting values shown when the integration is first configured for a form — space and course assignment, auto-login, welcome email, the conditional-logic block, and the removal triggers for subscription cancellation and refund. Requires Paymattic to be active. It does not affect a form whose integration settings have already been saved.
+These are the starting values shown when an admin first sets up the integration for a form. They cover the spaces and courses to enrol in, auto-login, the welcome email and the conditional-logic block. They also cover the payment trigger and the removal triggers for subscription cancellation and refund. Pro registers the integration only when Paymattic is active. The filter does not change a form whose integration settings are already saved.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$fields` | `array` | The default integration settings. |
-| 2 | `$formId` | `int` | The Paymattic form id. |
+| 2 | `$formId` | `int` | The Paymattic form ID. |
 
 **Return:** The default settings array.
 
@@ -364,8 +391,11 @@ Supplies the starting values shown when the integration is first configured for 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/wppayform__defaults', function ($fields, $formId) {
+    // Change $fields here, using the other arguments if needed...
     return $fields;
 }, 10, 2);
 ```

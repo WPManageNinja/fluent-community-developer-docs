@@ -20,9 +20,9 @@ description: "Notifications action hooks for FluentCommunity."
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires once a day to prune notifications older than a month.
+- **When it fires:** Fires once a day to delete notifications older than a month.
 
-Dispatched from the `fluent_community_daily_jobs` handler. The core callback deletes at most 100 rows whose `updated_at` is over a month old per run, so a backlog is cleared gradually rather than in one pass. It takes no arguments and runs in an Action Scheduler request, so there is no current user.
+The `fluent_community_daily_jobs` handler fires it. The core callback deletes notifications whose `updated_at` is more than a month old, with their subscriber rows. It works in batches of 100 and keeps going until none are left or the request has used about 30 seconds. A large backlog can therefore take more than one day. When no old notifications are left, it also deletes feed meta rows `_last_email_user_id` and `_last_mention_email_user_id` older than a week. It takes no arguments. It runs in an Action Scheduler request, so there is no current user.
 
 ### Call Sites
 
@@ -32,8 +32,11 @@ Dispatched from the `fluent_community_daily_jobs` handler. The core callback del
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/remove_old_notifications', function () {
+    // Your code here...
 }, 10, 0);
 ```
 

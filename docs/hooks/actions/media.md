@@ -32,7 +32,7 @@ description: "Media action hooks for FluentCommunity."
 - **Call sites:** 1
 - **When it fires:** Runs before a Giphy search is sent, so a listener can refuse it.
 
-The contract is to throw: a listener that throws an exception makes the endpoint answer 429 with that exception's message, and returning a value does nothing. The message reaches the client as written, so keep internal detail out of it. Only exceptions are caught — an error thrown instead escapes as a 500. Core's own rate limiter listens here and exempts site admins before it counts anything. The cached first page of trending images is served before this point, so the hook does not fire once per Giphy request.
+To refuse, throw an exception. The endpoint then answers 429 with the exception's message. Returning a value does nothing. The client sees the message as written, so keep internal detail out of it. The endpoint catches only exceptions, so a PHP `Error` escapes as a 500. Core's own rate limiter listens here and exempts site admins before it counts. The hook fires only for a logged-in member. The cached first page of trending GIFs is served before this point, so the hook does not fire for every Giphy request.
 
 ### Parameters
 
@@ -48,8 +48,11 @@ The contract is to throw: a listener that throws an exception makes the endpoint
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/check_rate_limit/giphy', function ($user) {
+    // Your code here, with $user...
 }, 10, 1);
 ```
 
@@ -62,9 +65,9 @@ add_action('fluent_community/check_rate_limit/giphy', function ($user) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Runs before an upload is validated so rate limiters can abort the request.
+- **When it fires:** Runs before an upload is processed, so a rate limiter can stop it.
 
-Core attaches `RateLimitHandler::maybeLimitMediaUpload()`, which throws once the member has created more media rows than `fluent_community/rate_limit/media_upload_per_minute` allows in the last 60 seconds. It runs after the PHP upload-size sanity check but before MIME validation, so nothing about the file is available yet. Site administrators are exempted inside the callback.
+Core attaches `RateLimitHandler::maybeLimitMediaUpload()`. It counts the member's uploads in a locked per-minute counter and throws an exception once the member passes `fluent_community/rate_limit/media_upload_per_minute`. Site administrators are exempt inside that callback. At the upload endpoint it runs after the PHP upload size check and before MIME validation, so no file data is available yet. The endpoint answers 429 with the exception message. The MCP image upload fires it too, before it fetches the image, and returns the message as a `WP_Error`.
 
 ### Parameters
 
@@ -81,8 +84,11 @@ Core attaches `RateLimitHandler::maybeLimitMediaUpload()`, which throws once the
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/check_rate_limit/media_upload', function ($user) {
+    // Your code here, with $user...
 }, 10, 1);
 ```
 
@@ -101,13 +107,16 @@ add_action('fluent_community/check_rate_limit/media_upload', function ($user) {
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:1613` | `$currentUser` (User) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:972` | `$user` (User) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:1158` | `$user` (User) |
 | Core | `fluent-community/Modules/FeaturesHandler.php:104` | `$user` (User) |
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/check_rate_limit/oembed', function ($currentUser) {
+    // Your code here, with $currentUser...
 }, 10, 1);
 ```
 
@@ -118,9 +127,9 @@ add_action('fluent_community/check_rate_limit/oembed', function ($currentUser) {
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Fires when an upload was refused because cloud storage could not take it.
+- **When it fires:** Fires when Pro cloud storage refuses an upload.
 
-The local file has already been deleted by the time this runs and no media row was ever written, so the path is useful for logging and nothing else. It fires once per failed file, so one request with several files fires it several times. It only happens in strict mode: without strict mode a failed push leaves the file on the server and says nothing.
+Core has already deleted the local file when this runs, and no media row was written. The path is useful for logging only. It fires once per failed file, so one request with several files can fire it several times. It fires only in strict mode, including strict mode with cloud storage turned off. Without strict mode it never fires. A push that fails with an exception or an empty answer then keeps the file on the server. A push that returns a `WP_Error` refuses the upload but keeps the local file.
 
 ### Parameters
 
@@ -137,8 +146,11 @@ The local file has already been deleted by the time this runs and no media row w
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/cloud_storage_upload_failed', function ($mediaPath, $error) {
+    // Your code here, with $mediaPath and $error...
 }, 10, 2);
 ```
 
@@ -151,9 +163,9 @@ add_action('fluent_community/cloud_storage_upload_failed', function ($mediaPath,
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Asks the owning storage driver to delete a media file it holds, named after the driver.
+- **When it fires:** Asks a storage driver to delete a media file that it holds, named after the driver.
 
-The suffix is `$media->driver`, so the live name is `fluent_community/delete_remote_media_s3` for Pro's cloud storage. It is the else-branch of `Media::deleteFile()`: local files are unlinked directly and never reach a hook. Nothing verifies that a handler exists, so a media row on an unhandled driver has its database row removed while the remote object is left behind.
+The suffix is `$media->driver`, so Pro cloud storage listens on `fluent_community/delete_remote_media_s3`. It is the else branch of `Media::deleteFile()`, which runs when a media row is deleted. Core deletes local files directly, and they never reach a hook. Nothing checks that a handler exists. A media row on a driver without a handler loses its database row, and the remote file stays.
 
 ### Parameters
 
@@ -169,8 +181,11 @@ The suffix is `$media->driver`, so the live name is `fluent_community/delete_rem
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/delete_remote_media_{this}', function ($media) {
+    // Your code here, with $media...
 }, 10, 1);
 ```
 
@@ -185,14 +200,14 @@ add_action('fluent_community/delete_remote_media_{this}', function ($media) {
 - **Call sites:** 1
 - **When it fires:** Fires just before a locally stored document is streamed to the browser.
 
-Runs after the permission check has passed, on the local-driver path only — documents on a cloud storage driver redirect to a signed URL and never reach this action. It fires for inline views as well as downloads, and headers have not been sent yet, so a callback can still short-circuit. Note this is a download of a document, not of a media-gallery item.
+It runs after the permission check has passed, on the local driver path only. Documents on a cloud storage driver redirect to a signed URL and never reach this action. It fires for inline views as well as downloads. Headers are not sent yet, so a callback can still stop the request. It covers document downloads only, not media gallery items.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$document` | `\FluentCommunity\App\Models\Media` | The media row being served (object_source is space_document or lesson_document). |
-| 2 | `$forceDownload` | `string` | The raw force_download request value; empty means serve PDFs and raster images inline. |
+| 1 | `$document` | `\FluentCommunity\App\Models\Media` | The media row being served (`object_source` is `space_document` or `lesson_document`). |
+| 2 | `$forceDownload` | `string` | The raw `force_download` request value. Empty means PDFs and raster images open inline. |
 
 ### Call Sites
 
@@ -202,8 +217,11 @@ Runs after the permission check has passed, on the local-driver path only — do
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/document/local_file_access', function ($document, $forceDownload) {
+    // Your code here, with $document and $forceDownload...
 }, 10, 2);
 ```
 
@@ -214,9 +232,9 @@ add_action('fluent_community/document/local_file_access', function ($document, $
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 4
-- **When it fires:** Signals that one or more media rows attached to a post should be detached and cleaned up.
+- **When it fires:** Asks core to detach and clean up one or more media rows of a post.
 
-Despite the name this is a request to clean up, not a notification that a delete already happened: core's `CleanupHandler::handleMediaDelete()` is what actually queues the files for removal, and lesson documents are routed to the lesson-specific path instead. The only live callers are in the Pro Document Library, which passes documents being replaced or removed; the one core call site in `FeedsController::deleteMediaPreview()` is commented out, so deleting a post's preview image does not currently fire it.
+Despite the name, it is a request to clean up. It does not report a delete that already happened. Core's `CleanupHandler::handleMediaDelete()` does the work and queues the files for removal. A single lesson document goes to the lesson-specific path instead. The only callers are in the Pro document library, which passes documents that are replaced or removed. Core itself never fires it. Removing a post's preview image does not fire it either.
 
 ### Parameters
 
@@ -235,8 +253,11 @@ Despite the name this is a request to clean up, not a notification that a delete
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/feed/media_deleted', function ($media) {
+    // Your code here, with $media...
 }, 10, 1);
 ```
 
@@ -249,9 +270,9 @@ add_action('fluent_community/feed/media_deleted', function ($media) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires hourly to clean up media that was uploaded but never attached to anything.
+- **When it fires:** Fires every hour to clean up media that was uploaded but never attached to anything.
 
-Dispatched from the `fluent_community_scheduled_hour_jobs` handler. The core callback removes at most 30 inactive media rows older than two hours per run, so a large backlog drains over several hours. The two-hour grace period is what lets a member leave a composer open without losing their upload. It takes no arguments.
+The `fluent_community_scheduled_hour_jobs` handler fires it. The core callback deletes inactive media rows older than two hours, 30 at a time. It repeats until none are left or the request has used about 45 seconds. A very large backlog therefore drains over several runs. The two-hour grace period lets a member leave a composer open without losing an upload. It takes no arguments.
 
 ### Call Sites
 
@@ -261,8 +282,11 @@ Dispatched from the `fluent_community_scheduled_hour_jobs` handler. The core cal
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/maybe_delete_draft_medias', function () {
+    // Your code here...
 }, 10, 0);
 ```
 
@@ -285,8 +309,11 @@ add_action('fluent_community/maybe_delete_draft_medias', function () {
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/remote_media_delete_failed', function ($media, $result) {
+    // Your code here, with $media and $result...
 }, 10, 2);
 ```
 
@@ -297,16 +324,16 @@ add_action('fluent_community/remote_media_delete_failed', function ($media, $res
 - **Type:** action
 - **Edition:** Core <span class="edition-note">(also fired by Pro)</span>
 - **Call sites:** 7
-- **When it fires:** Requests deletion of media records matching a set of public URLs.
+- **When it fires:** Asks core to delete the media records that match a set of public URLs.
 
-This is an action rather than a filter, and the work is done by core's `CleanupHandler`, which resolves the URLs to media rows and queues the files for removal. Fire it yourself when you replace an image that FluentCommunity owns — spaces, space groups, profiles, lockscreens and Pro quizzes all do. The optional `$wheres` array currently understands only `sub_object_id`, which scopes the lookup to one owning record and prevents deleting an identical URL used elsewhere; omit it and every matching row is removed.
+It is an action, and core's `CleanupHandler` does the work: it finds the media rows for the URLs and queues their files for removal. Fire it yourself when you replace an image that FluentCommunity owns. Spaces, space groups, profiles, lock screens and Pro quizzes all do. The optional `$wheres` array accepts `sub_object_id`, `user_id` and `object_sources`. Each one narrows the lookup, so a shared URL does not delete media that belongs to another record or user. Without them, every matching row is removed.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$mediaUrls` | `array` | Public media URLs to remove. An empty array is a no-op. |
-| 2 | `$wheres` | `array` | Optional constraints. Only `sub_object_id` is honoured. |
+| 1 | `$mediaUrls` | `array` | Public media URLs to remove. An empty array does nothing. |
+| 2 | `$wheres` | `array` | Optional limits: `sub_object_id`, `user_id` and `object_sources` (a list). |
 
 ### Call Sites
 
@@ -322,8 +349,11 @@ This is an action rather than a filter, and the work is done by core's `CleanupH
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/remove_medias_by_url', function ($mediaUrls, $wheres) {
+    // Your code here, with $mediaUrls and $wheres...
 }, 10, 2);
 ```
 
@@ -338,7 +368,7 @@ add_action('fluent_community/remove_medias_by_url', function ($mediaUrls, $where
 - **Call sites:** 1
 - **When it fires:** Fires when a member loads a page of a space media gallery.
 
-Fires once per request, including for each paged scroll, so it is a page-view signal rather than a first-visit signal. It runs only after the can_view_media permission check has passed.
+It fires once per request, including each paged scroll. Treat it as a page-view signal, not a first-visit signal. It runs only after the `can_view_media` permission check has passed.
 
 ### Parameters
 
@@ -346,7 +376,7 @@ Fires once per request, including for each paged scroll, so it is a page-view si
 | --- | --- | --- | --- |
 | 1 | `$space` | `\FluentCommunity\App\Models\Space` | The space whose gallery was viewed. |
 | 2 | `$user` | `\FluentCommunity\App\Models\User` | The viewer, or null for a guest on a public space. |
-| 3 | `$type` | `string` | The tab viewed — photos, videos or audios. |
+| 3 | `$type` | `string` | The tab viewed: `photos`, `videos` or `audios`. |
 
 ### Call Sites
 
@@ -356,8 +386,11 @@ Fires once per request, including for each paged scroll, so it is a page-view si
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/space_media/viewed', function ($space, $user, $type) {
+    // Your code here, with $space, $user and $type...
 }, 10, 3);
 ```
 

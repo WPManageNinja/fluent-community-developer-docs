@@ -41,15 +41,15 @@ description: "Feeds action hooks for FluentCommunity."
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Runs at the very top of the create-post endpoint so rate limiters can abort the request.
+- **When it fires:** Fires twice while a post is created, so rate limiters can stop the request.
 
-Core attaches `RateLimitHandler::maybeLimitPost()`, which throws when the author has created more posts than `fluent_community/rate_limit/posts_per_5_minutes` allows in the last five minutes. Throwing is the intended way to refuse a post from here — there is no return value, and the controller has not yet validated or sanitised anything, so the only thing you can reliably inspect is the user. Site administrators are exempted inside core's callback, not before the hook.
+The first call is at the top of `FeedsController::store()`, before any validation or sanitizing. The second call is inside the database transaction, after a lock on the user and just before the duplicate check and the insert. So callbacks must give the same answer when they run twice. Core attaches `RateLimitHandler::maybeLimitPost()`. It throws when the author has reached the `fluent_community/rate_limit/posts_per_5_minutes` limit for the last five minutes. To refuse a post from here, throw an exception; the controller returns its message with HTTP 429. There is no return value. Site admins are exempt inside core's callback, not before the hook.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$user` | `\FluentCommunity\App\Models\User` | The authenticated author. |
+| 1 | `$user` | `\FluentCommunity\App\Models\User` | The logged-in author. |
 
 ### Call Sites
 
@@ -60,8 +60,11 @@ Core attaches `RateLimitHandler::maybeLimitPost()`, which throws when the author
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/check_rate_limit/create_post', function ($user) {
+    // Your code here, with $user...
 }, 10, 1);
 ```
 
@@ -74,28 +77,31 @@ add_action('fluent_community/check_rate_limit/create_post', function ($user) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Fires when a newly created post contains @-mentions, carrying the mentioned user models.
+- **When it fires:** Fires when a new post has @-mentions, with the mentioned user models.
 
-Fired from `FeedsController::store()` and from `FeedsHelper::createFeed()`, in both cases immediately after the post row is saved and before its media is attached — so `$feed->media` is not populated yet. It fires regardless of the resulting status, including for posts held as `pending` or `scheduled`. Editing a post to add a mention does not fire it. For the notification-side event, which passes IDs rather than models and only runs for published posts, use `fluent_community/feed_mentioned_user_ids`.
+`FeedsController::store()` and `FeedsHelper::createFeed()` fire it. In both, it fires right after the post row is saved and before media is attached, so `$feed->media` is not filled yet. It fires for any resulting status, including posts held as `pending` or `scheduled`. Editing a post to add a mention does not fire it. For the notification-side event, use `fluent_community/feed_mentioned_user_ids`. That one passes IDs, not models, and runs only when `fluent_community/feed/created` fires.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The freshly saved post. |
-| 2 | `$users` | `array` | The mentioned `User` models resolved from the message body. |
+| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post that was just saved. |
+| 2 | `$users` | `array` | The mentioned `User` models found in the message body. |
 
 ### Call Sites
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:420` | `$feed` (Feed)<br>`Arr::get($mentions, 'users')` (array) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:703` | `$feed` (Feed)<br>`$mentions['users']` (array) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:889` | `$feed` (Feed)<br>`$mentions['users']` (array) |
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/feed_mentioned', function ($feed, $users) {
+    // Your code here, with $feed and $users...
 }, 10, 2);
 ```
 
@@ -108,15 +114,15 @@ add_action('fluent_community/feed_mentioned', function ($feed, $users) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires while mention notifications are being built for a published post.
+- **When it fires:** Fires while mention notifications are built for a post that went live.
 
-Hangs off `fluent_community/feed/created`, so unlike `fluent_community/feed_mentioned` it only sees posts that reached a published state. It runs before the mention notification row is created, and the IDs come from the post's `meta.mentioned_user_ids`, which means they are the IDs recorded at save time rather than a fresh parse of the body.
+It runs from a `fluent_community/feed/created` listener. So unlike `fluent_community/feed_mentioned`, it only sees posts that fire that hook. It runs before the mention notification row is created. The IDs come from the post's `meta.mentioned_user_ids`. So they are the IDs recorded when the post was saved, not a new parse of the body.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The published post. |
+| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post that went live. |
 | 2 | `$mentionedUserIds` | `array` | WordPress user IDs read from `meta.mentioned_user_ids`. |
 
 ### Call Sites
@@ -127,8 +133,11 @@ Hangs off `fluent_community/feed/created`, so unlike `fluent_community/feed_ment
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/feed_mentioned_user_ids', function ($feed, $mentionedUserIds) {
+    // Your code here, with $feed and $mentionedUserIds...
 }, 10, 2);
 ```
 
@@ -141,9 +150,9 @@ add_action('fluent_community/feed_mentioned_user_ids', function ($feed, $mention
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 3
-- **When it fires:** Runs immediately before a post row is deleted, while its relations are still readable.
+- **When it fires:** Fires just before a post row is deleted, while its related rows can still be read.
 
-This is the last point at which comments, reactions, activities, media and notifications attached to the post can still be queried — core's `CleanupHandler` uses exactly that window to cascade the deletes. Once the post is gone, `fluent_community/feed/deleted` fires with only the integer ID.
+This is the last point where you can still query the post's comments, reactions, activities, media and notifications. Core's `CleanupHandler` uses this point to delete those related rows. Pro's scheduler uses it to cancel a pending `fluent_community/feed/scheduled_publish` job. Besides the delete endpoint, two bulk jobs fire it for each post: space deletion (`SpaceDeletionService`) and the member content purge (`MemberContentPurgeService`). After the post is gone, `fluent_community/feed/deleted` fires with only the integer ID.
 
 ### Parameters
 
@@ -161,8 +170,11 @@ This is the last point at which comments, reactions, activities, media and notif
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/feed/before_deleted', function ($feed) {
+    // Your code here, with $feed...
 }, 10, 1);
 ```
 
@@ -175,9 +187,9 @@ add_action('fluent_community/feed/before_deleted', function ($feed) {
 - **Type:** action
 - **Edition:** Core <span class="edition-note">(also fired by Pro)</span>
 - **Call sites:** 5
-- **When it fires:** Runs after a post has been saved and published, once its media and mentions are attached.
+- **When it fires:** Fires after a post is saved and goes live, once its media is attached.
 
-Fired from `FeedsHelper::createFeed()` and from `FeedsController::createFeed()`, and again from Pro when a scheduled post goes live or a moderator approves a held post — so a single post can reach this hook through more than one path, but only once per publication. Posts that end up `scheduled`, `pending` or any other non-published status skip it entirely; those fire `fluent_community/feed/scheduled` or `fluent_community/feed/new_feed_{status}` instead. Core uses it to write the activity row and to dispatch mention notifications.
+Core fires it from `FeedsController::store()` and `FeedsHelper::createFeed()`. Pro fires it again when a scheduled post goes live and when a moderator approves a held post. So a post can reach this hook by more than one path, but only once each time it goes live. On the `store()` path, posts saved as `published` or `unlisted` fire it. Posts saved as `scheduled`, `pending` or another status fire `fluent_community/feed/scheduled` or `fluent_community/feed/new_feed_{status}` instead. `FeedsHelper::createFeed()` fires it without checking the status. Core uses it to write the activity row and to send mention notifications.
 
 ### Parameters
 
@@ -193,12 +205,15 @@ Fired from `FeedsHelper::createFeed()` and from `FeedsController::createFeed()`,
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ModerationController.php:302` | `$content` (mixed) |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/SchedulePostsController.php:100` | `$feed` (Feed) |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:468` | `$feed` (Feed) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:715` | `$feed` (Feed) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:901` | `$feed` (Feed) |
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/feed/created', function ($feed) {
+    // Your code here, with $feed...
 }, 10, 1);
 ```
 
@@ -211,9 +226,9 @@ add_action('fluent_community/feed/created', function ($feed) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 3
-- **When it fires:** Runs after a post row has been deleted, with only its ID.
+- **When it fires:** Fires after a post row is deleted, with only its ID.
 
-The model is gone by this point, so capture anything you need from `fluent_community/feed/before_deleted` instead. Pro uses it to drop moderation reports filed against the post. Deleting a space, which removes its posts in bulk, does not route through the controller and therefore does not fire this hook per post.
+The model is gone at this point, so capture what you need in `fluent_community/feed/before_deleted`. Pro uses this hook to remove moderation reports filed against the post. The delete endpoint fires it. Space deletion (`SpaceDeletionService`) and the member content purge (`MemberContentPurgeService`) also fire it once for each post they delete.
 
 ### Parameters
 
@@ -231,8 +246,11 @@ The model is gone by this point, so capture anything you need from `fluent_commu
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/feed/deleted', function ($feedId) {
+    // Your code here, with $feedId...
 }, 10, 1);
 ```
 
@@ -245,16 +263,16 @@ add_action('fluent_community/feed/deleted', function ($feedId) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Content-type-scoped action fired right after a post of that type is saved.
+- **When it fires:** Fires right after a post of a given content type is saved.
 
-The suffix is the `content_type` value submitted with the request, so the live names are `fluent_community/feed/just_created_type_document` and `..._survey`. It fires only when the request carried a non-empty `content_type`, straight after `fluent_community/feed_mentioned` and before media is attached, and before any status branching — a post held for moderation reaches it too. Pro's Document Library uses it to bind uploaded documents to the new post.
+The suffix is the `content_type` value sent with the request. So the names in use are `fluent_community/feed/just_created_type_document` and `..._survey`. It fires only when the request has a non-empty `content_type`. It fires right after `fluent_community/feed_mentioned` and before media is attached. It also fires before the status branches, so a post held for moderation reaches it too. Pro's Document Library uses it to link uploaded documents to the new post.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The freshly saved post. |
-| 2 | `$requestData` | `array` | The raw request payload, including the type-specific fields. |
+| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post that was just saved. |
+| 2 | `$requestData` | `array` | The raw request payload, including the fields for that type. |
 
 ### Call Sites
 
@@ -264,8 +282,11 @@ The suffix is the `content_type` value submitted with the request, so the live n
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/feed/just_created_type_{formContentType}', function ($feed, $requestData) {
+    // Your code here, with $feed and $requestData...
 }, 10, 2);
 ```
 
@@ -278,15 +299,15 @@ add_action('fluent_community/feed/just_created_type_{formContentType}', function
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Status-scoped action for a new post that did not go live, where the suffix is the post status.
+- **When it fires:** Fires for a new post that did not go live; the suffix is the post status.
 
-The real names are `fluent_community/feed/new_feed_pending`, `..._draft` and so on. It is reached only when the saved status is neither `published` nor `unlisted`, and never for `scheduled`, which is intercepted earlier by `fluent_community/feed/scheduled`. In practice `pending` is the live case: Pro's moderation handler listens on it to attach the flag record to a held post. Posts that go live fire `fluent_community/feed/created` instead.
+The real names are `fluent_community/feed/new_feed_pending`, `..._draft` and so on. It fires only when the saved status is neither `published` nor `unlisted`. It never fires for `scheduled`, because `fluent_community/feed/scheduled` handles that status earlier. In practice `pending` is the case in use: Pro's moderation handler listens on it to attach the flag record to a held post. Posts that go live fire `fluent_community/feed/created` instead.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The saved post, in its non-published status. |
+| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The saved post, with its status that is not live. |
 
 ### Call Sites
 
@@ -296,8 +317,11 @@ The real names are `fluent_community/feed/new_feed_pending`, `..._draft` and so 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/feed/new_feed_{feed}', function ($feed) {
+    // Your code here, with $feed...
 }, 10, 1);
 ```
 
@@ -310,16 +334,16 @@ add_action('fluent_community/feed/new_feed_{feed}', function ($feed) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires when a like is stored against a post.
+- **When it fires:** Fires when a like is stored on a post.
 
-Only likes reach it — bookmarks are stored through the same endpoint but skip the counter update and the hook. There are two identical call sites, `ReactionController::addOrRemovePostReact()` and `CommentsController::addOrRemovePostReact()`, because the two REST routes `POST /feeds/{id}/react` and `POST /feeds/{id}/reactions/toggle` are served by duplicated implementations; a given request fires it once. The reaction's `xprofile` relation is eager-loaded before the hook runs.
+Only likes fire it. Bookmarks use the same endpoint but skip the counter update and the hook. The REST routes `POST /feeds/{id}/react` and `POST /feeds/{id}/reactions/toggle` both run `ReactionController::addOrRemovePostReact()`. So there is one call site, and a request fires the hook once. The reaction's `xprofile` relation is loaded before the hook runs.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$react` | `\FluentCommunity\App\Models\Reaction` | The stored reaction row, with `xprofile` loaded. |
-| 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post that was liked, with the incremented count already saved. |
+| 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post that was liked, with the increased count already saved. |
 
 ### Call Sites
 
@@ -329,8 +353,11 @@ Only likes reach it — bookmarks are stored through the same endpoint but skip 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/feed/react_added', function ($react, $feed) {
+    // Your code here, with $react and $feed...
 }, 10, 2);
 ```
 
@@ -343,15 +370,15 @@ add_action('fluent_community/feed/react_added', function ($react, $feed) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires when a like is withdrawn from a post.
+- **When it fires:** Fires when a like is removed from a post.
 
-Passes the post only — the reaction row is already deleted, so there is no way to tell from here which user un-liked it. As with the add side, bookmarks do not fire it, and the same duplicated code exists in both `ReactionController` and `CommentsController`. The decremented `reactions_count` has been saved without touching the post's `updated_at`.
+It passes the post only. The reaction row is already deleted, so you cannot tell from here which user removed the like. Bookmarks do not fire it, the same as on the add side. It fires only when this request deleted a row. The lower `reactions_count` is already saved, and the post's `updated_at` is unchanged.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post, with the decremented count already saved. |
+| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post, with the lower count already saved. |
 
 ### Call Sites
 
@@ -361,8 +388,11 @@ Passes the post only — the reaction row is already deleted, so there is no way
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/feed/react_removed', function ($feed) {
+    // Your code here, with $feed...
 }, 10, 1);
 ```
 
@@ -377,13 +407,13 @@ add_action('fluent_community/feed/react_removed', function ($feed) {
 - **Call sites:** 1
 - **When it fires:** Fires after a scheduled post is moved to a new publish time.
 
-Fires only for posts still in `scheduled` status, and only once the new time has passed the 30-minutes-from-now minimum. The Action Scheduler job has already been unscheduled and re-queued at the new UTC time. Publishing a scheduled post early does not fire this — that path fires fluent_community/feed/created (and fluent_community/space_feed/created for space posts) instead.
+It fires only for posts still in `scheduled` status, and only when the new time is more than 30 minutes from now. The Action Scheduler job has already been removed and queued again at the new UTC time. Publishing a scheduled post early does not fire this hook. That path fires `fluent_community/feed/created`, and `fluent_community/space_feed/created` for space posts.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The rescheduled post, with the new scheduled_at saved. |
+| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The rescheduled post, with the new `scheduled_at` saved. |
 
 ### Call Sites
 
@@ -393,8 +423,11 @@ Fires only for posts still in `scheduled` status, and only once the new time has
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/feed/rescheduled', function ($feed) {
+    // Your code here, with $feed...
 }, 10, 1);
 ```
 
@@ -407,9 +440,9 @@ add_action('fluent_community/feed/rescheduled', function ($feed) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires when a newly created post is saved with the `scheduled` status.
+- **When it fires:** Fires when a new post is saved with the `scheduled` status.
 
-Checked before the published and non-published branches, so a scheduled post fires neither `fluent_community/feed/created` nor `fluent_community/feed/new_feed_{status}`. Nothing in core schedules the later publication: Pro's `SchedulePostHandler` listens here and queues `fluent_community/feed/scheduled_publish` for `$feed->scheduled_at`, which is when `fluent_community/feed/created` finally runs. Without Pro the post simply stays scheduled.
+The controller checks for it before the live and not-live branches. So a scheduled post fires neither `fluent_community/feed/created` nor `fluent_community/feed/new_feed_{status}`. Core does not publish the post later. Pro's `SchedulePostHandler` listens here and queues `fluent_community/feed/scheduled_publish` for the scheduled time. `fluent_community/feed/created` runs when that job publishes the post. Without Pro, the post stays scheduled.
 
 ### Parameters
 
@@ -425,8 +458,11 @@ Checked before the published and non-published branches, so a scheduled post fir
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/feed/scheduled', function ($feed) {
+    // Your code here, with $feed...
 }, 10, 1);
 ```
 
@@ -439,7 +475,7 @@ add_action('fluent_community/feed/scheduled', function ($feed) {
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 2
-- **When it fires:** Action Scheduler task that publishes one scheduled post when its time arrives.
+- **When it fires:** Action Scheduler job that publishes one scheduled post when its time comes.
 
 ::: info Scheduled job
 This action is not fired inline. It is registered as a recurring background job
@@ -447,13 +483,13 @@ and runs on a schedule, so the source below is where the job is *scheduled*, not
 where it fires. Hook it with `add_action()` as usual.
 :::
 
-Pro-only. Queued in the `fluent-community` group with the post ID as its single argument, and unscheduled again whenever the post is rescheduled, published early or deleted, so at most one pending occurrence exists per post. The handler is what flips the status to `published` and fires `fluent_community/feed/created`.
+Pro only. Pro queues it in the `fluent-community` group with the post ID as its only argument. Pro removes it when the post is rescheduled, published early or deleted, so each post has at most one pending job. The handler sets the status to `published` and fires `fluent_community/feed/created`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$feedId` | `int` | ID of the post due to be published. |
+| 1 | `$feedId` | `int` | ID of the post to publish. |
 
 ### Call Sites
 
@@ -464,8 +500,11 @@ Pro-only. Queued in the `fluent-community` group with the post ID as its single 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/feed/scheduled_publish', function ($feedId) {
+    // Your code here, with $feedId...
 }, 10, 1);
 ```
 
@@ -478,15 +517,15 @@ add_action('fluent_community/feed/scheduled_publish', function ($feedId) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires just before the "everyone" broadcast email for a post is queued.
+- **When it fires:** Fires just before the announcement email for a space post is queued.
 
-Only reached for space posts whose body carries the everyone tag and whose author is a space admin or moderator. Core does not use it as an event so much as a marker: `EmailNotificationHandler` calls `did_action()` on it to suppress the ordinary per-subscriber post email, so that a broadcast post is not mailed twice. Immediately afterwards `fluent_community/email_notify_users_everyone_tag` is scheduled for five minutes out.
+It fires only for a space post with `meta.send_announcement_email` set to `yes`, when announcement emails are turned on. The author must also be an admin or moderator of the space. Core uses it as a marker more than an event. `EmailNotificationHandler` calls `did_action()` on it and then skips the normal per-subscriber post email. So the post is not emailed twice. Right after the hook, core schedules `fluent_community/email_notify_users_everyone_tag` for five minutes later.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post carrying the everyone tag. |
+| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post that sends the announcement. |
 
 ### Call Sites
 
@@ -496,8 +535,11 @@ Only reached for space posts whose body carries the everyone tag and whose autho
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/feed/scheduling_everyone_tag', function ($feed) {
+    // Your code here, with $feed...
 }, 10, 1);
 ```
 
@@ -510,16 +552,16 @@ add_action('fluent_community/feed/scheduling_everyone_tag', function ($feed) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Runs after an existing post is saved with at least one changed column.
+- **When it fires:** Fires after an existing post is saved with at least one changed column.
 
-It is skipped when the save produced no dirty attributes, so editing a post without changing anything is silent. Two call sites pass different change sets: the full editor in `FeedsController::updateFeed()`, and `patchFeed()`, which only ever touches `is_sticky`, `priority` and `comments_disabled`. Media and topic changes are persisted before the hook runs but are not reflected in `$dirty`.
+It does not fire when the save changed no attributes, so an edit that changes nothing is silent. The two call sites pass different change sets. The full editor in `FeedsController::update()` can change any column. `patchFeed()` changes only `is_sticky`, `priority`, `comments_disabled`, and `status` for the list/unlist toggle. Media and topic changes are saved before the hook runs, but `$dirty` does not show them.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post after saving. |
-| 2 | `$dirty` | `array` | The changed attributes, keyed by column name, as returned by `getDirty()`. |
+| 2 | `$dirty` | `array` | The changed attributes, keyed by column name, as `getDirty()` returned them. |
 
 ### Call Sites
 
@@ -530,8 +572,11 @@ It is skipped when the save produced no dirty attributes, so editing a post with
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/feed/updated', function ($feed, $dirty) {
+    // Your code here, with $feed and $dirty...
 }, 10, 2);
 ```
 
@@ -544,16 +589,16 @@ add_action('fluent_community/feed/updated', function ($feed, $dirty) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires when an edit changes a post from one content type to another, named after the outgoing type.
+- **When it fires:** Fires when an edit changes a post's content type; the suffix is the old type.
 
-The suffix is the type being left behind, so a document post turned back into text fires `fluent_community/feed/updating_content_type_old_document`. It runs before the post is saved, giving a callback the chance to clean up the old type's attachments while they are still linked — that is exactly what Pro's Document Library does. Nothing fires for the incoming type; use `fluent_community/feed/update_feed_data_type_{newContentType}` for that side.
+For example, a document post changed back to text fires `fluent_community/feed/updating_content_type_old_document`. The controller compares the request's `content_type` with the stored type as strings. So a request without `content_type` also fires it, with an empty `$newContentType`, unless the stored type is empty too. It runs before the post is saved. So a callback can clean up the old type's attachments while they are still linked. Pro's Document Library does that. Nothing fires for the new type; use `fluent_community/feed/update_feed_data_type_{newContentType}` for that side.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$existingFeed` | `\FluentCommunity\App\Models\Feed` | The post as currently stored, before the update is applied. |
-| 2 | `$newContentType` | `string` | The content type it is changing to. |
+| 1 | `$existingFeed` | `\FluentCommunity\App\Models\Feed` | The post as it is stored, before the update. |
+| 2 | `$newContentType` | `string` | The content type it changes to. |
 | 3 | `$requestData` | `array` | The raw request payload. |
 
 ### Call Sites
@@ -564,8 +609,11 @@ The suffix is the type being left behind, so a document post turned back into te
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/feed/updating_content_type_old_{existingContentType}', function ($existingFeed, $newContentType, $requestData) {
+    // Your code here, with $existingFeed, $newContentType and $requestData...
 }, 10, 3);
 ```
 
@@ -592,8 +640,11 @@ is the concrete name to hook; the pattern is documented under that placeholder.
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/feed/updating_content_type_old_document', function ($existingFeed, $newContentType, $requestData) {
+    // Your code here, with $existingFeed, $newContentType and $requestData...
 }, 10, 3);
 ```
 
@@ -604,9 +655,9 @@ add_action('fluent_community/feed/updating_content_type_old_document', function 
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Passes the main feed list query by reference so callbacks can constrain it before it is paged.
+- **When it fires:** Passes the main feed list query by reference, so callbacks can narrow it before paging.
 
-Fired with `do_action_ref_array()`, so declare the first parameter as `&$query` and mutate it in place — returning a builder does nothing. It runs after search, topic, status, space, author and access scoping have been applied and immediately before `limit()`/`offset()`, which makes it the right place to add joins or further `where` clauses but the wrong place to change the page size. `$queryArgs` is the resolved, array-filtered context and always carries `is_main_query`, true only for the unfiltered global feed. Pro uses it to apply block lists and the "Following" sort.
+Core fires it with `do_action_ref_array()`. Declare the first parameter as `&$query` and change it in place; returning a builder does nothing. It runs after search, topic, status, space, author and access scoping. It runs right before `limit()` and `offset()`. So it is the right place to add joins or more `where` clauses, but not to change the page size. `$queryArgs` holds the resolved context with empty values removed. It always holds `is_main_query`, which is true when no space, user or search is set. The global search (`PostSearchProvider`) also fires it. There, `$queryArgs['is_global_search']` is true, and the request array holds only `search`, `order_by_type` and `space`. Pro uses this hook for block lists and the "Following" sort.
 
 ### Parameters
 
@@ -625,8 +676,11 @@ Fired with `do_action_ref_array()`, so declare the first parameter as `&$query` 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/feeds_query', function ($query, $requestData, $queryArgs) {
+    // Your code here, with $query, $requestData and $queryArgs...
 }, 10, 3);
 ```
 
@@ -639,7 +693,7 @@ add_action('fluent_community/feeds_query', function ($query, $requestData, $quer
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 2
-- **When it fires:** Action Scheduler task that emails a member's followers about a new profile post.
+- **When it fires:** Action Scheduler job that emails a member's followers about a new profile post.
 
 ::: info Scheduled job
 This action is not fired inline. It is registered as a recurring background job
@@ -647,14 +701,14 @@ and runs on a schedule, so the source below is where the job is *scheduled*, not
 where it fires. Hook it with `add_action()` as usual.
 :::
 
-Pro-only, part of the Followers module. Scheduled two minutes after a profile post is published by the `fluent_community/profile_feed/created` listener, and re-scheduled by the handler in batches, so it fires more than once for a busy author. The second argument is the cursor into the follower list; it is 0 on the first run.
+Pro only, part of the Followers module. The `fluent_community/profile_feed/created` listener schedules it two minutes after a profile post goes live. The handler queues it again for each batch, so it fires more than once for an author with many followers. The second argument is the position in the follower list; it is 0 on the first run.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$feedId` | `int` | ID of the profile post. |
-| 2 | `$lastUserId` | `int` | Highest follower ID already mailed; 0 on the first batch. |
+| 2 | `$lastUserId` | `int` | Highest follower ID already emailed; 0 on the first batch. |
 
 ### Call Sites
 
@@ -665,8 +719,11 @@ Pro-only, part of the Followers module. Scheduled two minutes after a profile po
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/notify_profile_feed_new_post', function ($feedId, $lastUserId) {
+    // Your code here, with $feedId and $lastUserId...
 }, 10, 2);
 ```
 
@@ -679,15 +736,15 @@ add_action('fluent_community/notify_profile_feed_new_post', function ($feedId, $
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** The profile-scoped counterpart of `fluent_community/feed/created`, for posts with no space.
+- **When it fires:** Fires after `fluent_community/feed/created` for a new post with no space.
 
-Fires immediately after `fluent_community/feed/created` when `$feed->space_id` is empty. Note the asymmetry with `fluent_community/space_feed/created`: only `FeedsController::store()` fires this one, so a profile post created programmatically through `FeedsHelper::createFeed()` fires the generic hook and nothing else. Pro's Followers module hangs the follower email off it.
+It fires right after `fluent_community/feed/created` when `$feed->space_id` is empty. Unlike `fluent_community/space_feed/created`, only `FeedsController::store()` fires it. So a profile post created in code through `FeedsHelper::createFeed()` fires only the generic hook. Pro's Followers module sends the follower email from it.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The published post; `space_id` is empty. |
+| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post that went live; `space_id` is empty. |
 
 ### Call Sites
 
@@ -697,8 +754,11 @@ Fires immediately after `fluent_community/feed/created` when `$feed->space_id` i
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/profile_feed/created', function ($feed) {
+    // Your code here, with $feed...
 }, 10, 1);
 ```
 
@@ -711,15 +771,15 @@ add_action('fluent_community/profile_feed/created', function ($feed) {
 - **Type:** action
 - **Edition:** Core <span class="edition-note">(also fired by Pro)</span>
 - **Call sites:** 5
-- **When it fires:** The space-scoped counterpart of `fluent_community/feed/created`, for posts that belong to a space.
+- **When it fires:** Fires after `fluent_community/feed/created` for a new post in a space.
 
-Always fires immediately after `fluent_community/feed/created` and only when `$feed->space_id` is set; on the controller path a profile-only post fires `fluent_community/profile_feed/created` instead. Use it when your callback would otherwise have to guard on `$feed->space_id` — core hangs the space email notification off it.
+It always fires right after `fluent_community/feed/created`, and only when `$feed->space_id` is set. On the controller path, a profile post fires `fluent_community/profile_feed/created` instead. Use it when your callback would otherwise check `$feed->space_id`. Core sends the space email notification from it.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The published post; `space_id` is guaranteed non-empty. |
+| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post that went live; `space_id` is always set. |
 
 ### Call Sites
 
@@ -729,12 +789,15 @@ Always fires immediately after `fluent_community/feed/created` and only when `$f
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ModerationController.php:304` | `$content` (mixed) |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/SchedulePostsController.php:103` | `$feed` (Feed) |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:471` | `$feed` (Feed) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:718` | `$feed` (Feed) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:904` | `$feed` (Feed) |
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/space_feed/created', function ($feed) {
+    // Your code here, with $feed...
 }, 10, 1);
 ```
 
@@ -747,15 +810,15 @@ add_action('fluent_community/space_feed/created', function ($feed) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** The space-scoped counterpart of `fluent_community/feed/updated`.
+- **When it fires:** Fires after `fluent_community/feed/updated` for an edited post in a space.
 
-Fires directly after `fluent_community/feed/updated` when the edited post belongs to a space, and only from the full editor endpoint — `patchFeed()`, which toggles sticky, priority and comment locking, fires the generic hook alone. It carries no change set, so read `getChanges()` off the model or listen to the generic hook if you need the dirty map.
+It fires right after `fluent_community/feed/updated` when the edited post belongs to a space. Only the full editor endpoint fires it. `patchFeed()`, which changes sticky, priority, comment locking and the list/unlist status, fires only the generic hook. It passes no change set. Read `getChanges()` from the model, or listen to the generic hook if you need the dirty map.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post after saving; `space_id` is non-empty. |
+| 1 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post after saving; `space_id` is set. |
 
 ### Call Sites
 
@@ -765,8 +828,11 @@ Fires directly after `fluent_community/feed/updated` when the edited post belong
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/space_feed/updated', function ($feed) {
+    // Your code here, with $feed...
 }, 10, 1);
 ```
 

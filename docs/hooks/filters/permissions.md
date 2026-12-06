@@ -38,8 +38,11 @@ description: "Permissions filter hooks for FluentCommunity."
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/bulk_members/can_create_wp_users', function ($param1) {
+    // Change $param1 here...
     return $param1;
 }, 10, 1);
 ```
@@ -53,15 +56,15 @@ add_filter('fluent_community/bulk_members/can_create_wp_users', function ($param
 - **Call sites:** 8
 - **When it fires:** Filters whether a user may access the community portal at all.
 
-Applied at every return point of `Helper::canAccessPortal()`, so a callback sees the decision but not the reason behind it — the access level, role check and active-profile check are all collapsed into one boolean by the time it runs. No user ID is passed, so resolve the subject yourself if you need it. A callback that unconditionally returns `true` opens the portal to logged-out visitors as well.
+`Helper::canAccessPortal()` applies it at every return point. A callback sees the decision but not the reason. The access level, the role check and the active-profile check are all reduced to one boolean before the filter runs. No user ID is passed, so find the user yourself if you need it. A callback that always returns `true` also opens the portal to logged-out visitors.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$canAccess` | `bool` | The decision reached from the access level, role list and profile status. |
+| 1 | `$canAccess` | `bool` | The decision from the access level, the role list and the profile status. |
 
-**Return:** `bool` — `true` to allow portal access, `false` to deny. The value is used directly, so return a real boolean.
+**Return:** `bool`. Return `true` to allow portal access, `false` to deny it. The value is used as it is, so return a real boolean.
 
 ### Call Sites
 
@@ -78,8 +81,11 @@ Applied at every return point of `Helper::canAccessPortal()`, so a callback sees
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/can_access_portal', function ($canAccess) {
+    // Change $canAccess here...
     return $canAccess;
 }, 10, 1);
 ```
@@ -93,18 +99,18 @@ add_filter('fluent_community/can_access_portal', function ($canAccess) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Dynamic filter deciding whether the comment list for a post or lesson is returned at all.
+- **When it fires:** Filters whether a post, lesson or space page shows its comments.
 
-The placeholder is `$feed->type`, so in practice it is `fluent_community/can_view_comments_text` for ordinary posts and `fluent_community/can_view_comments_course_lesson` for lesson discussions — there is no un-suffixed variant to hook. Returning `false` makes the endpoint respond with an empty `comments` array rather than an error, so the client shows a post with no comments instead of a permission message. The post has already passed its own visibility check by then.
+The placeholder is `$feed->type`. For example, it is `fluent_community/can_view_comments_text` for ordinary posts and `fluent_community/can_view_comments_course_lesson` for lessons. Pro uses `fluent_community/can_view_comments_space_page`. There is no unsuffixed variant. `FeedsHelper::commentsVisible()` applies it. The default is `true` for a normal post. For an opt-in type (a lesson or a space page) the default is that row's comments setting. A third argument, `$user`, is the reader when it is not the current user, for example a notification recipient, and `null` otherwise. If you return `false`, the comment list and the comment reactions list come back empty, not as an error. Editing a comment or reacting to it returns a 403, and the single-comment view returns a 404. Search results drop the post's comments, and notifications about its comments are not sent. On the comment list endpoint, the post has already passed its own visibility check.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$canViewComments` | `bool` | Whether to return the comments. `true` by default. |
-| 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post or lesson the comments belong to. |
+| 1 | `$canViewComments` | `bool` | Whether to show the comments. `true` for a normal post; the comments setting for a lesson or space page. |
+| 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The post, lesson or space page that the comments belong to. |
 
-**Return:** `bool` — a falsy value yields an empty comment list, not a 403.
+**Return:** `bool`. A falsy value hides the comments.
 
 ### Call Sites
 
@@ -114,8 +120,11 @@ The placeholder is `$feed->type`, so in practice it is `fluent_community/can_vie
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/can_view_comments_{feed}', function ($canViewComments, $feed) {
+    // Change $canViewComments here, using the other arguments if needed...
     return $canViewComments;
 }, 10, 2);
 ```
@@ -131,16 +140,16 @@ add_filter('fluent_community/can_view_comments_{feed}', function ($canViewCommen
 - **Call sites:** 3
 - **When it fires:** Filters whether the current user may see the member list on the leaderboard.
 
-Reads the `leaderboard_members_visibility` privacy setting and otherwise mirrors the members-page check. It controls visibility of the ranked members, not whether the leaderboard feature itself is enabled.
+The default comes from the `leaderboard_members_visibility` privacy setting, with the same logic as the members-page check. The filter controls who sees the ranked members. It does not turn the leaderboard feature on or off.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$canView` | `bool` | The decision derived from the privacy setting. |
+| 1 | `$canView` | `bool` | The decision from the privacy setting. |
 | 2 | `$pageStatus` | `string` | The `leaderboard_members_visibility` setting: `everybody`, `logged_in`, or a moderator-only value. |
 
-**Return:** `bool` — `true` to allow viewing.
+**Return:** `bool`. Return `true` to allow viewing.
 
 ### Call Sites
 
@@ -152,8 +161,11 @@ Reads the `leaderboard_members_visibility` privacy setting and otherwise mirrors
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/can_view_leaderboard_members', function ($canView, $pageStatus) {
+    // Change $canView here, using the other arguments if needed...
     return $canView;
 }, 10, 2);
 ```
@@ -169,16 +181,16 @@ add_filter('fluent_community/can_view_leaderboard_members', function ($canView, 
 - **Call sites:** 3
 - **When it fires:** Filters whether the current user may view the members directory.
 
-Driven by the `members_page_status` privacy setting, with the same three-way shape as the profile and leaderboard checks. It gates the directory page only; individual profiles are governed separately by `fluent_community/can_view_user_profile`.
+The default comes from the `members_page_status` privacy setting. It has the same three cases as the profile and leaderboard checks. The filter controls the directory page only. `fluent_community/can_view_user_profile` controls single profiles.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$canView` | `bool` | The decision derived from the privacy setting. |
+| 1 | `$canView` | `bool` | The decision from the privacy setting. |
 | 2 | `$pageStatus` | `string` | The `members_page_status` setting: `everybody`, `logged_in`, or a moderator-only value. |
 
-**Return:** `bool` — `true` to allow viewing.
+**Return:** `bool`. Return `true` to allow viewing.
 
 ### Call Sites
 
@@ -190,8 +202,11 @@ Driven by the `members_page_status` privacy setting, with the same three-way sha
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/can_view_members_page', function ($canView, $pageStatus) {
+    // Change $canView here, using the other arguments if needed...
     return $canView;
 }, 10, 2);
 ```
@@ -207,17 +222,17 @@ add_filter('fluent_community/can_view_members_page', function ($canView, $pageSt
 - **Call sites:** 3
 - **When it fires:** Filters whether the current user may view a member profile page.
 
-The base decision comes from the `profile_page_visibility` privacy setting: `everybody` yields `true`, `logged_in` yields the login state, and anything else falls back to "own profile or moderator". `$pageStatus` is passed so a callback can relax one visibility mode without hard-coding the others. `$targetUserId` is frequently `null` — the own-profile branch compares it with a strict `===`, so a string ID will not match.
+The default comes from the `profile_page_visibility` privacy setting. `everybody` gives `true` and `logged_in` gives the login state. Any other value means "own profile or moderator". The plugin passes `$pageStatus` so you can relax one mode without hard-coding the others. `$targetUserId` is often `null`. The own-profile check compares it with a strict `===`, so a string ID does not match.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$canView` | `bool` | The decision derived from the privacy setting. |
+| 1 | `$canView` | `bool` | The decision from the privacy setting. |
 | 2 | `$pageStatus` | `string` | The `profile_page_visibility` setting: `everybody`, `logged_in`, or a moderator-only value. |
-| 3 | `$targetUserId` | `int` | The profile owner's user ID. May be `null` when the caller did not supply one. |
+| 3 | `$targetUserId` | `int` | The profile owner's user ID. It can be `null` when the caller did not supply one. |
 
-**Return:** `bool` — `true` to allow viewing.
+**Return:** `bool`. Return `true` to allow viewing.
 
 ### Call Sites
 
@@ -229,8 +244,11 @@ The base decision comes from the `profile_page_visibility` privacy setting: `eve
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/can_view_user_profile', function ($canView, $pageStatus, $targetUserId) {
+    // Change $canView here, using the other arguments if needed...
     return $canView;
 }, 10, 3);
 ```
@@ -253,8 +271,11 @@ add_filter('fluent_community/can_view_user_profile', function ($canView, $pageSt
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/space_page/can_view_page', function ($canView, $page, $space, $user) {
+    // Change $canView here, using the other arguments if needed...
     return $canView;
 }, 10, 4);
 ```
@@ -266,17 +287,17 @@ add_filter('fluent_community/space_page/can_view_page', function ($canView, $pag
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the WordPress capability that identifies a FluentCommunity super admin.
+- **When it fires:** Filters the WordPress capability that marks a FluentCommunity super admin.
 
-Defaults to `manage_options` and is checked with `user_can()`. Returning an empty or falsy value makes `Helper::isSuperAdmin()` return `false` for everyone, which disables the super-admin escape hatch across the plugin — that is the supported way to switch it off, not an error. This is distinct from the community `admin` role, which is stored per member rather than derived from WordPress capabilities.
+The default is `manage_options`, and the plugin checks it with `user_can()`. If you return an empty or falsy value, `Helper::isSuperAdmin()` returns `false` for everyone. This turns off the super-admin override across the plugin, and it is the supported way to do so. This capability is separate from the community `admin` role. The plugin stores that role per member and does not derive it from WordPress capabilities.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$capability` | `string` | The capability to test, `manage_options` by default. |
+| 1 | `$capability` | `string` | The capability to test. `manage_options` by default. |
 
-**Return:** `string` — a WordPress capability name, or a falsy value to disable the super-admin check entirely.
+**Return:** `string`. A WordPress capability name, or a falsy value to turn off the super-admin check.
 
 ### Call Sites
 
@@ -286,8 +307,11 @@ Defaults to `manage_options` and is checked with `user_can()`. Returning an empt
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/super_admin_capability', function ($capability) {
+    // Change $capability here...
     return $capability;
 }, 10, 1);
 ```
@@ -301,19 +325,19 @@ add_filter('fluent_community/super_admin_capability', function ($capability) {
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Filters the permission map derived from a user's community roles.
+- **When it fires:** Filters the permission map that comes from a user's community roles.
 
-Applied at both ends of `User::getRolePermissions()`. Users with no community role reach the early branch and receive only `['read' => true]` with an empty `$roles` array, so a callback must cope with a map that has none of the usual keys. The result is cached per user for the request and is what the Vue app receives as `appVars.permissions`, so anything added here becomes visible to the front end.
+`User::getRolePermissions()` applies it at both of its return points. A user with no community role takes the early return. That user gets only `['read' => true]` and an empty `$roles` array, so your callback must handle a map without the usual keys. The plugin caches the result per user for the request. The Vue app receives it as `appVars.permissions`, so anything you add here is visible to the front end.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$permissions` | `array` | Permission keys mapped to booleans, for example `community_admin`, `delete_any_feed`, `course_creator`. |
-| 2 | `$roles` | `array` | The user's community role slugs. Empty for users with no community role. |
-| 3 | `$user` | `\FluentCommunity\App\Models\User` | The user the permissions belong to. |
+| 2 | `$roles` | `array` | The user's community role slugs. Empty for a user with no community role. |
+| 3 | `$user` | `\FluentCommunity\App\Models\User` | The user that the permissions belong to. |
 
-**Return:** `array` — the permission map. Keep the existing keys unless you intend to revoke them; several controllers read them directly.
+**Return:** `array`, the permission map. Keep the existing keys unless you want to revoke them, because several controllers read them directly.
 
 ### Call Sites
 
@@ -324,8 +348,11 @@ Applied at both ends of `User::getRolePermissions()`. Users with no community ro
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/user/permissions', function ($permissions, $roles, $user) {
+    // Change $permissions here, using the other arguments if needed...
     return $permissions;
 }, 10, 3);
 ```
@@ -339,20 +366,20 @@ add_filter('fluent_community/user/permissions', function ($permissions, $roles, 
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the permission map a user holds inside one particular space.
+- **When it fires:** Filters the permission map a user holds inside one space.
 
-Distinct from the site-wide `fluent_community/user/permissions`: this is resolved per space and per role, and it is what the front end receives on each space object. Two very different maps reach it — non-members get a short read-only set, while members and moderators get the full one with `community_admin`, the `*_any_feed` and `*_any_comment` keys and the membership flags — so check for a key before relying on it. `is_member` is added just before the filter and is the reliable way to tell the two apart. Several controllers read these keys directly for authorisation, so removing one denies access rather than merely hiding a control.
+This is separate from the site-wide `fluent_community/user/permissions`. The plugin builds it per space and per role, and the space endpoints return it as the space's `permissions`. Four different maps reach the filter. A non-member and a pending member get a short read-only set. A `member` or `student` gets the posting, commenting and viewing keys. A space `admin` or `moderator` gets the full set, with `community_admin`, the `*_any_feed` and `*_any_comment` keys and the add and remove member flags. Check that a key exists before you rely on it. The plugin adds `is_member` just before the filter, and it is the reliable way to tell members from non-members. Several controllers read these keys directly for authorisation. If you remove a key, the user is denied access, not just shown fewer controls. Guests do not reach this filter.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$permissions` | `array` | Permission keys mapped to booleans for this space. |
-| 2 | `$space` | `\FluentCommunity\App\Models\BaseSpace` | The space the permissions apply to. |
-| 3 | `$role` | `string` | The user's role in the space: `admin`, `moderator`, `member`, `student`, or empty for a non-member. |
-| 4 | `$user` | `\FluentCommunity\App\Models\User` | The user the permissions belong to. |
+| 2 | `$space` | `\FluentCommunity\App\Models\BaseSpace` | The space that the permissions apply to. |
+| 3 | `$role` | `string` | The user's role in the space: `admin`, `moderator`, `member`, `student`, `pending`, or empty for a non-member. |
+| 4 | `$user` | `\FluentCommunity\App\Models\User` | The user that the permissions belong to. |
 
-**Return:** `array` — the permission map.
+**Return:** `array`, the permission map.
 
 ### Call Sites
 
@@ -362,8 +389,11 @@ Distinct from the site-wide `fluent_community/user/permissions`: this is resolve
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/user/space/permissions', function ($permissions, $space, $role, $user) {
+    // Change $permissions here, using the other arguments if needed...
     return $permissions;
 }, 10, 4);
 ```

@@ -67,7 +67,7 @@
   "action/rendering": {
     "hooks": 46,
     "callSites": 74,
-    "documented": 45
+    "documented": 46
   },
   "action/settings": {
     "hooks": 3,
@@ -157,7 +157,7 @@
   "filter/rendering": {
     "hooks": 44,
     "callSites": 46,
-    "documented": 39
+    "documented": 40
   },
   "filter/settings": {
     "hooks": 23,

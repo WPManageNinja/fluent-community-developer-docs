@@ -28,9 +28,9 @@ description: "Certificates action hooks for FluentCommunity."
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** The runtime-assembled name behind the suspended, reinstated and revoked actions.
+- **When it fires:** The name built at runtime behind the suspended, reinstated and revoked actions.
 
-Pro fires `'fluent_community/certificate/' . $action` from one place, where `$action` is `suspended`, `reinstated` or `revoked`. Hook the concrete names rather than this placeholder — it exists to explain why grepping the source for those three names finds nothing.
+Pro fires `'fluent_community/certificate/' . $action` from one place, where `$action` is `suspended`, `reinstated` or `revoked`. Hook the concrete names, not this placeholder. The placeholder explains why searching the source for those three hook names finds no `do_action()` call.
 
 ### Parameters
 
@@ -47,8 +47,11 @@ Pro fires `'fluent_community/certificate/' . $action` from one place, where `$ac
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/certificate/{action}', function ($certificate, $byUserId) {
+    // Your code here, with $certificate and $byUserId...
 }, 10, 2);
 ```
 
@@ -63,7 +66,7 @@ add_action('fluent_community/certificate/{action}', function ($certificate, $byU
 - **Call sites:** 1
 - **When it fires:** Fires when an automatic issue on course completion did not produce a certificate.
 
-A notification hook only: nothing reads the result and there is no retry. The error code says what happened — no published template, an invalid member, a block from `fluent_community/certificate/can_issue`, or the issuing lock being busy. The case where the member already holds a certificate, or holds a revoked one, is deliberately excluded, so a repeat completion stays silent. It fires only for automatic issuing on completion: backfills, manual issues and direct calls receive the error as a return value instead.
+It is a notification hook only: nothing reads the result and nothing retries. The error code says what happened: no published template, an unknown member, a block from `fluent_community/certificate/can_issue`, or a busy issuing lock. A member who already holds a certificate, or holds a revoked one, is left out on purpose, so a repeat completion stays silent. It fires only for automatic issuing on completion. Backfills, manual issues and direct calls get the error as a return value instead.
 
 ### Parameters
 
@@ -81,8 +84,11 @@ A notification hook only: nothing reads the result and there is no retry. The er
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/certificate/issue_failed', function ($result, $course, $userId) {
+    // Your code here, with $result, $course and $userId...
 }, 10, 3);
 ```
 
@@ -95,21 +101,21 @@ add_action('fluent_community/certificate/issue_failed', function ($result, $cour
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 3
-- **When it fires:** Fires after a certificate row has been written, for a course completion, a manual issue or a backfill.
+- **When it fires:** Fires after a certificate row is written, for a course completion, a manual issue or a backfill.
 
 ::: info Resolved name
 The source assembles this name at runtime from `fluent_community/certificate/{action}`. This
 is the concrete name to hook; the pattern is documented under that placeholder.
 :::
 
-The certificate is saved and has its credential ID, serial and frozen merge values by the time this runs, and the global issuing lock has already been released. No email has been sent yet and no Open Badge exists — badges are built on demand. Core listeners clear the Open Badge status-list cache and queue the holder's notification email, the latter only when the certificate asked to notify and the site setting allows it. It does not fire when the member already holds a certificate for that course, so it is not a reliable "course completed" signal.
+By the time it runs, the certificate is saved with its credential ID, serial and frozen merge values. The global issuing lock is already released. No email has been sent yet, and no Open Badge exists, because badges are built on demand. The module's own listeners clear the Open Badge status-list cache and queue the holder's email. The email is queued only when the certificate asked to notify and the site setting allows it. The hook does not fire when the member already holds a certificate for that course, so it is not a reliable course-completed signal.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$certificate` | `\FluentCommunityPro\App\Modules\Certificates\Models\Certificate` | The saved certificate. |
-| 2 | `$course` | `\FluentCommunity\Modules\Course\Model\Course&#124;null` | The course, or null for a manual certificate issued without one. |
+| 2 | `$course` | `\FluentCommunity\Modules\Course\Model\Course&#124;null` | The course, or `null` for a manual certificate issued without one. |
 | 3 | `$userId` | `int` | The holder, or 0 for a manual certificate with no account. |
 
 ### Call Sites
@@ -122,8 +128,11 @@ The certificate is saved and has its credential ID, serial and frozen merge valu
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/certificate/issued', function ($certificate, $course, $userId) {
+    // Your code here, with $certificate, $course and $userId...
 }, 10, 3);
 ```
 
@@ -136,9 +145,9 @@ add_action('fluent_community/certificate/issued', function ($certificate, $cours
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Fires after an administrator has edited a manual certificate.
+- **When it fires:** Fires after an administrator edits a manual certificate.
 
-The changed list names the areas that actually moved, drawn from `name`, `email`, `account`, `privacy`, `expiry`, `template_version` and `values`. It does not fire when the submitted values matched what was stored, so it marks a real change rather than a save. Course certificates and revoked certificates are refused earlier and never reach it. The credential ID, serial and issue date cannot change here, which is why the Open Badge status-list cache is not cleared.
+`$changed` names the areas that actually changed, from `name`, `email`, `account`, `privacy`, `expiry`, `template_version` and `values`. It does not fire when the submitted values match what was stored, so it marks a real change. Course certificates and revoked certificates are refused earlier and never reach it. The credential ID, serial and issue date cannot change here, so the Open Badge status-list cache is not cleared.
 
 ### Parameters
 
@@ -156,8 +165,11 @@ The changed list names the areas that actually moved, drawn from `name`, `email`
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/certificate/manual_updated', function ($certificate, $changed, $byUserId) {
+    // Your code here, with $certificate, $changed and $byUserId...
 }, 10, 3);
 ```
 
@@ -170,14 +182,14 @@ add_action('fluent_community/certificate/manual_updated', function ($certificate
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Fires when a suspended certificate has been returned to force.
+- **When it fires:** Fires when a suspended certificate is made valid again.
 
 ::: info Resolved name
 The source assembles this name at runtime from `fluent_community/certificate/{action}`. This
 is the concrete name to hook; the pattern is documented under that placeholder.
 :::
 
-Only a suspended certificate reaches this point, so the hook marks the one path back. The stored reason has been cleared and the Open Badge status-list cache is dropped by core's listener. Revoked certificates never arrive here: that state is final.
+Only a suspended certificate reaches this point, so this hook marks the one way back. The stored reason is cleared, and the module's listener drops the Open Badge status-list cache. Revoked certificates never arrive here, because revoking is final.
 
 ### Parameters
 
@@ -194,8 +206,11 @@ Only a suspended certificate reaches this point, so the hook marks the one path 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/certificate/reinstated', function ($certificate, $byUserId) {
+    // Your code here, with $certificate and $byUserId...
 }, 10, 2);
 ```
 
@@ -208,14 +223,14 @@ add_action('fluent_community/certificate/reinstated', function ($certificate, $b
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 2
-- **When it fires:** Fires after a course certificate has been rebuilt onto the current template version.
+- **When it fires:** Fires after a course certificate is rebuilt onto the current template version.
 
 ::: info Resolved name
 The source assembles this name at runtime from `fluent_community/certificate/{action}`. This
 is the concrete name to hook; the pattern is documented under that placeholder.
 :::
 
-Merge values, template version and the reissue stamps are saved by the time this runs, and the cached preview image has been cleared. The credential ID, serial, issue date, expiry and status are all unchanged, so a listener must not treat this as a new credential. It never fires for a manual certificate or a revoked one, both of which are refused earlier.
+By the time it runs, the merge values, template version and reissue stamps are saved, and the cached preview image is cleared. The credential ID, serial, issue date, expiry and status do not change. A listener must not treat this as a new credential. It never fires for a manual certificate or a revoked one; both are refused earlier.
 
 ### Parameters
 
@@ -233,8 +248,11 @@ Merge values, template version and the reissue stamps are saved by the time this
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/certificate/reissued', function ($certificate, $byUserId) {
+    // Your code here, with $certificate and $byUserId...
 }, 10, 2);
 ```
 
@@ -247,14 +265,14 @@ add_action('fluent_community/certificate/reissued', function ($certificate, $byU
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Fires when a certificate has been revoked, which cannot be undone.
+- **When it fires:** Fires when a certificate is revoked, which cannot be undone.
 
 ::: info Resolved name
 The source assembles this name at runtime from `fluent_community/certificate/{action}`. This
 is the concrete name to hook; the pattern is documented under that placeholder.
 :::
 
-The status and the reason are saved, and core clears the Open Badge status-list cache. Revoking is terminal in two senses: no endpoint reinstates it, and the course will not issue that holder a replacement even if they complete it again. The public status list cannot distinguish a revoked certificate from a suspended one, so a listener that needs the difference should read the certificate.
+The status and the reason are saved, and the module clears the Open Badge status-list cache. Revoking is final in two ways. No endpoint reinstates the certificate, and the course does not issue that holder a new one even if they complete it again. The public status list shows a revoked certificate the same way as a suspended one. A listener that needs the difference should read the certificate.
 
 ### Parameters
 
@@ -271,8 +289,11 @@ The status and the reason are saved, and core clears the Open Badge status-list 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/certificate/revoked', function ($certificate, $byUserId) {
+    // Your code here, with $certificate and $byUserId...
 }, 10, 2);
 ```
 
@@ -285,14 +306,14 @@ add_action('fluent_community/certificate/revoked', function ($certificate, $byUs
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Fires when a certificate has been suspended, which is reversible.
+- **When it fires:** Fires when a certificate is suspended, which can be undone.
 
 ::: info Resolved name
 The source assembles this name at runtime from `fluent_community/certificate/{action}`. This
 is the concrete name to hook; the pattern is documented under that placeholder.
 :::
 
-The status, the reason and who changed it are saved by the time this runs, and the per-certificate lock has been released. It only fires on a real transition — the precondition is re-checked against a freshly read row, so a stale caller gets an error and no action. Core clears the Open Badge status-list cache here. A suspended certificate also blocks the course from issuing that holder a new one until it is reinstated.
+The status, the reason and who changed it are saved, and the per-certificate lock is released. It fires only on a real change. The precondition is checked again on a fresh copy of the row, so a stale caller gets an error and no action. The module clears the Open Badge status-list cache here. A suspended certificate also stops the course from issuing that holder a new one until it is reinstated.
 
 ### Parameters
 
@@ -309,8 +330,11 @@ The status, the reason and who changed it are saved by the time this runs, and t
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/certificate/suspended', function ($certificate, $byUserId) {
+    // Your code here, with $certificate and $byUserId...
 }, 10, 2);
 ```
 
@@ -323,9 +347,9 @@ add_action('fluent_community/certificate/suspended', function ($certificate, $by
 - **Type:** action
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Fires after every certificate belonging to a member has been deleted, for an account deletion or a privacy erasure.
+- **When it fires:** Fires after every certificate of a member is deleted, for an account deletion or a privacy erasure.
 
-The rows are already gone by the time this runs, so their verification URLs answer 404 and the WordPress user no longer exists — a listener cannot look either of them up. Core drops every Open Badge status-list cache here, because the deleted IDs are no longer known. This is the one certificate hook that still fires when the certificates module is switched off, so a listener must not assume the module's services are registered. It does not fire when the member had no certificates, and an erasure that matches an account-less holder by email deletes those certificates on a separate path that does not fire it.
+The rows are gone by the time this runs, so their verification URLs return 404. After an account deletion, the WordPress user no longer exists either. After a privacy erasure, the user still exists. When the module is on, its listener drops every Open Badge status-list cache, because the deleted IDs are no longer known. This is the one certificate hook that still fires when the certificates module is off. A listener must not assume the module's services are registered. It does not fire when the member had no certificates. An erasure that matches an account-less holder by email deletes those certificates on a separate path that does not fire it.
 
 ### Parameters
 
@@ -342,8 +366,11 @@ The rows are already gone by the time this runs, so their verification URLs answ
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/certificate/user_certificates_deleted', function ($userId, $count) {
+    // Your code here, with $userId and $count...
 }, 10, 2);
 ```
 

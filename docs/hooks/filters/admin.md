@@ -23,7 +23,7 @@ description: "Admin filter hooks for FluentCommunity."
 - **Call sites:** 1
 - **When it fires:** Hides the WordPress admin link in the portal sidebar.
 
-Defaults to true and is tested for truthiness. It is read late, while the sidebar renders, and only for a site administrator on a site running Pro — on the free plugin the upgrade link takes that place and this filter never applies. Returning false hides the link only: it does not restrict access to the admin area, and the link WordPress itself adds in the other direction is separate.
+The default is true, and the value is tested for truthiness. The plugin reads it late, while the sidebar renders. It reads it only for a site admin on a site that runs Pro. On the free plugin, the upgrade link takes that place and the filter never runs. Returning false hides the link only. It does not restrict access to the admin area. The link that WordPress itself adds in the other direction is separate.
 
 ### Parameters
 
@@ -31,7 +31,7 @@ Defaults to true and is tested for truthiness. It is read late, while the sideba
 | --- | --- | --- | --- |
 | 1 | `$show` | `bool` | Whether to show the link. True by default. |
 
-**Return:** `bool` — tested for truthiness.
+**Return:** `bool`: tested for truthiness.
 
 ### Call Sites
 
@@ -41,8 +41,11 @@ Defaults to true and is tested for truthiness. It is read late, while the sideba
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/show_wp_admin_link', function ($show) {
+    // Change $show here...
     return $show;
 }, 10, 1);
 ```
@@ -56,7 +59,7 @@ add_filter('fluent_community/show_wp_admin_link', function ($show) {
 - **Call sites:** 1
 - **When it fires:** Decides who may manage the incoming webhooks.
 
-The default is the WordPress `create_users` capability, which is an administrator on a single site. The check guards the webhook screens and the webhook endpoints together, so a filter that returns `true` opens both.
+The default is the WordPress `create_users` capability, which means an administrator on a single site. The filter decides whether the incoming webhooks item shows in the settings menu. The webhook endpoints also check it, but they require a site admin (`Helper::isSiteAdmin()`) as well. So returning `true` does not open the endpoints to anyone else.
 
 ### Parameters
 
@@ -72,8 +75,11 @@ The default is the WordPress `create_users` capability, which is an administrato
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/webhooks/can_manage', function ($canManage) {
+    // Change $canManage here...
     return $canManage;
 }, 10, 1);
 ```

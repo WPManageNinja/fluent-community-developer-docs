@@ -68,16 +68,16 @@ description: "Courses filter hooks for FluentCommunity."
 - **Call sites:** 1
 - **When it fires:** Filters the comment list on the course admin screen.
 
-Comments come back paginated with their post and author profile loaded, `user_email` hidden on the user relation, and a `liked` flag set for comments the current administrator has reacted to. It covers comments left on the course's lessons.
+The list holds comments on posts in this course, which are its lessons, newest first and paginated. Each comment has its post and author profile loaded. The handler hides `user_email` on the user relation and sets `comments_open` from the post's comment settings. It sets `liked` on comments the current user has reacted to.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | A single `comments` key holding paginated comments. |
+| 1 | `$data` | `array` | One key, `comments`, which holds the paginated comments. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -87,8 +87,11 @@ Comments come back paginated with their post and author profile loaded, `user_em
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/admin_course_comments_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -100,17 +103,17 @@ add_filter('fluent_community/admin_course_comments_api_response', function ($dat
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Filters the whole course student export payload after every row has been built.
+- **When it fires:** Filters the whole course student export after every row is built.
 
-Runs once, after fluent_community/course/exportable_student_row has run for each student.
+It runs once, after `fluent_community/course/exportable_student_row` has run for each student.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | Response payload — a `students` key holding the list of rows. |
+| 1 | `$data` | `array` | The response payload. Its `students` key holds the list of rows. |
 | 2 | `$requestData` | `array` | The full request parameters. |
-| 3 | `$courseId` | `int` | Course the export was requested for. |
+| 3 | `$courseId` | `int` | The course the export was requested for. |
 
 **Return:** The export payload array.
 
@@ -122,8 +125,11 @@ Runs once, after fluent_community/course/exportable_student_row has run for each
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/admin_course_exportable_students_api_response', function ($data, $requestData, $courseId) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 3);
 ```
@@ -137,18 +143,18 @@ add_filter('fluent_community/admin_course_exportable_students_api_response', fun
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters a single lesson as returned to the course editor.
+- **When it fires:** Filters one lesson as the course editor receives it.
 
-The lesson comes back with its `topic` and `course` relations loaded and its meta unredacted — this is the editing view, so `fluent_community/lesson/get_public_meta` does not run on this path.
+The lesson comes with its `topic` and `course` relations loaded. Its meta is not redacted, because this is the editing view. `fluent_community/lesson/get_public_meta` does not run on this path.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | A single `lesson` key. |
+| 1 | `$data` | `array` | One key, `lesson`. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -158,8 +164,11 @@ The lesson comes back with its `topic` and `course` relations loaded and its met
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/admin_course_lesson_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -173,18 +182,18 @@ add_filter('fluent_community/admin_course_lesson_api_response', function ($data,
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the lesson list returned to the course editor.
+- **When it fires:** Filters the lesson list that the course editor receives.
 
-Ordered by `priority` then ID, and optionally narrowed to one section with a `topic_id` parameter. Every status is included, so drafts and archived lessons are in the list. The lessons are raw models — the student-facing formatting and meta redaction do not apply.
+The lessons are ordered by `priority`, then by ID. A `topic_id` request parameter narrows the list to one section. Every status is included, so drafts and archived lessons are in the list. The lessons are raw models: the student-facing formatting and meta redaction do not apply.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | A single `lessons` key. |
+| 1 | `$data` | `array` | One key, `lessons`. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -194,8 +203,11 @@ Ordered by `priority` then ID, and optionally narrowed to one section with a `to
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/admin_course_lessons_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -209,18 +221,18 @@ add_filter('fluent_community/admin_course_lessons_api_response', function ($data
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the list of users who could be enrolled in a course.
+- **When it fires:** Filters the list of users who can be enrolled in a course.
 
-Feeds the "add student" picker. `user_email` is only among the selected columns when the current user has the `list_users` capability, so do not assume it is present. The result is paginated at 100 per page.
+This list feeds the add-student picker. It holds users who have no membership row in the course. `user_email` is selected only when the current user has the `list_users` capability, so do not assume it is present. Without that capability, the search covers only users with an active community profile. The result is paginated at 100 per page.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | A single `users` key holding paginated user models. |
+| 1 | `$data` | `array` | One key, `users`, which holds paginated user models. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -230,8 +242,11 @@ Feeds the "add student" picker. `user_email` is only among the selected columns 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/admin_course_non_members_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -247,16 +262,16 @@ add_filter('fluent_community/admin_course_non_members_api_response', function ($
 - **Call sites:** 1
 - **When it fires:** Filters the candidate list for adding a co-instructor to a course.
 
-A plain search across WordPress users capped at 100 rows, with no filtering by role or existing course involvement — the name notwithstanding, the list is not restricted to people who are already instructors elsewhere. As with the non-member picker, `user_email` is only selected when the viewer has `list_users`.
+The handler searches WordPress users by display name and returns at most 100 rows. It does not filter by role or by any existing course role. Despite the name, the list is not limited to people who already teach a course. A viewer with the `list_users` capability also searches by email and gets `user_email` in each row. Without that capability, only users with an active community profile are listed.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | A single `instructors` key. |
+| 1 | `$data` | `array` | One key, `instructors`. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -266,8 +281,11 @@ A plain search across WordPress users capped at 100 rows, with no filtering by r
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/admin_course_other_instructors_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -281,18 +299,18 @@ add_filter('fluent_community/admin_course_other_instructors_api_response', funct
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters a single section, with its lessons, as returned to the course editor.
+- **When it fires:** Filters one section, with its lessons, as the course editor receives it.
 
-The section is looked up by course and ID together, so it cannot be fetched across courses. Every lesson is loaded regardless of status. The payload key is `topic`, not `section` — sections are `CourseTopic` models internally.
+The handler looks the section up by course and ID together, so it cannot fetch a section from another course. It loads every lesson, whatever its status. The payload key is `topic`, because sections are `CourseTopic` models internally.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | A single `topic` key holding the section and its lessons. |
+| 1 | `$data` | `array` | One key, `topic`, which holds the section and its lessons. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -302,8 +320,11 @@ The section is looked up by course and ID together, so it cannot be fetched acro
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/admin_course_section_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -317,18 +338,18 @@ add_filter('fluent_community/admin_course_section_api_response', function ($data
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the section list returned to the course editor.
+- **When it fires:** Filters the section list that the course editor receives.
 
-Which lessons are eager-loaded depends on the request: with `conditions` set, only published lessons come back; otherwise every lesson does, drafts included. `lockscreen` is added only when `with_lock_screen` was requested.
+The `conditions` request parameter decides what is loaded. With `only_published` in `conditions`, only published sections and their published lessons come back. With `conditions` empty, every section comes back with every lesson, drafts included. With any other `conditions` value, no lessons are loaded. `lockscreen` is added only when the request sets `with_lock_screen`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | `sections`, each with its `lessons`, and optionally `lockscreen`. |
+| 1 | `$data` | `array` | `sections`, each with its `lessons` when they were loaded, and `lockscreen` when requested. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -338,8 +359,11 @@ Which lessons are eager-loaded depends on the request: with `conditions` set, on
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/admin_course_sections_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -355,16 +379,16 @@ add_filter('fluent_community/admin_course_sections_api_response', function ($dat
 - **Call sites:** 1
 - **When it fires:** Filters the enrolled-student list on the course admin screen.
 
-Only rows whose membership role is `student` are joined in, so course admins and instructors do not appear. Each profile is limited to the public XProfile fields and carries a `progress` percentage resolved in one bulk query. Sorting is validated against a fixed column and direction list before the query runs.
+Only rows whose membership role is `student` are joined in, so course admins and instructors do not appear. Each profile is limited to the public XProfile fields. Each also has a `progress` percentage, read for the whole page in one bulk query. Before the query runs, the handler checks `sort_by` and `sort_dir` against fixed lists and falls back to defaults.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | A single `students` key holding paginated profiles. |
+| 1 | `$data` | `array` | One key, `students`, which holds paginated profiles. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -374,8 +398,11 @@ Only rows whose membership role is `student` are joined in, so course admins and
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/admin_course_students_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -391,7 +418,7 @@ add_filter('fluent_community/admin_course_students_api_response', function ($dat
 - **Call sites:** 1
 - **When it fires:** Filters the paginated course list on the admin courses screen.
 
-Each course carries `students_count`, `sectionsCount`, `lessonsCount`, its owner and a placeholder cover photo where none is set. Drafts are included, and the `status` and `sortBy` request parameters have already been applied to the query. `course_categories` appears only when `with_categories` was requested.
+Each course has `students_count`, `sectionsCount`, `lessonsCount` and its owner. A course without a cover photo gets a placeholder image. Drafts are included. The `status` and `sort_by` request parameters are already applied to the query. `course_categories` is filled only when the request sets `with_categories`.
 
 ### Parameters
 
@@ -400,7 +427,7 @@ Each course carries `students_count`, `sectionsCount`, `lessonsCount`, its owner
 | 1 | `$data` | `array` | `courses` (paginated) and `course_categories`. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -410,8 +437,11 @@ Each course carries `students_count`, `sectionsCount`, `lessonsCount`, its owner
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/admin_courses_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -425,9 +455,9 @@ add_filter('fluent_community/admin_courses_api_response', function ($data, $requ
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the response of the endpoint that lists every course with its full detail payload.
+- **When it fires:** Filters a paginated course list in which each course carries its full detail payload.
 
-Unlike the directory listing, each entry here has been through `CourseController::processCourse()`, so sections, lessons and per-lesson access decisions are already resolved — an expensive response, and the reason `fluent_community/course/processed` fires once per course before this filter. `total` is the unpaginated count.
+Unlike the directory listing, each entry has been through `CourseController::processCourse()`. Sections, lessons and per-lesson access decisions are already resolved, so this response is expensive. For the same reason, `fluent_community/course/processed` runs once per course before this filter. The list holds published courses, plus a course creator's own courses. A viewer who is not a community moderator sees only public and private courses, plus courses they study in or created. `total` is the count before pagination.
 
 ### Parameters
 
@@ -436,7 +466,7 @@ Unlike the directory listing, each entry here has been through `CourseController
 | 1 | `$data` | `array` | `courses` (fully processed) and `total`. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -446,8 +476,11 @@ Unlike the directory listing, each entry here has been through `CourseController
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/all_courses_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -461,18 +494,18 @@ add_filter('fluent_community/all_courses_api_response', function ($data, $reques
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the flat list of every space and course used by admin pickers.
+- **When it fires:** Filters the flat list of every space and course that admin pickers use.
 
-Queried without global scopes and without any privacy or membership filtering, so secret spaces and unpublished courses are included — the endpoint is behind the admin policy for that reason. It is the data behind space and course selectors in the settings screens, ordered by `serial`.
+The handler queries without global scopes and without any privacy or membership filter. Secret spaces and unpublished courses are therefore included, which is why the endpoint requires a site admin. The rows are ordered by `serial`. The admin space and course selector loads this list.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | A single `all_spaces` key holding every `community` and `course` row. |
+| 1 | `$data` | `array` | One key, `all_spaces`, which holds every `community` and `course` row. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -482,8 +515,11 @@ Queried without global scopes and without any privacy or membership filtering, s
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/all_space_courses_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -495,18 +531,18 @@ add_filter('fluent_community/all_space_courses_api_response', function ($data, $
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the response for a course fetched by slug — the course landing page.
+- **When it fires:** Filters the response for a course fetched by slug, as on the course landing page.
 
-The by-slug endpoint does more than the by-ID one: unless the course hides the instructor view it also loads the creator, their total course count, optionally their total student count, and their rendered bio. Everything else is the shared `processCourse()` payload, so `fluent_community/course/processed` has already run.
+The by-slug endpoint does more than the by-ID one. Unless the course hides the instructor view, it also loads the creator, the creator's total course count and the rendered bio. It adds the creator's total student count only when the course setting `show_instructor_students_count` is on. The rest is the shared `processCourse()` payload, so `fluent_community/course/processed` has already run.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | The processed course payload: the course, its sections and lessons, and progress state. |
+| 1 | `$data` | `array` | The processed course payload: `course`, `sections` and the progress `track`. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -516,8 +552,11 @@ The by-slug endpoint does more than the by-ID one: unless the course hides the i
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/course_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -533,7 +572,7 @@ add_filter('fluent_community/course_api_response', function ($data, $requestData
 - **Call sites:** 1
 - **When it fires:** Filters the course model returned to the admin course editor.
 
-Serves the admin single-course endpoint only, and the model has admin-only extras attached by then: `students_count`, `course_type` lifted out of settings, the lockscreen, `category_ids`, and — when there are students — the completed count and overall progress average. Pro's quiz module uses it to add the quiz route to the editor navigation.
+It serves only the admin single-course endpoint. By then the model has admin-only extras: its owner, `students_count`, `course_type` copied out of settings, the lockscreen and `category_ids`. When the course has students, it also has the completed count and the average progress. Pro's quiz module uses this filter to add the quiz route to the editor navigation.
 
 ### Parameters
 
@@ -542,7 +581,7 @@ Serves the admin single-course endpoint only, and the model has admin-only extra
 | 1 | `$course` | `\FluentCommunity\Modules\Course\Model\Course` | The course, with admin statistics attached. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `\FluentCommunity\Modules\Course\Model\Course` — the model; it is returned to the client under a `course` key.
+**Return:** `\FluentCommunity\Modules\Course\Model\Course`: the model, returned to the client under a `course` key.
 
 ### Call Sites
 
@@ -552,8 +591,11 @@ Serves the admin single-course endpoint only, and the model has admin-only extra
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/course_info', function ($course, $requestData) {
+    // Change $course here, using the other arguments if needed...
     return $course;
 }, 10, 2);
 ```
@@ -569,16 +611,16 @@ add_filter('fluent_community/course_info', function ($course, $requestData) {
 - **Call sites:** 1
 - **When it fires:** Filters the response for a single lesson opened by slug.
 
-The lesson has already been resolved against the drip schedule, the enrolment and the access filters, and formatted accordingly — its body is only parsed when the viewer may see it, and `is_locked`, `lock_type` and `unlock_date` describe the outcome. To change access itself use `fluent_community/course/lesson_access_info`, not this filter, which runs far too late.
+The lesson has already been checked against the drip schedule, the enrolment and the access filters, and formatted to match. Its body is parsed only when the viewer may see it. `is_locked`, `lock_type` and `unlock_date` describe the result. To change access itself, use `fluent_community/course/lesson_access_info`. This filter runs too late for that.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | A single `lesson` key holding the formatted lesson. |
+| 1 | `$data` | `array` | One key, `lesson`, which holds the formatted lesson. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -588,8 +630,11 @@ The lesson has already been resolved against the drip schedule, the enrolment an
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/course_lesson_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -605,15 +650,15 @@ add_filter('fluent_community/course_lesson_api_response', function ($data, $requ
 - **Call sites:** 1
 - **When it fires:** Filters whether the lesson view opens in fullscreen mode by default.
 
-Surfaces as `portal_vars.course_lesson_fullscreen` and is used only as the fallback for the viewer's stored `lesson_fs` preference — anyone who has already toggled fullscreen keeps their own setting, so this affects first-time viewers. Return the string `'yes'`; the comparison is against that literal.
+The value reaches the front end as `portal_vars.course_lesson_fullscreen`. The lesson view uses it only as the fallback for the viewer's stored `lesson_fs` preference. A viewer who has already toggled fullscreen keeps their own setting, so this affects first-time viewers. Return the string `'yes'`, because the check compares against that string.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$fullscreen` | `string` | `yes` to default to fullscreen, `no` otherwise. `no` by default. |
+| 1 | `$fullscreen` | `string` | `yes` to open in fullscreen, `no` otherwise. `no` by default. |
 
-**Return:** `string` — `'yes'` or `'no'`.
+**Return:** `string`: `'yes'` or `'no'`.
 
 ### Call Sites
 
@@ -623,8 +668,11 @@ Surfaces as `portal_vars.course_lesson_fullscreen` and is used only as the fallb
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/course_lesson_fullscreen_default', function ($fullscreen) {
+    // Change $fullscreen here...
     return $fullscreen;
 }, 10, 1);
 ```
@@ -640,7 +688,7 @@ add_filter('fluent_community/course_lesson_fullscreen_default', function ($fulls
 - **Call sites:** 1
 - **When it fires:** Filters whether course sections start collapsed in the course view.
 
-Surfaces as `portal_vars.course_sections_collapsed`. The course view compares it loosely against `'yes'`, so return the string rather than a boolean. It sets the initial state only — once a viewer expands or collapses a section, their interaction wins for the rest of the visit.
+The value reaches the front end as `portal_vars.course_sections_collapsed`. The course view compares it loosely with `'yes'`, so return the string, not a boolean. It sets the starting state only. Once a viewer opens or closes a section, their choice wins for the rest of the visit.
 
 ### Parameters
 
@@ -648,7 +696,7 @@ Surfaces as `portal_vars.course_sections_collapsed`. The course view compares it
 | --- | --- | --- | --- |
 | 1 | `$collapsed` | `string` | `yes` to start collapsed, `no` to start expanded. `no` by default. |
 
-**Return:** `string` — `'yes'` or `'no'`.
+**Return:** `string`: `'yes'` or `'no'`.
 
 ### Call Sites
 
@@ -658,8 +706,11 @@ Surfaces as `portal_vars.course_sections_collapsed`. The course view compares it
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/course_section_collapse_default', function ($collapsed) {
+    // Change $collapsed here...
     return $collapsed;
 }, 10, 1);
 ```
@@ -673,9 +724,9 @@ add_filter('fluent_community/course_section_collapse_default', function ($collap
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the JSON-LD block emitted on a course landing page.
+- **When it fires:** Filters the JSON-LD block printed on a course landing page.
 
-Starts empty, so no structured data is printed unless something fills it — Pro's sitemap module supplies a `Course` graph. It is only reached on the `course_view` route, only in headless rendering, and only when the space exists and is not `secret`. The result is encoded with `JSON_HEX_TAG` and friends, so markup in the values cannot break out of the script tag.
+It starts empty, so no structured data is printed unless a callback fills it. Pro's sitemap module supplies a `Course` graph. The filter runs only on the `course_view` route, and only when the course is published and not `secret`. It runs in both headless and classic portal rendering. The result is encoded with `JSON_HEX_TAG` and related flags, so markup in the values cannot break out of the script tag.
 
 ### Parameters
 
@@ -685,7 +736,7 @@ Starts empty, so no structured data is printed unless something fills it — Pro
 | 2 | `$space` | `\FluentCommunity\App\Models\BaseSpace` | The course, loaded as a base space. |
 | 3 | `$data` | `array` | The render payload so far, including the resolved title, description and featured image. |
 
-**Return:** `array` — JSON-encoded into a `application/ld+json` script tag. An empty array prints nothing.
+**Return:** `array`: JSON-encoded into an `application/ld+json` script tag. An empty array prints nothing.
 
 ### Call Sites
 
@@ -695,8 +746,11 @@ Starts empty, so no structured data is printed unless something fills it — Pro
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/course_view_json_ld', function ($jsonLd, $space, $data) {
+    // Change $jsonLd here, using the other arguments if needed...
     return $jsonLd;
 }, 10, 3);
 ```
@@ -712,17 +766,17 @@ add_filter('fluent_community/course_view_json_ld', function ($jsonLd, $space, $d
 - **Call sites:** 1
 - **When it fires:** Filters the welcome banner shown on a course, per audience.
 
-Returns null before the filter runs when the banner for that view is not enabled, so callbacks only see enabled banners. The raw markdown `description` has already been stripped in favour of the rendered version, and for the not_enrolled view the allowClose flag is stripped too — a guest-facing banner cannot be dismissed.
+When the banner for that view is not enabled, the function returns `null` before the filter runs. Callbacks therefore see only enabled banners. The raw Markdown `description` has been removed, and the rendered version is kept. For the `not_enrolled` view, the `allowClose` flag is removed too, so members who are not enrolled cannot dismiss that banner.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$banner` | `array` | The banner settings for this view. |
-| 2 | `$view` | `string` | Either "enrolled" or "not_enrolled". |
+| 2 | `$view` | `string` | Either `enrolled` or `not_enrolled`. |
 | 3 | `$course` | `\FluentCommunity\Modules\Course\Model\Course` | The course. |
 
-**Return:** The banner settings array, or null to render no banner.
+**Return:** The banner settings array, or `null` to show no banner.
 
 ### Call Sites
 
@@ -732,8 +786,11 @@ Returns null before the filter runs when the banner for that view is not enabled
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/course_welcome_banner', function ($banner, $view, $course) {
+    // Change $banner here, using the other arguments if needed...
     return $banner;
 }, 10, 3);
 ```
@@ -749,7 +806,7 @@ add_filter('fluent_community/course_welcome_banner', function ($banner, $view, $
 - **Call sites:** 1
 - **When it fires:** Filters the HTML shown in place of a lesson the current user cannot view.
 
-The default markup is a `fcom_locker` block whose wording already varies by lock reason — sequential progression, a future unlock date, or plain lack of enrolment. `$config` carries `is_locked`, `lock_type` and `unlock_date`, which is the only way to tell those cases apart once the string is built. The return value is rendered as HTML, so escape any user-supplied text yourself.
+The default markup is an `fcom_locker` block. Its wording already depends on the lock reason: sequential progress, a future open date for the lesson or the course, or no enrolment. `$config` carries `is_locked`, `lock_type` and `unlock_date`. Once the string is built, these keys are the only way to tell the cases apart. The return value is rendered as HTML, so escape any user-supplied text yourself.
 
 ### Parameters
 
@@ -758,9 +815,9 @@ The default markup is a `fcom_locker` block whose wording already varies by lock
 | 1 | `$accessMessage` | `string` | The default locked-lesson HTML. |
 | 2 | `$course` | `\FluentCommunity\Modules\Course\Model\Course` | The course being viewed. |
 | 3 | `$lesson` | `\FluentCommunity\Modules\Course\Model\CourseLesson` | The locked lesson. |
-| 4 | `$config` | `array` | Lock context: `is_locked`, `lock_type` (for example `sequential`) and `unlock_date`. |
+| 4 | `$config` | `array` | Lock context: `is_locked`, `lock_type` (for example `sequential` or `course_opens`) and `unlock_date`. |
 
-**Return:** `string` — HTML to render in place of the lesson body.
+**Return:** `string`: the HTML to render in place of the lesson body.
 
 ### Call Sites
 
@@ -770,8 +827,11 @@ The default markup is a `fcom_locker` block whose wording already varies by lock
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/course/access_message_html', function ($accessMessage, $course, $lesson, $config) {
+    // Change $accessMessage here, using the other arguments if needed...
     return $accessMessage;
 }, 10, 4);
 ```
@@ -787,18 +847,18 @@ add_filter('fluent_community/course/access_message_html', function ($accessMessa
 - **Call sites:** 1
 - **When it fires:** Filters whether a user may view a particular lesson.
 
-Applied inside `CourseHelper::resolveLessonAccess()` before the companion `fluent_community/course/lesson_access_info` filter, which can still override the decision and attach a lock reason — so returning `true` here is a strong hint, not the final word. Pro attaches a callback that grants access to any lesson marked `is_free_preview`. Note that only three of the four arguments are used by that callback; add the ones you need with the right `$accepted_args` count.
+`CourseHelper::resolveLessonAccess()` applies it just before the companion filter `fluent_community/course/lesson_access_info`. That filter can still override the decision and attach a lock reason, so returning `true` here is not the final word. This filter does not run when the course or the lesson is unpublished and the user is not a course admin. Pro attaches a callback that grants access to any lesson marked `is_free_preview`. That callback accepts only the first two arguments. Register yours with the `$accepted_args` count you need.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$canView` | `bool` | The access decision computed from enrolment, drip schedule and sequential progress. |
+| 1 | `$canView` | `bool` | The starting decision: `true` when the user is enrolled and the section is open, is a course admin, or the course allows public lesson views. Sequential progress and lesson drip are applied later, in `fluent_community/course/lesson_access_info`. |
 | 2 | `$lesson` | `\FluentCommunity\Modules\Course\Model\CourseLesson` | The lesson being requested. |
 | 3 | `$course` | `\FluentCommunity\Modules\Course\Model\Course` | The course the lesson belongs to. |
 | 4 | `$user` | `\FluentCommunity\App\Models\User` | The user requesting the lesson. |
 
-**Return:** `bool` — `true` to grant access.
+**Return:** `bool`: `true` to grant access.
 
 ### Call Sites
 
@@ -808,8 +868,11 @@ Applied inside `CourseHelper::resolveLessonAccess()` before the companion `fluen
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/course/can_view_lesson', function ($canView, $lesson, $course, $user) {
+    // Change $canView here, using the other arguments if needed...
     return $canView;
 }, 10, 4);
 ```
@@ -825,16 +888,16 @@ add_filter('fluent_community/course/can_view_lesson', function ($canView, $lesso
 - **Call sites:** 1
 - **When it fires:** Filters one row of the course student export.
 
-Runs once per student. Keys are human-readable column headings — Name, Email, Username, Progress, Enrollment Date, Last Activity — so adding a key adds a column. The export is capped at 5000 students and progress is pre-computed in bulk, so a callback should avoid re-querying it per row.
+It runs once per student. The keys are column headings: Name, Email, Username, Progress, Enrollment Date and Last Activity. Adding a key adds a column. Email is empty unless the current user has the `list_users` capability. Only students are exported, at most 5000 of them. Progress is computed in bulk beforehand, so a callback should not query it again per row.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$row` | `array` | Column heading => value map for one student. |
-| 2 | `$student` | `\FluentCommunity\App\Models\XProfile` | The student profile, with user and space_pivot loaded. |
+| 2 | `$student` | `\FluentCommunity\App\Models\XProfile` | The student profile, with `user` and `space_pivot` loaded. |
 | 3 | `$progress` | `int` | Completion percentage for this course. |
-| 4 | `$courseId` | `int` | Course the export was requested for. |
+| 4 | `$courseId` | `int` | The course the export was requested for. |
 
 **Return:** The row map to write to the export.
 
@@ -846,8 +909,11 @@ Runs once per student. Keys are human-readable column headings — Name, Email, 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/course/exportable_student_row', function ($row, $student, $progress, $courseId) {
+    // Change $row here, using the other arguments if needed...
     return $row;
 }, 10, 4);
 ```
@@ -861,9 +927,9 @@ add_filter('fluent_community/course/exportable_student_row', function ($row, $st
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the final access decision for a lesson, together with the reason it is locked.
+- **When it fires:** Filters the access decision for a lesson, together with the reason it is locked.
 
-Runs immediately after `fluent_community/course/can_view_lesson` and has the last word: whatever that filter decided arrives here as `can_view`, and a callback may overturn it. Set `lock_type` to explain why — the value reaches the front end and drives the locked-lesson wording — but note that `lock_type` is forcibly cleared whenever `can_view` ends up truthy. Pro's sequential-progression lock is implemented here. `$ctx` tells you how the initial decision was reached without re-querying.
+It runs right after `fluent_community/course/can_view_lesson`. That filter's result arrives here as `can_view`, and a callback may overturn it. Set `lock_type` to explain a lock: the value reaches the front end and picks the locked-lesson wording. A callback may also set `unlock_date`. When `can_view` ends up truthy, core clears `lock_type` and removes `unlock_date`. Core can still change the lock reason afterwards: for a member whose enrolment opens later, it sets `lock_type` to `course_opens`. Pro's lesson-drip lock (priority 9) and sequential-progress lock (priority 10) run here. `$ctx` tells you how the starting decision was reached, so you do not need to query again.
 
 ### Parameters
 
@@ -873,9 +939,9 @@ Runs immediately after `fluent_community/course/can_view_lesson` and has the las
 | 2 | `$lesson` | `\FluentCommunity\Modules\Course\Model\CourseLesson` | The lesson being resolved. |
 | 3 | `$course` | `\FluentCommunity\Modules\Course\Model\Course` | The course it belongs to. |
 | 4 | `$user` | `\FluentCommunity\App\Models\User` | The viewer, or `null` for a guest. |
-| 5 | `$ctx` | `array` | How the base decision was reached: `enrollment`, `is_admin`, `has_section_access`, `has_public_access`. |
+| 5 | `$ctx` | `array` | How the starting decision was reached: `enrollment`, `section`, `is_admin`, `has_section_access` and `has_public_access`. |
 
-**Return:** `array` — must keep the `can_view` and `lock_type` keys; both are read straight off the result.
+**Return:** `array`: keep the `can_view` and `lock_type` keys, because the caller reads both directly.
 
 ### Call Sites
 
@@ -885,8 +951,11 @@ Runs immediately after `fluent_community/course/can_view_lesson` and has the las
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/course/lesson_access_info', function ($access, $lesson, $course, $user, $ctx) {
+    // Change $access here, using the other arguments if needed...
     return $access;
 }, 10, 5);
 ```
@@ -910,8 +979,11 @@ add_filter('fluent_community/course/lesson_access_info', function ($access, $les
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/course/lesson_completion_response', function ($param1, $course, $lesson, $isCompleted) {
+    // Change $param1 here, using the other arguments if needed...
     return $param1;
 }, 10, 4);
 ```
@@ -923,19 +995,19 @@ add_filter('fluent_community/course/lesson_completion_response', function ($para
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Collects extra settings sections to render on a course's settings screen.
+- **When it fires:** Collects extra settings sections to show on a course's settings screen.
 
-The course-side twin of `fluent_community/space/meta_fields`, with the same section shape and the same paired save action, `fluent_community/course/update_meta_settings_{provider}`. It differs in passing a third argument, the raw request payload; `FluentExtendApi::addMetaBox()` registers its callback with only two, so declare the argument count you actually need.
+It is the course version of `fluent_community/space/meta_fields`. It uses the same section shape and the same paired save action, `fluent_community/course/update_meta_settings_{provider}`. Unlike the space filter, it passes a third argument: the raw request payload. `FluentExtendApi::addMetaBox()` registers its callback with two arguments, so declare the count you need.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$metaFields` | `array` | Settings sections keyed by provider slug. Empty by default. |
-| 2 | `$course` | `\FluentCommunity\Modules\Course\Model\Course` | The course whose settings are being rendered. |
-| 3 | `$requestData` | `array` | The full request payload. Optional in practice — omit it unless you need it. |
+| 2 | `$course` | `\FluentCommunity\Modules\Course\Model\Course` | The course whose settings are being shown. |
+| 3 | `$requestData` | `array` | The full request payload. Declare it only if you need it. |
 
-**Return:** `array` — the sections map.
+**Return:** `array`: the sections map. An empty array makes the endpoint return `null` for `meta_settings`.
 
 ### Call Sites
 
@@ -945,8 +1017,11 @@ The course-side twin of `fluent_community/space/meta_fields`, with the same sect
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/course/meta_fields', function ($metaFields, $course, $requestData) {
+    // Change $metaFields here, using the other arguments if needed...
     return $metaFields;
 }, 10, 3);
 ```
@@ -960,18 +1035,18 @@ add_filter('fluent_community/course/meta_fields', function ($metaFields, $course
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters a single course after it has been prepared for a detail response.
+- **When it fires:** Filters one course while it is prepared for a detail response.
 
-Applied in `CourseController::processCourse()`, which serves the course page, the course-by-slug endpoint and each entry of the all-courses listing. It runs before the rendered course details and the section and lesson lists are attached, so those are not yet on the model. Pro uses it to add the welcome banner, choosing the enrolled or not-enrolled variant from the context array.
+`CourseController::processCourse()` applies it. That method serves the course-by-ID endpoint, the course-by-slug endpoint and each entry of the all-courses listing. The filter runs before the course details are rendered and before the section and lesson lists are built, so those are not on the model yet. It does not run for a secret course when the viewer is neither enrolled (or scheduled) nor a course admin. Pro uses it to add the welcome banner, and picks the enrolled or not-enrolled variant from the context array.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$course` | `\FluentCommunity\Modules\Course\Model\Course` | The course, with `is_course_admin`, `can_self_enroll` and any lockscreen config already set. |
-| 2 | `$context` | `array` | Currently just `is_enrolled`. |
+| 1 | `$course` | `\FluentCommunity\Modules\Course\Model\Course` | The course, with `is_course_admin` and `can_self_enroll` set. A private course the viewer has not joined also has `lockscreen_config`. |
+| 2 | `$context` | `array` | `is_enrolled` (true for an active or a scheduled enrolment) and `is_scheduled` (true when the enrolment has not opened yet). |
 
-**Return:** `\FluentCommunity\Modules\Course\Model\Course` — the model. The caller keeps using it as an object, so do not return an array.
+**Return:** `\FluentCommunity\Modules\Course\Model\Course`: the model. The caller keeps using it as an object, so do not return an array.
 
 ### Call Sites
 
@@ -981,8 +1056,11 @@ Applied in `CourseController::processCourse()`, which serves the course page, th
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/course/processed', function ($course, $context) {
+    // Change $course here, using the other arguments if needed...
     return $course;
 }, 10, 2);
 ```
@@ -998,7 +1076,7 @@ add_filter('fluent_community/course/processed', function ($course, $context) {
 - **Call sites:** 1
 - **When it fires:** Filters the course directory response shown to members.
 
-Each course in the list has already been through the by-reference `fluent_community/course` action, which is the better place to change individual courses. `course_categories` is only populated when the request asked for it with `with_categories`.
+Each course in the list has already been through the by-reference `fluent_community/course` action. That action is the better place to change single courses. `course_categories` is filled only when the request sets `with_categories`.
 
 ### Parameters
 
@@ -1007,7 +1085,7 @@ Each course in the list has already been through the by-reference `fluent_commun
 | 1 | `$data` | `array` | `courses` (a paginated set) and `course_categories`. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -1017,8 +1095,11 @@ Each course in the list has already been through the by-reference `fluent_commun
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/courses_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -1034,7 +1115,7 @@ add_filter('fluent_community/courses_api_response', function ($data, $requestDat
 - **Call sites:** 1
 - **When it fires:** Filters the response for a course fetched by numeric ID.
 
-The same `processCourse()` payload as the by-slug endpoint, minus the instructor block that only the by-slug path assembles. Both endpoints refuse an unpublished course to anyone who is not a course admin, so the filter is never reached in that case.
+It holds the same `processCourse()` payload as the by-slug endpoint, without the instructor block that only the by-slug endpoint builds. Both endpoints refuse an unpublished course to anyone who is not a course admin. In that case the filter is never reached.
 
 ### Parameters
 
@@ -1043,7 +1124,7 @@ The same `processCourse()` payload as the by-slug endpoint, minus the instructor
 | 1 | `$data` | `array` | The processed course payload. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -1053,8 +1134,11 @@ The same `processCourse()` payload as the by-slug endpoint, minus the instructor
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/get_course_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -1070,7 +1154,7 @@ add_filter('fluent_community/get_course_api_response', function ($data, $request
 - **Call sites:** 1
 - **When it fires:** Filters the course welcome banner settings returned to the admin editor.
 
-The admin read path, not the render path — both the enrolled and not_enrolled views are always present here, already merged over the defaults, including views that are disabled.
+This is the admin read path, not the render path. Both the `enrolled` and `not_enrolled` views are always present here, already merged over the defaults. Disabled views are included.
 
 ### Parameters
 
@@ -1090,8 +1174,11 @@ The admin read path, not the render path — both the enrolled and not_enrolled 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/get_course_welcome_banner_settings', function ($settings, $course, $requestData) {
+    // Change $settings here, using the other arguments if needed...
     return $settings;
 }, 10, 3);
 ```
@@ -1107,17 +1194,17 @@ add_filter('fluent_community/get_course_welcome_banner_settings', function ($set
 - **Call sites:** 1
 - **When it fires:** Filters whether the current student may change a lesson's completion state.
 
-Covers both directions — the third argument is `completed` or `incomplete` — so a callback that only means to block completion must let `incomplete` through, as core's video gate does. Core attaches the video-watch gate at priority 11 and Pro attaches the quiz requirement at 10, both of which can veto. Returning `false` produces a 422; the controller adds a `video_watch_required` code and the threshold to the error when the video gate is the reason, so a custom refusal is reported generically.
+It covers both directions: the third argument is `completed` or `incomplete`. A callback that only means to block completion must let `incomplete` through, as core's video gate does. Core attaches the video gate at priority 11, and Pro attaches the quiz pass requirement at priority 10. Either can refuse. Pro's quiz callback ignores the state, so it also blocks marking an unpassed quiz incomplete. The filter runs only for a published lesson the student can open; a locked lesson is refused before it. Returning `false` produces a 422 error. The controller adds a `video_watch_required` code and the threshold when the video gate blocks this lesson for the student. Any other refusal gets the generic message.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$isAllowed` | `bool` | Whether the change is permitted. `true` by default. |
+| 1 | `$isAllowed` | `bool` | Whether the change is allowed. `true` by default. |
 | 2 | `$lesson` | `\FluentCommunity\Modules\Course\Model\CourseLesson` | The published lesson being marked. |
 | 3 | `$state` | `string` | `completed` or `incomplete`. |
 
-**Return:** `bool` — `false` rejects the request with a 422.
+**Return:** `bool`: `false` rejects the request with a 422 error.
 
 ### Call Sites
 
@@ -1127,8 +1214,11 @@ Covers both directions — the third argument is `completed` or `incomplete` —
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/is_allowed_to_complete_lesson', function ($isAllowed, $lesson, $state) {
+    // Change $isAllowed here, using the other arguments if needed...
     return $isAllowed;
 }, 10, 3);
 ```
@@ -1142,17 +1232,17 @@ add_filter('fluent_community/is_allowed_to_complete_lesson', function ($isAllowe
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters how many seconds pass after a video ends before the lesson auto-completes.
+- **When it fires:** Filters how many seconds pass after a video ends before the lesson completes itself.
 
-Defaults to 3 and only matters on lessons that both enable the media block with a FluentPlayer video and turn on `auto_complete_on_video_end`. The value is cast with `(int)`; a negative return reverts to the default, while `0` is honoured and completes the lesson immediately. It is consumed by the browser-side tracker, so changes take effect on the next page load.
+It defaults to 3. It matters only on lessons that enable the media block with a FluentPlayer video and turn on `auto_complete_on_video_end`, and only while FluentPlayer is active. The value is cast with `(int)`. A negative value falls back to 3, and `0` is kept, which completes the lesson at once. The browser-side tracker reads the value, so a change takes effect on the next page load.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$delay` | `int` | Delay in seconds, 3 by default. |
+| 1 | `$delay` | `int` | Delay in seconds. 3 by default. |
 
-**Return:** `int` — cast to an integer; negative values fall back to 3.
+**Return:** `int`: cast to an integer. Negative values fall back to 3.
 
 ### Call Sites
 
@@ -1162,8 +1252,11 @@ Defaults to 3 and only matters on lessons that both enable the media block with 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/lesson_video_gate/auto_complete_delay', function ($delay) {
+    // Change $delay here...
     return $delay;
 }, 10, 1);
 ```
@@ -1177,17 +1270,17 @@ add_filter('fluent_community/lesson_video_gate/auto_complete_delay', function ($
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the percentage of a video a student must watch when a lesson sets no threshold of its own.
+- **When it fires:** Filters the percentage of a video a student must watch when the lesson sets no threshold of its own.
 
-Defaults to 80. The return value is cast with `(int)`, then clamped: anything at or below zero falls back to 80, and anything above 100 becomes 100. A per-lesson `video_completion_threshold` always wins over this. The resolved figure is used both by the server-side gate and by the front-end tracker, which reads it from the injected `fcomLessonVideoGate` variables.
+It defaults to 80. The value is cast with `(int)` and then clamped: zero or less falls back to 80, and more than 100 becomes 100. A lesson's own `video_completion_threshold` always wins over this value. The server-side gate uses the result. So does the front-end tracker, which reads it from the injected `fcomLessonVideoGate` variables.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$threshold` | `int` | Watch percentage required, 80 by default. |
+| 1 | `$threshold` | `int` | Required watch percentage. 80 by default. |
 
-**Return:** `int` — cast and clamped to 1–100; non-positive values revert to the 80 default.
+**Return:** `int`: cast and clamped to 1 to 100. Zero or negative values fall back to 80.
 
 ### Call Sites
 
@@ -1197,8 +1290,11 @@ Defaults to 80. The return value is cast with `(int)`, then clamped: anything at
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/lesson_video_gate/default_threshold', function ($threshold) {
+    // Change $threshold here...
     return $threshold;
 }, 10, 1);
 ```
@@ -1221,8 +1317,11 @@ add_filter('fluent_community/lesson_video_gate/default_threshold', function ($th
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/lesson_view_json_ld', function ($param1, $lesson, $course, $data) {
+    // Change $param1 here, using the other arguments if needed...
     return $param1;
 }, 10, 4);
 ```
@@ -1236,16 +1335,16 @@ add_filter('fluent_community/lesson_view_json_ld', function ($param1, $lesson, $
 - **Call sites:** 1
 - **When it fires:** Filters the attributes a new lesson is created with.
 
-The default payload is deliberately thin — title, section, course and a `draft` status, plus a priority one past the current maximum in the section. The second argument is the whole request object, not an array, which is how Pro's quiz module detects that the new lesson should be a quiz and adds its own attributes. Anything you add must be fillable on `CourseLesson` or it is dropped by `create()`.
+The default payload is small: title, section, course, a `draft` status, and a priority one above the current highest in the section. The second argument is the request object, not an array. Pro's quiz module reads it to detect a quiz lesson (`type` is `quiz`) and adds `content_type`. Anything you add must be fillable on `CourseLesson`, or `create()` drops it.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$lessonData` | `array` | `title`, `parent_id`, `space_id`, `status`, `priority`. |
+| 1 | `$lessonData` | `array` | `title`, `parent_id`, `space_id`, `status` and `priority`. |
 | 2 | `$request` | `\FluentCommunity\Framework\Http\Request\Request` | The request object itself, not an array. |
 
-**Return:** `array` — attributes passed to `CourseLesson::create()`.
+**Return:** `array`: the attributes passed to `CourseLesson::create()`.
 
 ### Call Sites
 
@@ -1255,8 +1354,11 @@ The default payload is deliberately thin — title, section, course and a `draft
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/lesson/create_data', function ($lessonData, $request) {
+    // Change $lessonData here, using the other arguments if needed...
     return $lessonData;
 }, 10, 2);
 ```
@@ -1270,18 +1372,18 @@ add_filter('fluent_community/lesson/create_data', function ($lessonData, $reques
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the lesson meta exposed to a student viewing the lesson.
+- **When it fires:** Filters the lesson meta that a student viewing the lesson receives.
 
-The read-side counterpart of `fluent_community/lesson/sanitize_meta`. Core has already rewritten document entries into signed download URLs and — when the viewer may not see the lesson — emptied the document lists and removed the media block, so a callback must not put privileged data back without checking. Two callbacks ship: the video gate appends the watch state, and Pro's quiz module strips answers. Note the filter does not receive the `canView` flag, only the already-redacted array.
+It is the read-side counterpart of `fluent_community/lesson/sanitize_meta`. Core has already turned document entries into download URLs. When the viewer may not see the lesson, core has also emptied the document lists, the document IDs and the quiz questions, and removed the media block. A callback must not put privileged data back without checking. Three callbacks ship. The video gate adds the watch state. Pro's quiz module hides answer data. Pro's lesson email removes the email template keys. The filter does not receive the `canView` flag, only the redacted array.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$meta` | `array` | The lesson meta, redacted for the viewer. |
-| 2 | `$lesson` | `\FluentCommunity\Modules\Course\Model\CourseLesson` | The lesson being rendered. |
+| 2 | `$lesson` | `\FluentCommunity\Modules\Course\Model\CourseLesson` | The lesson being shown. |
 
-**Return:** `array` — the meta sent to the front end. Do not add anything a locked-out viewer should not see.
+**Return:** `array`: the meta sent to the front end. Do not add anything a locked-out viewer should not see.
 
 ### Call Sites
 
@@ -1291,8 +1393,11 @@ The read-side counterpart of `fluent_community/lesson/sanitize_meta`. Core has a
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/lesson/get_public_meta', function ($meta, $lesson) {
+    // Change $meta here, using the other arguments if needed...
     return $meta;
 }, 10, 2);
 ```
@@ -1306,9 +1411,9 @@ add_filter('fluent_community/lesson/get_public_meta', function ($meta, $lesson) 
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Lets an add-on store its own meta keys on a lesson when an administrator saves it.
+- **When it fires:** Lets an add-on validate and save its own lesson meta keys when the course editor patches a lesson.
 
-Core applies no key here. The lesson's current meta arrives as `$meta`, and the keys the request sent arrive as `$input`, raw. The listener that owns a key validates it, sanitises it and writes it into the array it returns. A key nobody claims is dropped. Lesson drip stores its own dates through this filter.
+The filter runs on the lesson PATCH endpoint, and only when the request sends a non-empty `meta` array. Core applies no key itself. The lesson's current meta arrives as `$meta`, and the keys from the request arrive raw as `$input`. The listener that owns a key validates it, sanitizes it and writes it into the array it returns. A sent key that no listener claims is not saved. Return a `WP_Error` to reject the whole request with its messages. If no callback is attached at all, the endpoint refuses the meta and asks for an up-to-date Pro. Pro's lesson drip stores its lesson release date here (priority 10), and Pro's lesson email stores its email keys (priority 11).
 
 ### Parameters
 
@@ -1327,8 +1432,11 @@ Core applies no key here. The lesson's current meta arrives as `$meta`, and the 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/lesson/patch_meta', function ($meta, $input, $lesson, $course) {
+    // Change $meta here, using the other arguments if needed...
     return $meta;
 }, 10, 4);
 ```
@@ -1342,18 +1450,18 @@ add_filter('fluent_community/lesson/patch_meta', function ($meta, $input, $lesso
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the lesson meta payload after core has sanitised it and before it is saved.
+- **When it fires:** Filters the lesson meta after core has sanitized it and before it is saved.
 
-Core has already normalised the known keys by this point: the media block is emptied unless `enable_media` is `yes`, `video_length`, `passing_score` and `video_completion_threshold` are forced through `absint()`, and a non-zero threshold is clamped to 1–100. Unknown keys survive untouched, which is what makes this the hook for validating your own lesson meta — Pro's quiz module sanitises its question data here. Nothing downstream re-sanitises what you return.
+Core keeps only the keys it knows and drops all others. The known keys are the lesson fields, plus the quiz fields on a quiz lesson. A callback does not receive the raw input, so it cannot recover a dropped key from the request. For add-on meta keys, use `fluent_community/lesson/patch_meta`. Core has also normalized the values. Yes/no fields become `yes` or `no`, the media block is emptied unless `enable_media` is `yes`, and numeric fields go through `absint()`. `passing_score` is capped at 100, and a non-zero `video_completion_threshold` is clamped to 1 to 100. Pro's quiz module sanitizes its question data here. Nothing downstream sanitizes what you return again.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$meta` | `array` | The sanitised lesson meta. |
+| 1 | `$meta` | `array` | The sanitized lesson meta. |
 | 2 | `$lesson` | `\FluentCommunity\Modules\Course\Model\CourseLesson` | The lesson being saved. |
 
-**Return:** `array` — merged over the lesson's existing meta by the caller.
+**Return:** `array`: the caller merges it over the lesson's existing meta.
 
 ### Call Sites
 
@@ -1363,8 +1471,11 @@ Core has already normalised the known keys by this point: the media block is emp
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/lesson/sanitize_meta', function ($meta, $lesson) {
+    // Change $meta here, using the other arguments if needed...
     return $meta;
 }, 10, 2);
 ```
@@ -1380,16 +1491,16 @@ add_filter('fluent_community/lesson/sanitize_meta', function ($meta, $lesson) {
 - **Call sites:** 2
 - **When it fires:** Filters the attributes about to be written when a lesson is saved.
 
-The array has already been through `array_filter()`, so empty values were dropped — with one deliberate exception, `message`, which is added afterwards precisely so that clearing a lesson body still saves. The `meta` value has already passed through `fluent_community/lesson/sanitize_meta` and been merged over the lesson's existing meta. What you return determines the dirty check, and therefore whether `fluent_community/lesson/updated` fires at all.
+Two endpoints apply it. On the full lesson update, the array has already been through `array_filter()`, so empty values are gone. The one exception is `message`, which is added afterwards so that clearing a lesson body still saves. There, `meta` has already passed through `fluent_community/lesson/sanitize_meta` and been merged over the existing meta. On the lesson PATCH endpoint, the filter runs only when the request sends `message`. The array then holds the patched fields that were sent (`title`, `slug`, `status`, `scheduled_at`), `message`, and an emptied `message_rendered`. In both paths, what you return feeds the dirty check, and so decides whether `fluent_community/lesson/updated` fires.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$updateData` | `array` | `title`, `status`, `meta`, and `message` when the request supplied one. |
+| 1 | `$updateData` | `array` | On the full update: `title`, `status`, `meta`, and `message` when the request sent one. On PATCH: the sent fields plus `message`. |
 | 2 | `$lesson` | `\FluentCommunity\Modules\Course\Model\CourseLesson` | The lesson before the new values are filled. |
 
-**Return:** `array` — attributes filled onto the model.
+**Return:** `array`: the attributes filled onto the model.
 
 ### Call Sites
 
@@ -1400,8 +1511,11 @@ The array has already been through `array_filter()`, so empty values were droppe
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/lesson/update_data', function ($updateData, $lesson) {
+    // Change $updateData here, using the other arguments if needed...
     return $updateData;
 }, 10, 2);
 ```
@@ -1415,18 +1529,18 @@ add_filter('fluent_community/lesson/update_data', function ($updateData, $lesson
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the courses listed on a member's public profile.
+- **When it fires:** Filters the courses listed on a member's profile.
 
-Scoped to public and private courses — secret ones are excluded by the query, so they cannot be added back by broadening the response. Enrolment and progress are computed for the profile owner rather than the viewer, and each course passes through the by-reference `fluent_community/course` action first.
+The list holds published courses in which the member has an active enrolment. The query leaves out secret courses unless the viewer is the profile owner or a community moderator, so the filter never receives them for other viewers. Enrolment and progress are computed for the profile owner, not the viewer. Each course passes through the by-reference `fluent_community/course` action first.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | A single `courses` key. |
+| 1 | `$data` | `array` | One key, `courses`. |
 | 2 | `$requestData` | `array` | The full request payload. |
 
-**Return:** `array` — the response body.
+**Return:** `array`: the response body.
 
 ### Call Sites
 
@@ -1436,8 +1550,11 @@ Scoped to public and private courses — secret ones are excluded by the query, 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/profile_courses_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -1453,15 +1570,15 @@ add_filter('fluent_community/profile_courses_api_response', function ($data, $re
 - **Call sites:** 1
 - **When it fires:** Filters the list of quiz question types offered in the lesson editor.
 
-The default list holds only single_choice and multiple_choice. This list drives the editor UI only — it is published to the portal as appVars.question_types and is never consulted when grading. The grader independently understands a third type, written_answer (with grading_mode of open or exact_match), so adding an entry here does not by itself teach the grader anything, and omitting one does not stop an already-saved question of that type from being graded.
+The default list has nine types: `single_choice`, `multiple_choice`, `true_false`, `written_answer`, `fill_in_the_blank`, `ordering`, `matching`, `image_matching` and `rating_scale`. The list drives the editor only. It reaches the portal as `question_types` in the portal variables, and grading never reads it. The grader handles each type in its own code. Adding an entry here does not teach the grader a new type. Removing one does not stop a saved question of that type from being graded.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$types` | `array` | List of [ value, label ] maps. |
+| 1 | `$types` | `array` | List of type maps, each with `value`, `label` and `description`. |
 
-**Return:** The list of question types, each an array with `value` and `label` keys.
+**Return:** The list of question types. Each is an array with `value`, `label` and `description` keys.
 
 ### Call Sites
 
@@ -1471,8 +1588,11 @@ The default list holds only single_choice and multiple_choice. This list drives 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/question_types', function ($types) {
+    // Change $types here...
     return $types;
 }, 10, 1);
 ```
@@ -1488,15 +1608,15 @@ add_filter('fluent_community/question_types', function ($types) {
 - **Call sites:** 1
 - **When it fires:** Filters one row of the course quiz-results export.
 
-Runs once per attempt in GET /admin/courses/{course_id}/export/quiz-results. Keys are human-readable column headings, not slugs — Student Name, Email, Username, Quiz, Score, Grade, Total Attempts, Submitted At — so adding a key adds a column. The export is capped at 5000 attempts.
+It runs once per quiz result in `GET /admin/courses/{course_id}/export/quiz-results`. A student has one result per quiz, which holds their latest attempt. The keys are column headings, not slugs: Student Name, Email, Username, Quiz, Score, Grade, Total Attempts and Submitted At. Adding a key adds a column. Email is empty unless the current user has the `list_users` capability. The export holds at most 5000 results.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$row` | `array` | Column heading => value map for one attempt. |
-| 2 | `$result` | `\FluentCommunityPro\App\Modules\Quiz\QuizModel` | The attempt, with xprofile, user and lesson eager-loaded. |
-| 3 | `$courseId` | `int` | Course the export was requested for. |
+| 1 | `$row` | `array` | Column heading => value map for one result. |
+| 2 | `$result` | `\FluentCommunityPro\App\Modules\Quiz\QuizModel` | The result, with `xprofile`, `user` and `lesson` loaded. |
+| 3 | `$courseId` | `int` | The course the export was requested for. |
 
 **Return:** The row map to write to the export.
 
@@ -1508,8 +1628,11 @@ Runs once per attempt in GET /admin/courses/{course_id}/export/quiz-results. Key
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/quiz/exportable_result_row', function ($row, $result, $courseId) {
+    // Change $row here, using the other arguments if needed...
     return $row;
 }, 10, 3);
 ```
@@ -1523,17 +1646,17 @@ add_filter('fluent_community/quiz/exportable_result_row', function ($row, $resul
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Filters the whole quiz-results export payload after every row has been built.
+- **When it fires:** Filters the whole quiz-results export after every row is built.
 
-Runs once, after fluent_community/quiz/exportable_result_row has run for each attempt. Use this one to reorder, append or drop rows wholesale; use the singular filter to reshape a row.
+It runs once, after `fluent_community/quiz/exportable_result_row` has run for each result. Use it to reorder, add or drop rows. Use the single-row filter to change one row.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | Response payload — a `results` key holding the list of rows. |
-| 2 | `$results` | `\FluentCommunity\Framework\Database\Orm\Collection` | The underlying QuizModel collection the rows were built from. |
-| 3 | `$courseId` | `int` | Course the export was requested for. |
+| 1 | `$data` | `array` | The response payload. Its `results` key holds the list of rows. |
+| 2 | `$results` | `\FluentCommunity\Framework\Database\Orm\Collection` | The `QuizModel` collection the rows were built from. |
+| 3 | `$courseId` | `int` | The course the export was requested for. |
 
 **Return:** The export payload array.
 
@@ -1545,8 +1668,11 @@ Runs once, after fluent_community/quiz/exportable_result_row has run for each at
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/quiz/exportable_result_rows', function ($data, $results, $courseId) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 3);
 ```
@@ -1560,18 +1686,18 @@ add_filter('fluent_community/quiz/exportable_result_rows', function ($data, $res
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Return false to stop the email telling a student their quiz has been graded.
+- **When it fires:** Filters whether a student gets the email that tells them their quiz was graded.
 
-The in-app notification is created either way — this gates the email alone. It is consulted only when a result leaves the pending state, so it never runs for an automatically graded quiz or for a regrade. An address the site already knows to be undeliverable is skipped before the filter is reached.
+The in-app notification is created either way; this filter controls the email only. It runs only when a result leaves the pending state, so it never runs for a quiz graded automatically or for a regrade. The filter runs before the check for undeliverable addresses, so it also runs for those addresses. They get no email even when the filter returns `true`.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$send` | `bool` | Whether to send the email. True by default. |
+| 1 | `$send` | `bool` | Whether to send the email. `true` by default. |
 | 2 | `$result` | `\FluentCommunityPro\App\Modules\Quiz\QuizModel` | The graded result. |
 
-**Return:** `bool` — false skips the email and keeps the notification.
+**Return:** `bool`: `false` skips the email and keeps the notification.
 
 ### Call Sites
 
@@ -1581,8 +1707,11 @@ The in-app notification is created either way — this gates the email alone. It
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/quiz/send_graded_email', function ($send, $result) {
+    // Change $send here, using the other arguments if needed...
     return $send;
 }, 10, 2);
 ```
@@ -1596,9 +1725,9 @@ add_filter('fluent_community/quiz/send_graded_email', function ($send, $result) 
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters a section's attributes on save, and can reject the save outright.
+- **When it fires:** Filters a section's attributes on save, and can reject the save.
 
-Only `title` and `status` are accepted by default, joined by `scheduled_at` on scheduled courses or `reactions_count` — the drip offset — on structured ones; a field the course type does not accept never reaches the filter. Returning a `WP_Error` aborts the save and its messages are returned to the moderator, which is how Pro refuses to enable a section email that has no release date. Pro also uses it to fold the email subject and body into `meta` and to fire the schedule and unschedule actions as a side effect, so run at a later priority if you need the final array.
+By default only `title` and `status` are accepted. A scheduled course also accepts `scheduled_at`, and a structured course accepts `reactions_count`, the drip offset in days. A field the course type does not accept never reaches the filter. Return a `WP_Error` to stop the save; its messages go back to the caller. Pro uses this to refuse turning on a section email that has no release date or drip offset. Pro also writes the email subject and body into `meta`. When the email setting changes, Pro fires the init or unschedule notification action from inside this filter. Run at a later priority if you need the final array.
 
 ### Parameters
 
@@ -1607,9 +1736,9 @@ Only `title` and `status` are accepted by default, joined by `scheduled_at` on s
 | 1 | `$sectionData` | `array` | The accepted fields: `title`, `status`, and `scheduled_at` or `reactions_count`. |
 | 2 | `$course` | `\FluentCommunity\Modules\Course\Model\Course` | The course the section belongs to. |
 | 3 | `$section` | `\FluentCommunity\Modules\Course\Model\CourseTopic` | The section before the new values are filled. |
-| 4 | `$requestData` | `array` | The full request payload, including any `meta` the form submitted. |
+| 4 | `$requestData` | `array` | The full request payload, including any `meta` the form sent. |
 
-**Return:** `array` — attributes to fill onto the section. Return a `WP_Error` to reject the save with a message.
+**Return:** `array`: the attributes to fill onto the section. Return a `WP_Error` to reject the save with a message.
 
 ### Call Sites
 
@@ -1619,8 +1748,11 @@ Only `title` and `status` are accepted by default, joined by `scheduled_at` on s
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/section/update_data', function ($sectionData, $course, $section, $requestData) {
+    // Change $sectionData here, using the other arguments if needed...
     return $sectionData;
 }, 10, 4);
 ```
@@ -1643,8 +1775,11 @@ add_filter('fluent_community/section/update_data', function ($sectionData, $cour
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/seo/course_offers', function ($offers, $course, $isFree) {
+    // Change $offers here, using the other arguments if needed...
     return $offers;
 }, 10, 3);
 ```
@@ -1665,8 +1800,11 @@ add_filter('fluent_community/seo/course_offers', function ($offers, $course, $is
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/seo/course_workload', function ($courseWorkload, $course) {
+    // Change $courseWorkload here, using the other arguments if needed...
     return $courseWorkload;
 }, 10, 2);
 ```
@@ -1678,18 +1816,18 @@ add_filter('fluent_community/seo/course_workload', function ($courseWorkload, $c
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
-- **When it fires:** Filters course welcome banner settings on save, just before they are persisted.
+- **When it fires:** Filters course welcome banner settings on save, just before they are stored.
 
-Runs after sanitisation and after each view's markdown description has been rendered into description_rendered. A callback that rewrites `description` here must render description_rendered itself, since that step has already happened.
+It runs after the settings are sanitized. It also runs after each view's Markdown `description` has been rendered into `description_rendered`. A callback that rewrites `description` here must render `description_rendered` itself.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$settings` | `array` | Sanitised banner settings keyed by view. |
+| 1 | `$settings` | `array` | Sanitized banner settings keyed by view. |
 | 2 | `$course` | `\FluentCommunity\Modules\Course\Model\Course` | The course. |
 
-**Return:** The settings array to persist.
+**Return:** The settings array to store.
 
 ### Call Sites
 
@@ -1699,8 +1837,11 @@ Runs after sanitisation and after each view's markdown description has been rend
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/update_course_welcome_banner_settings', function ($settings, $course) {
+    // Change $settings here, using the other arguments if needed...
     return $settings;
 }, 10, 2);
 ```

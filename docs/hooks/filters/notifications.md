@@ -35,8 +35,11 @@ description: "Notifications filter hooks for FluentCommunity."
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/aggregated_notification_prefs', function ($param1) {
+    // Change $param1 here...
     return $param1;
 }, 10, 1);
 ```
@@ -57,8 +60,11 @@ add_filter('fluent_community/aggregated_notification_prefs', function ($param1) 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/enable_notification_toast', function ($param1, $userId) {
+    // Change $param1 here, using the other arguments if needed...
     return $param1;
 }, 10, 2);
 ```
@@ -79,8 +85,11 @@ add_filter('fluent_community/enable_notification_toast', function ($param1, $use
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/notification_toast_items', function ($items, $userId) {
+    // Change $items here, using the other arguments if needed...
     return $items;
 }, 10, 2);
 ```
@@ -101,8 +110,11 @@ add_filter('fluent_community/notification_toast_items', function ($items, $userI
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/notification_toast_limit', function ($param1, $userId) {
+    // Change $param1 here, using the other arguments if needed...
     return $param1;
 }, 10, 2);
 ```
@@ -114,15 +126,15 @@ add_filter('fluent_community/notification_toast_limit', function ($param1, $user
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the paginated notification listing response.
+- **When it fires:** Filters the paged notification list response.
 
-Serves the full notification centre, ordered by `updated_at` descending — notifications are coalesced and bumped rather than duplicated, so the order reflects last activity, not creation. `unread_count` is a separate query over all unread notifications and is unaffected by the status or type filter applied to the list itself.
+This endpoint serves the full notification centre, ordered by `updated_at` with the newest first. Notifications are combined and bumped, not duplicated, so the order shows the last activity, not the creation time. `unread_count` comes from a separate query over all unread notifications. The status or type filter on the list does not change it.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | Response payload: `notifications` paginator and `unread_count`. |
+| 1 | `$data` | `array` | Response payload: the `notifications` paginator and `unread_count`. |
 | 2 | `$requestData` | `array` | The full request parameters, including `status` and `notification_type`. |
 
 **Return:** The response payload array.
@@ -135,8 +147,11 @@ Serves the full notification centre, ordered by `updated_at` descending — noti
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/notifications_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -150,15 +165,15 @@ add_filter('fluent_community/notifications_api_response', function ($data, $requ
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the notification preferences payload for a member.
+- **When it fires:** Filters the notification preferences data for a member.
 
-Backs the notification settings screen. The payload holds `user_globals` cast to an object, the member's space groups, per-space preferences, the digest day already translated to a full weekday name, and the default messaging email frequency, which is forced to `no` when messaging email is switched off globally. The screen is also reachable through a signed URL from an email, so callbacks may run for a visitor who is not otherwise logged in.
+It backs the notification settings screen. The payload holds `user_globals` cast to an object, the member's space groups and the per-space preferences. It also holds the digest day as a full weekday name and the default messaging email frequency. That frequency is `no` when messaging email is off globally. The `announcement_*` keys carry the member's announcement email choices. Members also reach this screen from a signed link in an email, and that link can log them in automatically.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | Response payload: `user_globals`, `spaceGroups`, `space_prefs`, `digestEmailDay`, `default_messaging_email_frequency`. |
+| 1 | `$data` | `array` | Response payload: `user_globals`, `spaceGroups`, `space_prefs`, `digestEmailDay`, `default_messaging_email_frequency`, `crm_email_status`, `push_available`, `announcement_enabled`, `announcement_allowed` and `announcement_space_ids`. |
 | 2 | `$requestData` | `array` | The full request parameters. |
 
 **Return:** The response payload array.
@@ -171,8 +186,11 @@ Backs the notification settings screen. The payload holds `user_globals` cast to
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/profile_notification_pref_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```
@@ -184,15 +202,15 @@ add_filter('fluent_community/profile_notification_pref_api_response', function (
 - **Type:** filter
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Filters the unread-notification response used by the header dropdown.
+- **When it fires:** Filters the unread notification response that the header dropdown uses.
 
-Distinct from the paginated listing: it returns at most 50 unread notifications with no paging, and its `unread_count` is a separate query that can therefore exceed the number of items returned. The type filter from the request applies to the list but not to the count.
+This is a separate endpoint from the paged list. It returns at most 50 unread notifications, without paging. Its `unread_count` comes from a separate query, so it can be higher than the number of items returned. The type filter from the request applies to the list, not to the count.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$data` | `array` | Response payload: `notifications` list and `unread_count`. |
+| 1 | `$data` | `array` | Response payload: the `notifications` list and `unread_count`. |
 | 2 | `$requestData` | `array` | The full request parameters, including `notification_type`. |
 
 **Return:** The response payload array.
@@ -205,8 +223,11 @@ Distinct from the paginated listing: it returns at most 50 unread notifications 
 
 ### Example
 
+To change the value, add a callback with `add_filter()` and return the value:
+
 ```php
 add_filter('fluent_community/unread_notifications_api_response', function ($data, $requestData) {
+    // Change $data here, using the other arguments if needed...
     return $data;
 }, 10, 2);
 ```

@@ -33,9 +33,9 @@ description: "Spaces action hooks for FluentCommunity."
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 3
-- **When it fires:** Passes a formatted space by reference so its payload can be extended before it reaches the portal.
+- **When it fires:** Passes a formatted space by reference, so you can extend its data before it reaches the portal.
 
-Fired with `do_action_ref_array()`, so declare the parameter as `&$space` and mutate the model in place. It runs on three paths — the single-space fetch, the all-spaces listing, and the sidebar build during portal render — always immediately after `formatSpaceData()`, which is what attaches `permissions`, `membership`, `topics`, `header_links` and, for non-admins, `lockscreen_config`. Because it is a listing hook as well, it can run dozens of times per request; keep callbacks free of queries.
+Core fires it with `do_action_ref_array()`, so declare the parameter as `&$space` and change the model in place. It runs on three paths: the single-space fetch, the all-spaces list, and the sidebar build when the portal renders. Each time it runs right after `formatSpaceData()`. That method adds `permissions`, `membership`, `topics` and `header_links`, and `lockscreen_config` for non-admins. It is also a list hook, so it can run dozens of times per request. Keep callbacks free of queries.
 
 ### Parameters
 
@@ -53,8 +53,11 @@ Fired with `do_action_ref_array()`, so declare the parameter as `&$space` and mu
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/space', function ($space) {
+    // Your code here, with $space...
 }, 10, 1);
 ```
 
@@ -76,8 +79,11 @@ add_action('fluent_community/space', function ($space) {
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/space_page/before_delete', function ($page, $space) {
+    // Your code here, with $page and $space...
 }, 10, 2);
 ```
 
@@ -98,8 +104,11 @@ add_action('fluent_community/space_page/before_delete', function ($page, $space)
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/space_page/created', function ($page, $space) {
+    // Your code here, with $page and $space...
 }, 10, 2);
 ```
 
@@ -119,8 +128,11 @@ add_action('fluent_community/space_page/created', function ($page, $space) {
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/space_page/duplicated', function ($copy, $page, $space) {
+    // Your code here, with $copy, $page and $space...
 }, 10, 3);
 ```
 
@@ -140,8 +152,11 @@ add_action('fluent_community/space_page/duplicated', function ($copy, $page, $sp
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/space_page/updated', function ($page, $space) {
+    // Your code here, with $page and $space...
 }, 10, 2);
 ```
 
@@ -152,9 +167,9 @@ add_action('fluent_community/space_page/updated', function ($page, $space) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Runs immediately before a space and its content are deleted.
+- **When it fires:** Runs just before a space and its content are deleted.
 
-The last point at which the space, its posts, comments, reactions and membership rows are all still queryable — the controller deletes them in bulk straight afterwards. Those bulk deletes bypass the per-item controllers, so no `fluent_community/feed/deleted` or `fluent_community/comment_deleted` fires for the content that goes with the space. Attached media is not cleaned up here either.
+This is the last point where the space row and its membership rows exist. Right after this hook, core deletes the members and the space row. It then deletes the posts one at a time, through the same hooks as a single post delete (`fluent_community/feed/before_deleted` and `fluent_community/feed/deleted`). Those listeners also clean up each post's comments, reactions and media. Posts that do not fit in the request are deleted by a background job. Pro's space pages module deletes the space's pages from this hook.
 
 ### Parameters
 
@@ -170,8 +185,11 @@ The last point at which the space, its posts, comments, reactions and membership
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/space/before_delete', function ($space) {
+    // Your code here, with $space...
 }, 10, 1);
 ```
 
@@ -184,16 +202,16 @@ add_action('fluent_community/space/before_delete', function ($space) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Runs after a new space is created, its images claimed, its creator attached as admin and its topics synced.
+- **When it fires:** Runs after a new space is created, with its images claimed, its creator added as admin and its topics synced.
 
-Only fires for spaces created through `SpaceController::create()`; spaces produced by migrations, seeders or direct model writes do not reach it. The second argument is the sanitised request payload, which carries fields such as `topic_ids` and image URLs that are not columns on the model.
+It fires only for spaces created through `SpaceController::create()`. Spaces made by migrations, seeders or direct model writes do not reach it. The second argument is the request payload. Core has cleaned only its `title`, `slug` and `privacy`; other keys arrive as sent. It carries fields such as `topic_ids` and image URLs that are not columns on the model.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$space` | `\FluentCommunity\App\Models\Space` | The newly created space. |
-| 2 | `$data` | `array` | The sanitised creation payload from the request. |
+| 2 | `$data` | `array` | The creation payload from the request, with `title`, `slug` and `privacy` cleaned. |
 
 ### Call Sites
 
@@ -203,8 +221,11 @@ Only fires for spaces created through `SpaceController::create()`; spaces produc
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/space/created', function ($space, $data) {
+    // Your code here, with $space and $data...
 }, 10, 2);
 ```
 
@@ -217,9 +238,9 @@ add_action('fluent_community/space/created', function ($space, $data) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Runs after a space row has been deleted, with only its ID.
+- **When it fires:** Runs after a space and all its posts have been deleted, with only the space ID.
 
-The model and all its content are gone, so capture anything you need from `fluent_community/space/before_delete`. Deleting by ID delegates to the slug endpoint, so both routes fire it exactly once.
+The model and its content are gone, so capture what you need in `fluent_community/space/before_delete`. Core fires it once the last post is deleted. For a large space that happens later, in a background job, not in the delete request. A guard stops a repeated job from firing it twice. Deleting by ID uses the slug endpoint, so both routes fire it once.
 
 ### Parameters
 
@@ -235,8 +256,11 @@ The model and all its content are gone, so capture anything you need from `fluen
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/space/deleted', function ($spaceId) {
+    // Your code here, with $spaceId...
 }, 10, 1);
 ```
 
@@ -249,16 +273,16 @@ add_action('fluent_community/space/deleted', function ($spaceId) {
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Fires when a member's request to join a non-public space is left pending approval.
+- **When it fires:** Fires when a member's request to join a space that is not public waits for approval.
 
-The membership row already exists with `status = pending`, so the member is attached but not yet active. Only self-service joins reach it: an admin adding a member creates an active row and fires `fluent_community/space/joined` instead, as does the later approval of this request. Secret spaces reject the join outright before the hook. Core emails the space admins from here. The third argument is always `self` at the only call site.
+The membership row already exists with `status = pending`. The member is attached but not yet active. Only self-service joins reach it. When an admin adds a member, core creates an active row and fires `fluent_community/space/joined` instead. The later approval of this request also fires `fluent_community/space/joined`. Secret spaces refuse the join before the hook. Core emails the space admins from here. The third argument is always `self` at the only call site.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$space` | `\FluentCommunity\App\Models\Space` | The space that was requested. |
-| 2 | `$userId` | `int` | WordPress user ID of the requester. |
+| 1 | `$space` | `\FluentCommunity\App\Models\Space` | The space the member asked to join. |
+| 2 | `$userId` | `int` | WordPress user ID of the member who asked. |
 | 3 | `$by` | `string` | How the request came about; `self` at the only current call site. |
 
 ### Call Sites
@@ -269,8 +293,11 @@ The membership row already exists with `status = pending`, so the member is atta
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/space/join_requested', function ($space, $userId, $by) {
+    // Your code here, with $space, $userId and $by...
 }, 10, 3);
 ```
 
@@ -285,7 +312,7 @@ add_action('fluent_community/space/join_requested', function ($space, $userId, $
 - **Call sites:** 6
 - **When it fires:** Fires once a user holds an active membership row in a community space.
 
-Course-type spaces never reach this hook — `Helper::addToSpace()` routes them to `fluent_community/course/enrolled` instead. It also does not fire for join requests that land in `pending`; those fire `fluent_community/space/join_requested`, and the later approval fires this hook. Only the `Helper::addToSpace()` path supplies the fourth argument, and only when a membership row was genuinely created, so treat `$created` as optional.
+Course spaces never reach this hook. `Helper::addToSpace()` sends them to `fluent_community/course/enrolled` instead. It does not fire for a join request that lands as `pending`. That fires `fluent_community/space/join_requested`, and the later approval fires this hook. Only `Helper::addToSpace()` passes the fourth argument. It passes the new row, or the existing row that it reactivated. The controller paths and the Pro FluentCRM bulk action pass three arguments, so treat the fourth as optional.
 
 ### Parameters
 
@@ -294,7 +321,7 @@ Course-type spaces never reach this hook — `Helper::addToSpace()` routes them 
 | 1 | `$space` | `\FluentCommunity\App\Models\Space` | The space that was joined. |
 | 2 | `$userId` | `int` | WordPress user ID of the new member. |
 | 3 | `$by` | `string` | How the membership came about: `self`, `by_admin`, `automation`, or an integration key. |
-| 4 | `$created` | `\FluentCommunity\App\Models\SpaceUserPivot` | The newly created membership row. Optional — omitted when an existing pending or inactive row was reactivated. |
+| 4 | `$created` | `\FluentCommunity\App\Models\SpaceUserPivot` | The membership row: new, or an existing row that `Helper::addToSpace()` reactivated. Missing on the other call sites. |
 
 ### Call Sites
 
@@ -309,8 +336,11 @@ Course-type spaces never reach this hook — `Helper::addToSpace()` routes them 
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/space/joined', function ($space, $userId, $by, $created) {
+    // Your code here, with $space, $userId and $by and the rest...
 }, 10, 4);
 ```
 
@@ -323,9 +353,9 @@ add_action('fluent_community/space/joined', function ($space, $userId, $by, $cre
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Runs after an existing member's role within a space has been changed and saved.
+- **When it fires:** Runs after an existing member's role in a space is changed and saved.
 
-Fires from the admin member-management endpoint only. When a pending member is approved with a non-default role, it fires straight after `fluent_community/space/joined` for the same user, so a promotion-on-approval reaches both hooks. The pivot is passed rather than the user, so read `$pivot->user_id` and `$pivot->role`.
+It fires from the admin add-member endpoint only. It fires when an admin changes an active member's role. It also fires when an admin approves a pending member with a role that differs from the stored one. In that case it fires right after `fluent_community/space/joined` for the same user, so a promotion on approval reaches both hooks. Core passes the pivot, not the user, so read `$pivot->user_id` and `$pivot->role`.
 
 ### Parameters
 
@@ -343,8 +373,11 @@ Fires from the admin member-management endpoint only. When a pending member is a
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/space/member/role_updated', function ($space, $pivot) {
+    // Your code here, with $space and $pivot...
 }, 10, 2);
 ```
 
@@ -357,15 +390,15 @@ add_action('fluent_community/space/member/role_updated', function ($space, $pivo
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 1
-- **When it fires:** Delivers the submitted values for one extra settings section on a space.
+- **When it fires:** Delivers the submitted values of one extra settings section on a space.
 
-The suffix is the provider slug used when the section was registered through `fluent_community/space/meta_fields`, and the two must match or the values are never delivered. It fires once per provider present in the request, after the space itself has been saved and `fluent_community/space/updated` has run. The values arrive exactly as submitted — sanitise them yourself. `FluentExtendApi::addMetaBox()` wires both halves up for you.
+The suffix is the provider slug that the section used in `fluent_community/space/meta_fields`. The two must match, or the values never arrive. It fires once per provider in the request. By then the space itself is saved and `fluent_community/space/updated` has run. The values arrive as submitted, so sanitise them yourself. `FluentExtendApi::addMetaBox()` wires both halves up for you.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$metaData` | `array` | The submitted values for this provider's section, unsanitised. |
+| 1 | `$metaData` | `array` | The submitted values of this provider's section, not sanitised. |
 | 2 | `$space` | `\FluentCommunity\App\Models\Space` | The space that was updated. |
 
 ### Call Sites
@@ -376,8 +409,11 @@ The suffix is the provider slug used when the section was registered through `fl
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/space/update_meta_settings_{metaProvider}', function ($metaData, $space) {
+    // Your code here, with $metaData and $space...
 }, 10, 2);
 ```
 
@@ -390,9 +426,9 @@ add_action('fluent_community/space/update_meta_settings_{metaProvider}', functio
 - **Type:** action
 - **Edition:** Core
 - **Call sites:** 2
-- **When it fires:** Runs after a space is saved with changed values.
+- **When it fires:** Runs after a space is saved.
 
-Two call sites with different second arguments: `SpaceController::update()` passes the filtered request payload, while `BaseSpace::updateCustomData()` passes the dirty attribute map. The model-level call is additionally gated on `type == 'community'`, so custom-data updates to courses, space groups and sidebar links stay silent. Check what you actually received before reading keys off the second argument.
+Two call sites pass different second arguments. `SpaceController::update()` passes the filtered request payload. It fires on every save through that endpoint, even when nothing changed. `BaseSpace::updateCustomData()` passes the map of changed attributes, and only when something changed. That call also needs `type == 'community'`, so updates to courses, space groups and sidebar links stay silent. A save through the controller calls `updateCustomData()` too, so it can fire the hook twice. Check what you received before you read keys from the second argument.
 
 ### Parameters
 
@@ -410,8 +446,11 @@ Two call sites with different second arguments: `SpaceController::update()` pass
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/space/updated', function ($space, $data) {
+    // Your code here, with $space and $data...
 }, 10, 2);
 ```
 
@@ -424,17 +463,17 @@ add_action('fluent_community/space/updated', function ($space, $data) {
 - **Type:** action
 - **Edition:** Core <span class="edition-note">(also fired by Pro)</span>
 - **Call sites:** 4
-- **When it fires:** Fires after a membership row has been removed from a community space.
+- **When it fires:** Fires after a membership row is removed from a community space.
 
-Covers self-leaves, admin removals and CRM-driven removals alike; the `$by` argument tells them apart. As with joining, course-type spaces are routed elsewhere — they fire `fluent_community/course/student_left`. The pivot row is already deleted and the user's cached space list rebuilt by the time callbacks run.
+It covers members who leave, admin removals and FluentCRM removals; the `$by` argument tells them apart. An admin who declines a pending join request does not fire it. As with joining, course spaces go elsewhere: they fire `fluent_community/course/student_left`. The pivot row is already deleted when callbacks run. The core paths also rebuild the user's cached space list first. The Pro FluentCRM paths do not.
 
 ### Parameters
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
 | 1 | `$space` | `\FluentCommunity\App\Models\Space` | The space the user left. |
-| 2 | `$userId` | `int` | WordPress user ID of the departing member. |
-| 3 | `$by` | `string` | What triggered the removal: `self`, `by_admin`, or `automation`. |
+| 2 | `$userId` | `int` | WordPress user ID of the member who left. |
+| 3 | `$by` | `string` | What caused the removal: `self`, `by_admin`, or `automation`. |
 
 ### Call Sites
 
@@ -447,8 +486,11 @@ Covers self-leaves, admin removals and CRM-driven removals alike; the `$by` argu
 
 ### Example
 
+To run your code when this action fires, add a callback with `add_action()`:
+
 ```php
 add_action('fluent_community/space/user_left', function ($space, $userId, $by) {
+    // Your code here, with $space, $userId and $by...
 }, 10, 3);
 ```
 
