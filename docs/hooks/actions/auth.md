@@ -11,11 +11,11 @@ description: "Auth action hooks for FluentCommunity."
 
 | Hook | Edition | Call Sites | First Source |
 | --- | --- | --- | --- |
-| [`fluent_community/auth/before_auth_page_process`](#fluent-community-auth-before-auth-page-process) | Core | 1 | `fluent-community/Modules/Auth/AuthModdule.php:182` |
-| [`fluent_community/auth/show_invitation_for_user`](#fluent-community-auth-show-invitation-for-user) | Core | 1 | `fluent-community/Modules/Auth/AuthModdule.php:341` |
+| [`fluent_community/auth/before_auth_page_process`](#fluent-community-auth-before-auth-page-process) | Core | 1 | `fluent-community/Modules/Auth/AuthModdule.php:187` |
+| [`fluent_community/auth/show_invitation_for_user`](#fluent-community-auth-show-invitation-for-user) | Core | 1 | `fluent-community/Modules/Auth/AuthModdule.php:346` |
 | [`fluent_community/invitation_created`](#fluent-community-invitation-created) | Core | 1 | `fluent-community/Modules/Auth/Classes/InvitationService.php:200` |
 | [`fluent_community/invitation_link_created`](#fluent-community-invitation-link-created) | Core | 1 | `fluent-community/Modules/Auth/Classes/InvitationService.php:218` |
-| [`fluent_community/user/password_changed`](#fluent-community-user-password-changed) | Core | 1 | `fluent-community/app/Http/Controllers/ProfileController.php:606` |
+| [`fluent_community/user/password_changed`](#fluent-community-user-password-changed) | Core | 1 | `fluent-community/app/Http/Controllers/ProfileController.php:621` |
 
 <a id="fluent-community-auth-before-auth-page-process"></a>
 
@@ -39,7 +39,7 @@ When it runs, a signed-in visitor without an invitation has already been redirec
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Auth/AuthModdule.php:182` | `$currentUserId` (int)<br>`$inviation` (mixed) |
+| Core | `fluent-community/Modules/Auth/AuthModdule.php:187` | `$currentUserId` (int)<br>`$inviation` (mixed) |
 
 ### Example
 
@@ -75,7 +75,7 @@ The plugin reaches it only when the visitor is logged in and the invitation is v
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Auth/AuthModdule.php:341` | `$inviation` (mixed)<br>`$frameData` (mixed) |
+| Core | `fluent-community/Modules/Auth/AuthModdule.php:346` | `$inviation` (mixed)<br>`$frameData` (mixed) |
 
 ### Example
 
@@ -180,7 +180,7 @@ Only this self-service change fires it. A password reset through WordPress or an
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ProfileController.php:606` | `$user->ID` (int) |
+| Core | `fluent-community/app/Http/Controllers/ProfileController.php:621` | `$user->ID` (int) |
 
 ### Example
 

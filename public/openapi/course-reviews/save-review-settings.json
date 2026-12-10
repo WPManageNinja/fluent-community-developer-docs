@@ -27,7 +27,7 @@
       "post": {
         "operationId": "saveReviewSettings",
         "summary": "POST Save Review Settings",
-        "description": "Saves the site-wide review defaults for new courses.\n\nController: `FluentCommunityPro\\App\\Modules\\CourseReview\\Http\\Controllers\\CourseReviewAdminController@saveSettings`\nRoute source: `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:24`",
+        "description": "Saves the site-wide review defaults for new courses.\n\nController: `FluentCommunityPro\\App\\Modules\\CourseReview\\Http\\Controllers\\CourseReviewAdminController@saveSettings`\nRoute source: `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:25`",
         "tags": [
           "Course Reviews"
         ],

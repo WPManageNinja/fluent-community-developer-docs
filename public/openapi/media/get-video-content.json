@@ -65,6 +65,15 @@
             }
           },
           {
+            "name": "player_media_id",
+            "in": "query",
+            "required": false,
+            "description": "Player Media ID read via `$request->get()` in getFluentPlayerContent().",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "url",
             "in": "query",
             "required": false,

@@ -15,7 +15,7 @@ Scoped to the caller's own courses unless they manage every space. Unlike the st
 - **Path:** `/admin/course-reviews`
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Controller:** `FluentCommunityPro\App\Modules\CourseReview\Http\Controllers\CourseReviewAdminController@getReviews`
-- **Route source:** `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:17`
+- **Route source:** `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:18`
 
 - The rows are a reduced shape — id, rating, message, status, created date, author and a small course object — not the review model, so deleting from this screen needs the course ID from the row.
 - An unknown or out-of-scope `course_id` returns an empty list rather than an error.

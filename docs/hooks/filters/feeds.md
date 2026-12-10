@@ -5,41 +5,41 @@ description: "Feeds filter hooks for FluentCommunity."
 
 # Feeds Filters
 
-40 unique filter hooks currently map to this category, across 47 call sites.
+41 unique filter hooks currently map to this category, across 48 call sites.
 
 ## Hook Inventory
 
 | Hook | Edition | Call Sites | First Source |
 | --- | --- | --- | --- |
-| [`fluent_community/bookmarks_api_response`](#fluent-community-bookmarks-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:278` |
+| [`fluent_community/bookmarks_api_response`](#fluent-community-bookmarks-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:285` |
 | [`fluent_community/create_post_default_space`](#fluent-community-create-post-default-space) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:792` |
-| [`fluent_community/disable_duplicate_post_check`](#fluent-community-disable-duplicate-post-check) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:896` |
-| [`fluent_community/disable_self_post_react`](#fluent-community-disable-self-post-react) | Core | 1 | `fluent-community/app/Http/Controllers/ReactionController.php:117` |
-| [`fluent_community/feed_api_response`](#fluent-community-feed-api-response) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:183` |
-| [`fluent_community/feed_general_config`](#fluent-community-feed-general-config) | Core | 2 | `fluent-community/app/Services/FeedsHelper.php:1560` |
-| [`fluent_community/feed_links_api_response`](#fluent-community-feed-links-api-response) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:840` |
-| [`fluent_community/feed_oembed_api_response`](#fluent-community-feed-oembed-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:1628` |
-| [`fluent_community/feed_seo_title`](#fluent-community-feed-seo-title) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:1042` |
-| [`fluent_community/feed_ticker`](#fluent-community-feed-ticker) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:1335` |
+| [`fluent_community/disable_duplicate_post_check`](#fluent-community-disable-duplicate-post-check) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:903` |
+| [`fluent_community/disable_self_post_react`](#fluent-community-disable-self-post-react) | Core | 1 | `fluent-community/app/Http/Controllers/ReactionController.php:130` |
+| [`fluent_community/feed_api_response`](#fluent-community-feed-api-response) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:190` |
+| [`fluent_community/feed_general_config`](#fluent-community-feed-general-config) | Core | 2 | `fluent-community/app/Services/FeedsHelper.php:1563` |
+| [`fluent_community/feed_links_api_response`](#fluent-community-feed-links-api-response) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:847` |
+| [`fluent_community/feed_oembed_api_response`](#fluent-community-feed-oembed-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:1652` |
+| [`fluent_community/feed_seo_title`](#fluent-community-feed-seo-title) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:1045` |
+| [`fluent_community/feed_ticker`](#fluent-community-feed-ticker) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:1342` |
 | [`fluent_community/feed_view_json_ld`](#fluent-community-feed-view-json-ld) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1283` |
-| [`fluent_community/feed/filterable_statuses`](#fluent-community-feed-filterable-statuses) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:46` |
-| [`fluent_community/feed/human_excerpt`](#fluent-community-feed-human-excerpt) | Core | 1 | `fluent-community/app/Models/Feed.php:625` |
-| [`fluent_community/feed/message_required`](#fluent-community-feed-message-required) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:881` |
-| [`fluent_community/feed/new_feed_data`](#fluent-community-feed-new-feed-data) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:373` |
-| [`fluent_community/feed/new_feed_data_type_{formContentType}`](#fluent-community-feed-new-feed-data-type-formContentType) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:378` |
-| [`fluent_community/feed/new_feed_response`](#fluent-community-feed-new-feed-response) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:461` |
-| [`fluent_community/feed/patch_feed_response`](#fluent-community-feed-patch-feed-response) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:813` |
-| [`fluent_community/feed/save_status`](#fluent-community-feed-save-status) | Core | 3 | `fluent-community/app/Http/Controllers/FeedsController.php:299` |
-| [`fluent_community/feed/update_data`](#fluent-community-feed-update-data) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:655` |
-| [`fluent_community/feed/update_feed_data`](#fluent-community-feed-update-feed-data) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:568` |
-| [`fluent_community/feed/update_feed_data_type_{filterType}`](#fluent-community-feed-update-feed-data-type-filterType) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:595` |
-| [`fluent_community/feed/update_feed_data_type_document`](#fluent-community-feed-update-feed-data-type-document) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:595` |
-| [`fluent_community/feed/update_feed_response`](#fluent-community-feed-update-feed-response) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:742` |
-| [`fluent_community/feed/uploaded_feed_medias`](#fluent-community-feed-uploaded-feed-medias) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:1453` |
-| [`fluent_community/feeds_api_response`](#fluent-community-feeds-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:155` |
-| [`fluent_community/get_welcome_banner_settings`](#fluent-community-get-welcome-banner-settings) | Core | 1 | `fluent-community/app/Http/Controllers/AdminController.php:500` |
+| [`fluent_community/feed/filterable_statuses`](#fluent-community-feed-filterable-statuses) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:53` |
+| [`fluent_community/feed/human_excerpt`](#fluent-community-feed-human-excerpt) | Core | 1 | `fluent-community/app/Models/Feed.php:626` |
+| [`fluent_community/feed/message_required`](#fluent-community-feed-message-required) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:888` |
+| [`fluent_community/feed/new_feed_data`](#fluent-community-feed-new-feed-data) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:380` |
+| [`fluent_community/feed/new_feed_data_type_{formContentType}`](#fluent-community-feed-new-feed-data-type-formContentType) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:385` |
+| [`fluent_community/feed/new_feed_response`](#fluent-community-feed-new-feed-response) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:468` |
+| [`fluent_community/feed/patch_feed_response`](#fluent-community-feed-patch-feed-response) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:820` |
+| [`fluent_community/feed/save_status`](#fluent-community-feed-save-status) | Core | 3 | `fluent-community/app/Http/Controllers/FeedsController.php:306` |
+| [`fluent_community/feed/update_data`](#fluent-community-feed-update-data) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:662` |
+| [`fluent_community/feed/update_feed_data`](#fluent-community-feed-update-feed-data) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:575` |
+| [`fluent_community/feed/update_feed_data_type_{filterType}`](#fluent-community-feed-update-feed-data-type-filterType) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:602` |
+| [`fluent_community/feed/update_feed_data_type_document`](#fluent-community-feed-update-feed-data-type-document) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:602` |
+| [`fluent_community/feed/update_feed_response`](#fluent-community-feed-update-feed-response) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:749` |
+| [`fluent_community/feed/uploaded_feed_medias`](#fluent-community-feed-uploaded-feed-medias) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:1456` |
+| [`fluent_community/feeds_api_response`](#fluent-community-feeds-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:162` |
+| [`fluent_community/get_welcome_banner_settings`](#fluent-community-get-welcome-banner-settings) | Core | 1 | `fluent-community/app/Http/Controllers/AdminController.php:652` |
 | [`fluent_community/has_global_post`](#fluent-community-has-global-post) | Core | 1 | `fluent-community/app/Services/Helper.php:1005` |
-| [`fluent_community/has_post_title`](#fluent-community-has-post-title) | Core | 1 | `fluent-community/app/Functions/Utility.php:702` |
+| [`fluent_community/has_post_title`](#fluent-community-has-post-title) | Core | 1 | `fluent-community/app/Functions/Utility.php:719` |
 | [`fluent_community/last_activity_date_for_unread_feeds`](#fluent-community-last-activity-date-for-unread-feeds) | Core | 1 | `fluent-community/app/Services/Helper.php:1574` |
 | [`fluent_community/max_media_per_post`](#fluent-community-max-media-per-post) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:210` |
 | [`fluent_community/max_post_length`](#fluent-community-max-post-length) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:189` |
@@ -47,8 +47,9 @@ description: "Feeds filter hooks for FluentCommunity."
 | [`fluent_community/post_order_options`](#fluent-community-post-order-options) | Core | 1 | `fluent-community/app/Services/Helper.php:3074` |
 | [`fluent_community/rate_limit/posts_per_5_minutes`](#fluent-community-rate-limit-posts-per-5-minutes) | Core | 1 | `fluent-community/app/Hooks/Handlers/RateLimitHandler.php:33` |
 | [`fluent_community/scheduled_posts_api_response`](#fluent-community-scheduled-posts-api-response) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/SchedulePostsController.php:53` |
-| [`fluent_community/update_welcome_banner_settings`](#fluent-community-update-welcome-banner-settings) | Core | 1 | `fluent-community/app/Http/Controllers/AdminController.php:524` |
-| [`fluent_community/welcome_banner_api_response`](#fluent-community-welcome-banner-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:827` |
+| [`fluent_community/space_feed/will_notify_members`](#fluent-community-space-feed-will-notify-members) | Core | 1 | `fluent-community/app/Hooks/Handlers/NotificationEventHandler.php:779` |
+| [`fluent_community/update_welcome_banner_settings`](#fluent-community-update-welcome-banner-settings) | Core | 1 | `fluent-community/app/Http/Controllers/AdminController.php:676` |
+| [`fluent_community/welcome_banner_api_response`](#fluent-community-welcome-banner-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:834` |
 | [`fluent_community/welcome_banner_for_guests`](#fluent-community-welcome-banner-for-guests) | Core | 1 | `fluent-community/app/Services/Helper.php:2303` |
 | [`fluent_community/welcome_banner_for_logged_in`](#fluent-community-welcome-banner-for-logged-in) | Core | 1 | `fluent-community/app/Services/Helper.php:2300` |
 
@@ -76,7 +77,7 @@ The payload holds a `feeds` block with the usual paging keys. On page one it als
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:278` | `$data` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:285` | `$data` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -154,7 +155,7 @@ By default, the controller refuses a post with "No duplicate post please!" when 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:896` | `false` (bool)<br>`$userId` (int)<br>`$spaceId` (int) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:903` | `false` (bool)<br>`$userId` (int)<br>`$spaceId` (int) |
 
 ### Example
 
@@ -193,7 +194,7 @@ The name suggests the block is on by default, but the default is `false`: member
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ReactionController.php:117` | `false` (bool)<br>`$feed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/ReactionController.php:130` | `false` (bool)<br>`$feed` (Feed) |
 
 ### Example
 
@@ -232,8 +233,8 @@ add_filter('fluent_community/disable_self_post_react', function ($disabled, $fee
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:183` | `$data` (mixed)<br>`$request->all()` (array) |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:210` | `[ 'feed' => $feed, 'execution_time' => microtime(true) - $start, ]` (array)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:190` | `$data` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:217` | `[ 'feed' => $feed, 'execution_time' => microtime(true) - $start, ]` (array)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -273,8 +274,8 @@ The two call sites pass different trailing arguments. `transformFeed()` passes o
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/FeedsHelper.php:1560` | `array (4 keys: user_id, interactions, comment_like_ids, …)` (array)<br>`$feed` (Feed)<br>`$userId` (int) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:1617` | `array (4 keys: user_id, interactions, comment_like_ids, …)` (array)<br>`$feeds` (mixed)<br>`$feedIds` (int[]) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:1563` | `array (4 keys: user_id, interactions, comment_like_ids, …)` (array)<br>`$feed` (Feed)<br>`$userId` (int) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:1620` | `array (4 keys: user_id, interactions, comment_like_ids, …)` (array)<br>`$feeds` (mixed)<br>`$feedIds` (int[]) |
 
 ### Example
 
@@ -313,8 +314,8 @@ Both branches use the same payload key. Site admins who send a `scope` other tha
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:840` | `$data` (mixed)<br>`$request->all()` (array) |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:847` | `$data` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:854` | `$data` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -351,7 +352,7 @@ The controller applies it only when `RemoteUrlParser` found metadata. A failed o
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1628` | `$data` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1652` | `$data` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -378,7 +379,7 @@ add_filter('fluent_community/feed_oembed_api_response', function ($data, $reques
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/FeedsHelper.php:1042` | `$seoTitle` (mixed)<br>`$feed` (Feed) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:1045` | `$seoTitle` (mixed)<br>`$feed` (Feed) |
 
 ### Example
 
@@ -415,7 +416,7 @@ The SPA polls this endpoint every 45 to 75 seconds in each open session. So call
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1335` | `$response` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1342` | `$response` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -491,7 +492,7 @@ The default is an empty array, so core accepts no status filter. The free plugin
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:46` | `[]` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:53` | `[]` (array) |
 
 ### Example
 
@@ -529,7 +530,7 @@ The excerpt comes from the post title. When the post has no title, it comes from
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Models/Feed.php:625` | `Helper::getHumanExcerpt($content, $length)` (mixed)<br>`$this` (mixed)<br>`$length` (mixed) |
+| Core | `fluent-community/app/Models/Feed.php:626` | `$excerpt` (mixed)<br>`$this` (mixed)<br>`$length` (mixed) |
 
 ### Example
 
@@ -567,7 +568,7 @@ The default is true, and core tests only whether the value is truthy. The third 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:881` | `true` (bool)<br>`$data` (mixed)<br>`$existingFeed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:888` | `true` (bool)<br>`$data` (mixed)<br>`$existingFeed` (Feed) |
 
 ### Example
 
@@ -604,8 +605,8 @@ This is the main filter before a post is saved. Both `FeedsController::store()` 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:373` | `$data` (mixed)<br>`$requestData` (array) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:878` | `$feedData` (mixed)<br>`$allData` (mixed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:380` | `$data` (mixed)<br>`$requestData` (array) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:881` | `$feedData` (mixed)<br>`$allData` (mixed) |
 
 ### Example
 
@@ -644,7 +645,7 @@ The controller applies it right after the generic filter, and only when the requ
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:378` | `$data` (mixed)<br>`$requestData` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:385` | `$data` (mixed)<br>`$requestData` (array) |
 
 ### Example
 
@@ -684,8 +685,8 @@ The controller applies it when the post goes live and when moderation holds the 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:461` | `array (3 keys: feed, message, last_fetched_timestamp)` (array)<br>`$feed` (Feed)<br>`$request->all()` (array) |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:478` | `array (3 keys: feed, message, last_fetched_timestamp)` (array)<br>`$feed` (Feed)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:468` | `array (3 keys: feed, message, last_fetched_timestamp)` (array)<br>`$feed` (Feed)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:485` | `array (3 keys: feed, message, last_fetched_timestamp)` (array)<br>`$feed` (Feed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -725,7 +726,7 @@ The patch endpoint changes only `is_sticky`, `priority` and `comments_disabled`,
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:813` | `[ 'feed' => $feed, 'message' => __('Feed updated', 'fluent-community'), ]` (array)<br>`$feed` (Feed)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:820` | `[ 'feed' => $feed, 'message' => __('Feed updated', 'fluent-community'), ]` (array)<br>`$feed` (Feed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -765,9 +766,9 @@ There are three call sites with different inputs. On create, the incoming value 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:299` | `$data['status']` (array)<br>`$requestData` (array)<br>`null` (mixed) |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:530` | `$fallbackStatus` (mixed)<br>`$requestData` (array)<br>`$existingFeed` (Feed) |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:779` | `$fallbackStatus` (mixed)<br>`$allData` (mixed)<br>`$feed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:306` | `$data['status']` (array)<br>`$requestData` (array)<br>`null` (mixed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:537` | `$fallbackStatus` (mixed)<br>`$requestData` (array)<br>`$existingFeed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:786` | `$fallbackStatus` (mixed)<br>`$allData` (mixed)<br>`$feed` (Feed) |
 
 ### Example
 
@@ -806,7 +807,7 @@ Do not confuse it with `fluent_community/feed/update_feed_data`, a different fil
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:655` | `$data` (mixed)<br>`$existingFeed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:662` | `$data` (mixed)<br>`$existingFeed` (Feed) |
 
 ### Example
 
@@ -845,7 +846,7 @@ It is the update-side partner of `fluent_community/feed/new_feed_data`. The cont
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:568` | `$data` (mixed)<br>`$requestData` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:575` | `$data` (mixed)<br>`$requestData` (array) |
 
 ### Example
 
@@ -885,7 +886,7 @@ The controller runs it for the post's stored type and for the requested type, on
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:595` | `$data` (mixed)<br>`$requestData` (array)<br>`$existingFeed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:602` | `$data` (mixed)<br>`$requestData` (array)<br>`$existingFeed` (Feed) |
 
 ### Example
 
@@ -917,7 +918,7 @@ is the concrete name to hook; the pattern is documented under that placeholder.
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:595` | `$data` (mixed)<br>`$requestData` (array)<br>`$existingFeed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:602` | `$data` (mixed)<br>`$requestData` (array)<br>`$existingFeed` (Feed) |
 
 ### Example
 
@@ -954,7 +955,7 @@ The controller always applies it at the end of the update endpoint. It also runs
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:742` | `$data` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:749` | `$data` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -993,7 +994,7 @@ add_filter('fluent_community/feed/update_feed_response', function ($data, $reque
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/FeedsHelper.php:1453` | `$uplaodedDocs` (mixed)<br>`$requestData` (array) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:1456` | `$uplaodedDocs` (mixed)<br>`$requestData` (array) |
 
 ### Example
 
@@ -1030,7 +1031,7 @@ It covers the global feed, space feeds and profile feeds, because they use the s
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:155` | `$data` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:162` | `$data` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -1069,7 +1070,7 @@ This is the shape for the editor. It holds both the `login` and `logout` banners
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/AdminController.php:500` | `Helper::getWelcomeBannerSettings()` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/AdminController.php:652` | `Helper::getWelcomeBannerSettings()` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -1143,7 +1144,7 @@ The name sounds boolean, but the value is a string: `optional`, `required`, or a
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Functions/Utility.php:702` | `$pref` (mixed) |
+| Core | `fluent-community/app/Functions/Utility.php:719` | `$pref` (mixed) |
 
 ### Example
 
@@ -1425,6 +1426,45 @@ add_filter('fluent_community/scheduled_posts_api_response', function ($data, $re
 
 **Related:** [`fluent_community/feed/rescheduled`](/hooks/actions/feeds#fluent-community-feed-rescheduled)
 
+<a id="fluent-community-space-feed-will-notify-members"></a>
+
+## `fluent_community/space_feed/will_notify_members`
+
+- **Type:** filter
+- **Edition:** Core
+- **Call sites:** 1
+- **When it fires:** Decides whether a new post in a space makes an in-app notification for the active members of that space.
+
+By default only a post by a community moderator, or by an admin or moderator of the space, does. Return `false` and the @everyone announcement email of the post is cancelled too, because that email needs this notification. Members who asked for new-post emails still get their normal email.
+
+### Parameters
+
+| # | Name | Type | Description |
+| --- | --- | --- | --- |
+| 1 | `$willNotify` | `bool` | The default decision. |
+| 2 | `$feed` | `\FluentCommunity\App\Models\Feed` | The new post. |
+
+**Return:** `true` to notify the members of the space, `false` to skip the notification.
+
+### Call Sites
+
+| Edition | Source | Parameters |
+| --- | --- | --- |
+| Core | `fluent-community/app/Hooks/Handlers/NotificationEventHandler.php:779` | `$willNotify` (mixed)<br>`$feed` (Feed) |
+
+### Example
+
+To change the value, add a callback with `add_filter()` and return the value:
+
+```php
+add_filter('fluent_community/space_feed/will_notify_members', function ($willNotify, $feed) {
+    // Change $willNotify here, using the other arguments if needed...
+    return $willNotify;
+}, 10, 2);
+```
+
+**Related:** [`fluent_community/feed/scheduling_everyone_tag`](/hooks/actions/feeds#fluent-community-feed-scheduling-everyone-tag) · [`fluent_community/email_notify_users_everyone_tag`](/hooks/actions/emails#fluent-community-email-notify-users-everyone-tag)
+
 <a id="fluent-community-update-welcome-banner-settings"></a>
 
 ## `fluent_community/update_welcome_banner_settings`
@@ -1448,7 +1488,7 @@ It runs after sanitizing. For each enabled banner, it also runs after the Markdo
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/AdminController.php:524` | `$settings` (mixed) |
+| Core | `fluent-community/app/Http/Controllers/AdminController.php:676` | `$settings` (mixed) |
 
 ### Example
 
@@ -1487,7 +1527,7 @@ The session chooses the banner, not the request. A logged-in visitor gets the `l
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:827` | `$data` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:834` | `$data` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 

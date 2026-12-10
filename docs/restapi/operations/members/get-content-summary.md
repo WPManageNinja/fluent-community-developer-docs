@@ -15,7 +15,7 @@ Four live counts — posts, comments, messages and course progress records — p
 - **Path:** `/members/{user_id}/content-summary`
 - **Edition:** Core
 - **Controller:** `MembersController@getContentSummary`
-- **Route source:** `fluent-community/app/Http/Routes/api.php:148`
+- **Route source:** `fluent-community/app/Http/Routes/api.php:154`
 - **Controller source:** `fluent-community/app/Http/Controllers/MembersController.php`
 
 - Community administrators only; a moderator cannot call it.

@@ -175,8 +175,8 @@ It covers member reports and automatic flags, such as profanity or first-post ap
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:542` | `$report` (mixed)<br>`$feed` (Feed) |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/ModerationHandler.php:601` | `$report` (mixed)<br>`$comment` (Comment) |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ModerationController.php:195` | `$report` (mixed)<br>`$content` (mixed)<br>`$data['content_type']` (array) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:311` | `$report` (mixed)<br>`$review` (mixed) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:398` | `$report` (mixed)<br>`$review` (mixed)<br>`CourseReview::TYPE` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:312` | `$report` (mixed)<br>`$review` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:399` | `$report` (mixed)<br>`$review` (mixed)<br>`CourseReview::TYPE` (mixed) |
 
 ### Example
 
@@ -261,7 +261,7 @@ The placeholder is one of `published`, `unpublished`, `pending`, `rejected`, `fl
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ModerationController.php:309` | `$report` (mixed)<br>`$content` (mixed) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:477` | `$report` (mixed)<br>`$review` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:478` | `$report` (mixed)<br>`$review` (mixed) |
 
 ### Example
 
@@ -332,7 +332,7 @@ This is the last point where you can read the report and its relations. Deleting
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ModerationController.php:339` | `$report` (mixed) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:771` | `$report` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:772` | `$report` (mixed) |
 
 ### Example
 

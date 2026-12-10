@@ -1516,6 +1516,24 @@
               }
             }
           },
+          "403": {
+            "description": "This profile is private",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "This profile is private"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Profile not found",
             "content": {

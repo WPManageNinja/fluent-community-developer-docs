@@ -13,9 +13,9 @@ description: "Reactions filter hooks for FluentCommunity."
 | --- | --- | --- | --- |
 | [`fluent_community/feed/updated_survey_config`](#fluent-community-feed-updated-survey-config) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:797` |
 | [`fluent_community/reaction_notification/enabled`](#fluent-community-reaction-notification-enabled) | Core | 1 | `fluent-community/app/Hooks/Handlers/NotificationEventHandler.php:229` |
-| [`fluent_community/reactions_api_response`](#fluent-community-reactions-api-response) | Core | 2 | `fluent-community/app/Http/Controllers/ReactionController.php:47` |
-| [`fluent_community/survey_config_response`](#fluent-community-survey-config-response) | Core | 1 | `fluent-community/app/Http/Controllers/ReactionController.php:277` |
-| [`fluent_community/survey_voters_api_response`](#fluent-community-survey-voters-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/ReactionController.php:310` |
+| [`fluent_community/reactions_api_response`](#fluent-community-reactions-api-response) | Core | 2 | `fluent-community/app/Http/Controllers/ReactionController.php:53` |
+| [`fluent_community/survey_config_response`](#fluent-community-survey-config-response) | Core | 1 | `fluent-community/app/Http/Controllers/ReactionController.php:290` |
+| [`fluent_community/survey_voters_api_response`](#fluent-community-survey-voters-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/ReactionController.php:323` |
 
 <a id="fluent-community-feed-updated-survey-config"></a>
 
@@ -122,8 +122,8 @@ One filter serves both endpoints: `GET /feeds/{id}/reactions` and `GET /comments
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ReactionController.php:47` | `[ 'reactions' => $reactions, ]` (array)<br>`$reactions` (mixed)<br>`$request->all()` (array) |
-| Core | `fluent-community/app/Http/Controllers/ReactionController.php:98` | `[ 'reactions' => $reactions, ]` (array)<br>`$reactions` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/ReactionController.php:53` | `[ 'reactions' => $reactions, ]` (array)<br>`$reactions` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/ReactionController.php:104` | `[ 'reactions' => $reactions, ]` (array)<br>`$reactions` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -163,7 +163,7 @@ It changes the response only. Unlike `fluent_community/feed/updated_survey_confi
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ReactionController.php:277` | `$surveyConfig` (mixed)<br>`$feed` (Feed)<br>`$userId` (int) |
+| Core | `fluent-community/app/Http/Controllers/ReactionController.php:290` | `$surveyConfig` (mixed)<br>`$feed` (Feed)<br>`$userId` (int) |
 
 ### Example
 
@@ -202,7 +202,7 @@ The option is identified by its slug, which the reaction's `object_type` column 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ReactionController.php:310` | `$data` (mixed)<br>`$this->request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/ReactionController.php:323` | `$data` (mixed)<br>`$this->request->all()` (array) |
 
 ### Example
 

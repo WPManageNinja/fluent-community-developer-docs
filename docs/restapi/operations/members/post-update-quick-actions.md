@@ -15,7 +15,7 @@ Each of the three is applied only when its key is present, so a call can change 
 - **Path:** `/members/{user_id}/quick-actions`
 - **Edition:** Core
 - **Controller:** `MembersController@updateQuickActions`
-- **Route source:** `fluent-community/app/Http/Routes/api.php:151`
+- **Route source:** `fluent-community/app/Http/Routes/api.php:157`
 - **Controller source:** `fluent-community/app/Http/Controllers/MembersController.php`
 
 - The two switches do not take the same kind of value. The flag must be the exact string `yes`, while the verified mark is read as a number — so sending `true` for the flag unflags the member, and sending `yes` for verified unverifies them.

@@ -1,0 +1,191 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "FluentCommunity API",
+    "description": "Complete REST API documentation for FluentCommunity — a WordPress community and forum plugin.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{website}/wp-json/fluent-community/v2",
+      "description": "Your WordPress website",
+      "variables": {
+        "website": {
+          "default": "YourWebsite.com",
+          "description": "Your WordPress website domain (without https://)"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "ApplicationPasswords": []
+    }
+  ],
+  "paths": {
+    "/admin/email-templates": {
+      "get": {
+        "operationId": "getEmailTemplates",
+        "summary": "GET Get Email Templates",
+        "description": "Lists the built-in emails of Settings → Email Templates, with the group, the reader roles and the preview and edit state of each one.\n\nController: `AdminController@getEmailTemplates`\nRoute source: `fluent-community/app/Http/Routes/api.php:113`",
+        "tags": [
+          "Admin"
+        ],
+        "security": [
+          {
+            "ApplicationPasswords": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "emails": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "nullable": false
+                          },
+                          "title": {
+                            "type": "string",
+                            "nullable": false
+                          },
+                          "group": {
+                            "type": "string",
+                            "nullable": false
+                          },
+                          "roles": {
+                            "type": "object",
+                            "properties": {},
+                            "additionalProperties": false
+                          },
+                          "previewable": {
+                            "type": "boolean"
+                          },
+                          "editable": {
+                            "type": "boolean"
+                          },
+                          "customized": {
+                            "type": "boolean"
+                          },
+                          "needs_attention": {
+                            "type": "boolean"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "groups": {
+                      "type": "object",
+                      "properties": {
+                        "activity": {
+                          "type": "string",
+                          "nullable": false
+                        },
+                        "courses": {
+                          "type": "string",
+                          "nullable": false
+                        },
+                        "account": {
+                          "type": "string",
+                          "nullable": false
+                        },
+                        "other": {
+                          "type": "string",
+                          "nullable": false
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "example": {
+                  "emails": [
+                    {
+                      "key": "weekly_digest",
+                      "title": "Weekly digest",
+                      "group": "activity",
+                      "roles": {},
+                      "previewable": true,
+                      "editable": true,
+                      "customized": true,
+                      "needs_attention": false
+                    },
+                    {
+                      "key": "comment",
+                      "title": "New comment or reply",
+                      "group": "activity",
+                      "roles": {
+                        "post_author": "On their post",
+                        "parent_author": "Reply to them",
+                        "mentioned": "Mention",
+                        "thread": "In a thread"
+                      },
+                      "previewable": true,
+                      "editable": true,
+                      "customized": false,
+                      "needs_attention": false
+                    },
+                    {
+                      "key": "signup_verification",
+                      "title": "Sign-up verification code",
+                      "group": "account",
+                      "roles": {},
+                      "previewable": true,
+                      "editable": true,
+                      "customized": false,
+                      "needs_attention": false
+                    }
+                  ],
+                  "groups": {
+                    "activity": "Community activity",
+                    "courses": "Courses",
+                    "account": "Membership and account",
+                    "other": "Other"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation or permission error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Request validation or permission error."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApplicationPasswords": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "WordPress Application Passwords — use Basic auth with username:application_password."
+      }
+    }
+  }
+}

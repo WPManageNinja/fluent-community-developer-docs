@@ -11,11 +11,11 @@ description: "Courses action hooks for FluentCommunity."
 
 | Hook | Edition | Call Sites | First Source |
 | --- | --- | --- | --- |
-| [`fluent_community/course`](#fluent-community-course) | Core | 2 | `fluent-community/app/Http/Controllers/ProfileController.php:749` |
-| [`fluent_community/course_review/created`](#fluent-community-course-review-created) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Services/CourseReviewService.php:320` |
-| [`fluent_community/course_review/deleted`](#fluent-community-course-review-deleted) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/CourseReviewService.php:643` |
-| [`fluent_community/course_review/replied`](#fluent-community-course-review-replied) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/CourseReviewService.php:565` |
-| [`fluent_community/course_review/updated`](#fluent-community-course-review-updated) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Services/CourseReviewService.php:320` |
+| [`fluent_community/course`](#fluent-community-course) | Core | 2 | `fluent-community/app/Http/Controllers/ProfileController.php:764` |
+| [`fluent_community/course_review/created`](#fluent-community-course-review-created) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Services/CourseReviewService.php:321` |
+| [`fluent_community/course_review/deleted`](#fluent-community-course-review-deleted) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/CourseReviewService.php:644` |
+| [`fluent_community/course_review/replied`](#fluent-community-course-review-replied) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/CourseReviewService.php:566` |
+| [`fluent_community/course_review/updated`](#fluent-community-course-review-updated) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Services/CourseReviewService.php:321` |
 | [`fluent_community/course/{courseType}/unschedule_notification`](#fluent-community-course-courseType-unschedule-notification) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Hooks/Handlers/CourseEmailNotificationHandler.php:125` |
 | [`fluent_community/course/{prevType}/unschedule_notification`](#fluent-community-course-prevType-unschedule-notification) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Hooks/Handlers/CourseEmailNotificationHandler.php:115` |
 | [`fluent_community/course/before_create`](#fluent-community-course-before-create) | Core | 2 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:149` |
@@ -49,7 +49,7 @@ description: "Courses action hooks for FluentCommunity."
 | [`fluent_community/lesson/published`](#fluent-community-lesson-published) | Core | 2 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1222` |
 | [`fluent_community/lesson/updated`](#fluent-community-lesson-updated) | Core | 3 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:842` |
 | [`fluent_community/lesson/video_watched`](#fluent-community-lesson-video-watched) | Core | 1 | `fluent-community/Modules/Course/Services/LessonVideoGateService.php:158` |
-| [`fluent_community/quiz/graded`](#fluent-community-quiz-graded) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:369` |
+| [`fluent_community/quiz/graded`](#fluent-community-quiz-graded) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:374` |
 | [`fluent_community/quiz/submitted`](#fluent-community-quiz-submitted) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:276` |
 | [`fluent_community/section/before_deleted`](#fluent-community-section-before-deleted) | Core | 2 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:454` |
 | [`fluent_community/section/created`](#fluent-community-section-created) | Core | 3 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:412` |
@@ -77,7 +77,7 @@ It fires through `do_action_ref_array()`, so a callback declared as `function (&
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ProfileController.php:749` | `&$course` (Course) |
+| Core | `fluent-community/app/Http/Controllers/ProfileController.php:764` | `&$course` (Course) |
 | Core | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:96` | `&$course` (Course) |
 
 ### Example
@@ -114,8 +114,8 @@ It marks a review going live, which is not always when the student saves it. A r
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:320` | `$review` (mixed)<br>`$course` (Course) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:756` | `$review` (mixed)<br>`Course::find($review->space_id)` (int) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:321` | `$review` (mixed)<br>`$course` (Course) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:757` | `$review` (mixed)<br>`Course::find($review->space_id)` (int) |
 
 ### Example
 
@@ -150,7 +150,7 @@ By the time it runs, the row is gone, its moderation reports are gone and the co
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:643` | `$review` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:644` | `$review` (mixed) |
 
 ### Example
 
@@ -186,7 +186,7 @@ A review holds one reply, so a second save edits that reply and this action does
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:565` | `$review` (mixed)<br>`$course` (Course) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:566` | `$review` (mixed)<br>`$course` (Course) |
 
 ### Example
 
@@ -222,8 +222,8 @@ One student edit can produce no event or one, at an unknown time. An edit that c
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:320` | `$review` (mixed)<br>`$course` (Course) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:756` | `$review` (mixed)<br>`Course::find($review->space_id)` (int) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:321` | `$review` (mixed)<br>`$course` (Course) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/CourseReviewService.php:757` | `$review` (mixed)<br>`Course::find($review->space_id)` (int) |
 
 ### Example
 
@@ -1455,7 +1455,7 @@ It fires on that change only. The result row is saved with its new answers, scor
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:369` | `$result` (mixed)<br>`$quiz` (mixed)<br>`get_current_user_id()` (int) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Quiz/Http/Controllers/QuizController.php:374` | `$result` (mixed)<br>`$quiz` (mixed)<br>`get_current_user_id()` (int) |
 
 ### Example
 

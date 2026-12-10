@@ -105,11 +105,14 @@
     ],
     "responseKeys": [
       "paywalls",
-      "unavailable_paywalls"
+      "unavailable_paywalls",
+      "can_edit_products",
+      "privacy",
+      "has_paywalls"
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/ManagePaywalls.vue",
-    "line": 277
+    "line": 290
   },
   {
     "method": "DELETE",
@@ -126,7 +129,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/ManagePaywalls.vue",
-    "line": 293
+    "line": 309
   },
   {
     "method": "POST",
@@ -143,7 +146,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/ManagePaywalls.vue",
-    "line": 311
+    "line": 327
   },
   {
     "method": "POST",
@@ -404,7 +407,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/SearchBar.vue",
-    "line": 856
+    "line": 880
   },
   {
     "method": "GET",
@@ -472,7 +475,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/_AddMembersForm.vue",
-    "line": 374
+    "line": 380
   },
   {
     "method": "POST",
@@ -490,7 +493,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/_AddMembersForm.vue",
-    "line": 399
+    "line": 405
   },
   {
     "method": "POST",
@@ -504,7 +507,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/_AddMembersForm.vue",
-    "line": 428
+    "line": 434
   },
   {
     "method": "POST",
@@ -521,7 +524,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/_AddMembersForm.vue",
-    "line": 454
+    "line": 460
   },
   {
     "method": "POST",
@@ -538,11 +541,12 @@
       "added",
       "skipped",
       "failed",
+      "creation_denied",
       "processed"
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/_AddMembersForm.vue",
-    "line": 598
+    "line": 606
   },
   {
     "method": "GET",
@@ -556,7 +560,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/_AddMembersForm.vue",
-    "line": 623
+    "line": 634
   },
   {
     "method": "POST",
@@ -574,12 +578,13 @@
     "responseKeys": [
       "user_ids",
       "failed",
+      "creation_denied",
       "has_more",
       "next_offset"
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/_AddMembersForm.vue",
-    "line": 666
+    "line": 679
   },
   {
     "method": "POST",
@@ -596,7 +601,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/_AddMembersForm.vue",
-    "line": 731
+    "line": 747
   },
   {
     "method": "POST",
@@ -619,7 +624,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/_AddMembersForm.vue",
-    "line": 765
+    "line": 781
   },
   {
     "method": "POST",
@@ -828,7 +833,7 @@
     "responseKeys": [],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/AllCourses.vue",
-    "line": 245
+    "line": 295
   },
   {
     "method": "GET",
@@ -1358,7 +1363,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Manage/_ViewQuizResult.vue",
-    "line": 267
+    "line": 273
   },
   {
     "method": "POST",
@@ -1372,7 +1377,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Manage/_ViewQuizResult.vue",
-    "line": 281
+    "line": 287
   },
   {
     "method": "POST",
@@ -1388,7 +1393,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Manage/_ViewQuizResult.vue",
-    "line": 342
+    "line": 348
   },
   {
     "method": "PUT",
@@ -1632,7 +1637,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Parts/_QuizView.vue",
-    "line": 383
+    "line": 387
   },
   {
     "method": "GET",
@@ -1647,7 +1652,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Parts/_QuizView.vue",
-    "line": 591
+    "line": 595
   },
   {
     "method": "POST",
@@ -1666,7 +1671,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Parts/_QuizView.vue",
-    "line": 616
+    "line": 620
   },
   {
     "method": "POST",
@@ -1681,6 +1686,18 @@
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Reviews/CourseReviewForm.vue",
     "line": 72
+  },
+  {
+    "method": "POST",
+    "routePatterns": [
+      "courses/{space_id}/reviews/{id}/helpful"
+    ],
+    "routeExpression": "'courses/' + this.review.space_id + '/reviews/' + this.review.id + '/helpful'",
+    "payloadKeys": [],
+    "responseKeys": [],
+    "sourceId": "core",
+    "file": "fluent-community/src/Modules/Courses/Reviews/CourseReviewHelpful.vue",
+    "line": 36
   },
   {
     "method": "GET",
@@ -1699,11 +1716,12 @@
       "my_review",
       "can_review",
       "can_view_list",
+      "helpful_ids",
       "can_moderate"
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Reviews/CourseReviewList.vue",
-    "line": 173
+    "line": 183
   },
   {
     "method": "POST",
@@ -1717,7 +1735,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Reviews/CourseReviewList.vue",
-    "line": 274
+    "line": 297
   },
   {
     "method": "DELETE",
@@ -1734,7 +1752,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Reviews/CourseReviewList.vue",
-    "line": 290
+    "line": 313
   },
   {
     "method": "POST",
@@ -1751,7 +1769,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Reviews/CourseReviewReply.vue",
-    "line": 117
+    "line": 122
   },
   {
     "method": "DELETE",
@@ -1765,7 +1783,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Reviews/CourseReviewReply.vue",
-    "line": 134
+    "line": 139
   },
   {
     "method": "POST",
@@ -1779,7 +1797,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/ViewCourse.vue",
-    "line": 433
+    "line": 445
   },
   {
     "method": "DELETE",
@@ -1793,7 +1811,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/ViewCourse.vue",
-    "line": 463
+    "line": 475
   },
   {
     "method": "GET",
@@ -1843,7 +1861,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/ViewLesson.vue",
-    "line": 463
+    "line": 474
   },
   {
     "method": "POST",
@@ -1857,7 +1875,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/ViewLesson.vue",
-    "line": 517
+    "line": 528
   },
   {
     "method": "GET",
@@ -2392,7 +2410,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Feeds/ViewFeed.vue",
-    "line": 128
+    "line": 133
   },
   {
     "method": "POST",
@@ -2419,6 +2437,7 @@
     "routeExpression": "\"fluent-player/video-content/\" + id",
     "payloadKeys": [
       "media_id",
+      "player_media_id",
       "player_instance_key",
       "share_url",
       "url",
@@ -2687,7 +2706,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Migrations/_LearnDash.vue",
-    "line": 136
+    "line": 152
   },
   {
     "method": "POST",
@@ -2708,7 +2727,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Migrations/_LearnDash.vue",
-    "line": 183
+    "line": 199
   },
   {
     "method": "POST",
@@ -2726,13 +2745,15 @@
       "lessons_completed",
       "courses_completed",
       "reviews",
+      "comments",
+      "comments_hidden",
       "skipped",
       "total",
       "remaining"
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Migrations/_LearnDash.vue",
-    "line": 195
+    "line": 211
   },
   {
     "method": "GET",
@@ -2823,7 +2844,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Notifications/_NotificationsBlock.vue",
-    "line": 68
+    "line": 85
   },
   {
     "method": "POST",
@@ -2837,7 +2858,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Notifications/_NotificationsBlock.vue",
-    "line": 99
+    "line": 114
   },
   {
     "method": "PATCH",
@@ -2934,7 +2955,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Profile/UserComments.vue",
-    "line": 100
+    "line": 102
   },
   {
     "method": "DELETE",
@@ -2948,7 +2969,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Profile/UserComments.vue",
-    "line": 130
+    "line": 132
   },
   {
     "method": "POST",
@@ -3174,7 +3195,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Profile/_NotificationPrefForm.vue",
-    "line": 433
+    "line": 451
   },
   {
     "method": "POST",
@@ -3188,7 +3209,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Profile/_NotificationPrefForm.vue",
-    "line": 495
+    "line": 525
   },
   {
     "method": "POST",
@@ -3205,7 +3226,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Profile/_NotificationPrefForm.vue",
-    "line": 527
+    "line": 563
   },
   {
     "method": "GET",
@@ -3466,6 +3487,20 @@
     "line": 516
   },
   {
+    "method": "POST",
+    "routePatterns": [
+      "admin/email-templates/{previewKey}/test"
+    ],
+    "routeExpression": "'admin/email-templates/' + design.previewKey + '/test'",
+    "payloadKeys": [
+      "design"
+    ],
+    "responseKeys": [],
+    "sourceId": "core",
+    "file": "fluent-community/src/Modules/Settings/EmailNotification.vue",
+    "line": 177
+  },
+  {
     "method": "GET",
     "routePatterns": [
       "admin/email-settings"
@@ -3478,7 +3513,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/EmailNotification.vue",
-    "line": 251
+    "line": 189
   },
   {
     "method": "POST",
@@ -3494,7 +3529,41 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/EmailNotification.vue",
-    "line": 265
+    "line": 203
+  },
+  {
+    "method": "GET",
+    "routePatterns": [
+      "admin/email-templates"
+    ],
+    "routeExpression": "'admin/email-templates'",
+    "payloadKeys": [],
+    "responseKeys": [
+      "emails",
+      "groups"
+    ],
+    "sourceId": "core",
+    "file": "fluent-community/src/Modules/Settings/EmailTemplates.vue",
+    "line": 106
+  },
+  {
+    "method": "GET",
+    "routePatterns": [
+      "admin/email-templates/{key}/preview"
+    ],
+    "routeExpression": "'admin/email-templates/' + this.preview.email.key + '/preview'",
+    "payloadKeys": [
+      "role"
+    ],
+    "responseKeys": [
+      "subject",
+      "preheader",
+      "html",
+      "notice"
+    ],
+    "sourceId": "core",
+    "file": "fluent-community/src/Modules/Settings/EmailTemplates.vue",
+    "line": 132
   },
   {
     "method": "POST",
@@ -3779,11 +3848,12 @@
     "payloadKeys": [],
     "responseKeys": [
       "settings",
+      "can_manage_realtime",
       "socket_config"
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/MessagingSettings.vue",
-    "line": 218
+    "line": 230
   },
   {
     "method": "POST",
@@ -3800,7 +3870,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/MessagingSettings.vue",
-    "line": 256
+    "line": 270
   },
   {
     "method": "GET",
@@ -4092,6 +4162,37 @@
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/_CustomProfileFieldsConfig.vue",
     "line": 410
+  },
+  {
+    "method": "GET",
+    "routePatterns": [
+      "admin/email-templates"
+    ],
+    "routeExpression": "'admin/email-templates'",
+    "payloadKeys": [],
+    "responseKeys": [
+      "emails"
+    ],
+    "sourceId": "core",
+    "file": "fluent-community/src/Modules/Settings/_EmailDesign.vue",
+    "line": 249
+  },
+  {
+    "method": "POST",
+    "routePatterns": [
+      "admin/email-templates/{previewKey}/preview"
+    ],
+    "routeExpression": "'admin/email-templates/' + this.previewKey + '/preview'",
+    "payloadKeys": [
+      "design"
+    ],
+    "responseKeys": [
+      "html",
+      "notice"
+    ],
+    "sourceId": "core",
+    "file": "fluent-community/src/Modules/Settings/_EmailDesign.vue",
+    "line": 275
   },
   {
     "method": "GET",
@@ -4405,7 +4506,7 @@
     "responseKeys": [],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Space/AllCommunities.vue",
-    "line": 199
+    "line": 258
   },
   {
     "method": "GET",
@@ -4452,7 +4553,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Space/CreateSpaceForm.vue",
-    "line": 618
+    "line": 633
   },
   {
     "method": "PUT",
@@ -5090,7 +5191,7 @@
     "responseKeys": [],
     "sourceId": "core",
     "file": "fluent-community/src/admin_app.js",
-    "line": 108
+    "line": 109
   },
   {
     "method": "POST",
@@ -5102,7 +5203,7 @@
     "responseKeys": [],
     "sourceId": "core",
     "file": "fluent-community/src/admin_app.js",
-    "line": 109
+    "line": 110
   },
   {
     "method": "PUT",
@@ -5114,7 +5215,7 @@
     "responseKeys": [],
     "sourceId": "core",
     "file": "fluent-community/src/admin_app.js",
-    "line": 110
+    "line": 111
   },
   {
     "method": "PATCH",
@@ -5126,7 +5227,7 @@
     "responseKeys": [],
     "sourceId": "core",
     "file": "fluent-community/src/admin_app.js",
-    "line": 111
+    "line": 112
   },
   {
     "method": "DELETE",
@@ -5138,7 +5239,7 @@
     "responseKeys": [],
     "sourceId": "core",
     "file": "fluent-community/src/admin_app.js",
-    "line": 112
+    "line": 113
   },
   {
     "method": "GET",
@@ -5215,7 +5316,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/customizer/CustommizerApp.vue",
-    "line": 130
+    "line": 137
   },
   {
     "method": "POST",
@@ -5224,8 +5325,6 @@
     ],
     "routeExpression": "'settings/color-config'",
     "payloadKeys": [
-      "light_schema",
-      "dark_schema",
       "dark_config",
       "light_config"
     ],
@@ -5234,7 +5333,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/customizer/CustommizerApp.vue",
-    "line": 146
+    "line": 155
   },
   {
     "method": "GET",
@@ -6179,5 +6278,96 @@
     "sourceId": "pro",
     "file": "fluent-community-pro/src/modules/crm-profile/CrmProfileWidget.vue",
     "line": 312
+  },
+  {
+    "method": "GET",
+    "routePatterns": [
+      "{value}"
+    ],
+    "routeExpression": "this.endpoint()",
+    "payloadKeys": [],
+    "responseKeys": [
+      "email",
+      "editor_url",
+      "template",
+      "customized"
+    ],
+    "sourceId": "pro",
+    "file": "fluent-community-pro/src/modules/email-customizer/admin/EmailTemplateEditor.vue",
+    "line": 167
+  },
+  {
+    "method": "POST",
+    "routePatterns": [
+      "{value}"
+    ],
+    "routeExpression": "this.endpoint('/preview')",
+    "payloadKeys": [],
+    "responseKeys": [
+      "subject",
+      "preheader"
+    ],
+    "sourceId": "pro",
+    "file": "fluent-community-pro/src/modules/email-customizer/admin/EmailTemplateEditor.vue",
+    "line": 215
+  },
+  {
+    "method": "POST",
+    "routePatterns": [
+      "{value}"
+    ],
+    "routeExpression": "this.endpoint()",
+    "payloadKeys": [],
+    "responseKeys": [
+      "message"
+    ],
+    "sourceId": "pro",
+    "file": "fluent-community-pro/src/modules/email-customizer/admin/EmailTemplateEditor.vue",
+    "line": 288
+  },
+  {
+    "method": "POST",
+    "routePatterns": [
+      "{value}"
+    ],
+    "routeExpression": "this.endpoint('/default')",
+    "payloadKeys": [],
+    "responseKeys": [
+      "template",
+      "message"
+    ],
+    "sourceId": "pro",
+    "file": "fluent-community-pro/src/modules/email-customizer/admin/EmailTemplateEditor.vue",
+    "line": 306
+  },
+  {
+    "method": "POST",
+    "routePatterns": [
+      "{value}"
+    ],
+    "routeExpression": "this.endpoint('/preview')",
+    "payloadKeys": [],
+    "responseKeys": [
+      "errors",
+      "html",
+      "subject",
+      "preheader",
+      "notice"
+    ],
+    "sourceId": "pro",
+    "file": "fluent-community-pro/src/modules/email-customizer/admin/EmailTemplateEditor.vue",
+    "line": 322
+  },
+  {
+    "method": "POST",
+    "routePatterns": [
+      "{value}"
+    ],
+    "routeExpression": "this.endpoint('/test')",
+    "payloadKeys": [],
+    "responseKeys": [],
+    "sourceId": "pro",
+    "file": "fluent-community-pro/src/modules/email-customizer/admin/EmailTemplateEditor.vue",
+    "line": 341
   }
 ]

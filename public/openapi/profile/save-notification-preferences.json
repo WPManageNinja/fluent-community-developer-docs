@@ -61,10 +61,10 @@
                     }
                   },
                   "space_prefs": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
+                    "type": "string"
+                  },
+                  "space_push_prefs": {
+                    "type": "string"
                   },
                   "announcement_allowed": {
                     "type": "string"

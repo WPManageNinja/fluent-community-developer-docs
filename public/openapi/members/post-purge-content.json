@@ -27,7 +27,7 @@
       "post": {
         "operationId": "postPurgeContent",
         "summary": "POST Post Purge Content",
-        "description": "Blocks a member and permanently deletes the kinds of content named in the request.\n\nController: `MembersController@purgeContent`\nRoute source: `fluent-community/app/Http/Routes/api.php:149`",
+        "description": "Blocks a member and permanently deletes the kinds of content named in the request.\n\nController: `MembersController@purgeContent`\nRoute source: `fluent-community/app/Http/Routes/api.php:155`",
         "tags": [
           "Members"
         ],

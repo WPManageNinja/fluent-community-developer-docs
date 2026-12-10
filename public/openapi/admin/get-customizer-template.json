@@ -1,0 +1,460 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "FluentCommunity API",
+    "description": "Complete REST API documentation for FluentCommunity — a WordPress community and forum plugin.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{website}/wp-json/fluent-community/v2",
+      "description": "Your WordPress website",
+      "variables": {
+        "website": {
+          "default": "YourWebsite.com",
+          "description": "Your WordPress website domain (without https://)"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "ApplicationPasswords": []
+    }
+  ],
+  "paths": {
+    "/admin/email-customizer/{key}": {
+      "get": {
+        "operationId": "getCustomizerTemplate",
+        "summary": "GET Get Customizer Template",
+        "description": "Returns one email for the block editor: its parts, lock level, text slots and smart tags, with the saved template or a default built from its parts.\n\nController: `EmailCustomizerController@show`\nRoute source: `fluent-community-pro/app/Modules/EmailCustomizer/Http/email_customizer_api.php:11`",
+        "tags": [
+          "Admin"
+        ],
+        "security": [
+          {
+            "ApplicationPasswords": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "nullable": false
+                        },
+                        "title": {
+                          "type": "string",
+                          "nullable": false
+                        },
+                        "lock": {
+                          "type": "string",
+                          "nullable": false
+                        },
+                        "parts": {
+                          "type": "object",
+                          "properties": {
+                            "headline": {
+                              "type": "string",
+                              "nullable": false
+                            },
+                            "context": {
+                              "type": "string",
+                              "nullable": false
+                            },
+                            "comment": {
+                              "type": "string",
+                              "nullable": false
+                            },
+                            "actions": {
+                              "type": "string",
+                              "nullable": false
+                            },
+                            "activity": {
+                              "type": "string",
+                              "nullable": false
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "optional": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "nullable": false
+                          }
+                        },
+                        "text_slots": {
+                          "type": "object",
+                          "properties": {
+                            "subject": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "nullable": false
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "nullable": false
+                                },
+                                "max": {
+                                  "type": "integer"
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "preheader": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "nullable": false
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "nullable": false
+                                },
+                                "max": {
+                                  "type": "integer"
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "headline": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "nullable": false
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "nullable": false
+                                },
+                                "max": {
+                                  "type": "integer"
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "reply_button": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "nullable": false
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "nullable": false
+                                },
+                                "max": {
+                                  "type": "integer"
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "default_texts": {
+                          "type": "object",
+                          "properties": {
+                            "subject": {
+                              "type": "object",
+                              "properties": {
+                                "post_author": {
+                                  "type": "string",
+                                  "nullable": false
+                                },
+                                "parent_author": {
+                                  "type": "string",
+                                  "nullable": false
+                                },
+                                "mentioned": {
+                                  "type": "string",
+                                  "nullable": false
+                                },
+                                "thread": {
+                                  "type": "string",
+                                  "nullable": false
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "preheader": {
+                              "type": "object",
+                              "properties": {
+                                "*": {
+                                  "type": "string",
+                                  "nullable": false
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "headline": {
+                              "type": "object",
+                              "properties": {
+                                "post_author": {
+                                  "type": "string",
+                                  "nullable": false
+                                },
+                                "parent_author": {
+                                  "type": "string",
+                                  "nullable": false
+                                },
+                                "mentioned": {
+                                  "type": "string",
+                                  "nullable": false
+                                },
+                                "thread": {
+                                  "type": "string",
+                                  "nullable": false
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "reply_button": {
+                              "type": "object",
+                              "properties": {
+                                "*": {
+                                  "type": "string",
+                                  "nullable": false
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "tags": {
+                          "type": "object",
+                          "properties": {
+                            "reader.first_name": {
+                              "type": "string",
+                              "nullable": false
+                            },
+                            "reader.name": {
+                              "type": "string",
+                              "nullable": false
+                            },
+                            "community.name": {
+                              "type": "string",
+                              "nullable": false
+                            },
+                            "author.name": {
+                              "type": "string",
+                              "nullable": false
+                            },
+                            "author.first_name": {
+                              "type": "string",
+                              "nullable": false
+                            },
+                            "post.title": {
+                              "type": "string",
+                              "nullable": false
+                            },
+                            "space.name": {
+                              "type": "string",
+                              "nullable": false
+                            },
+                            "comment.excerpt": {
+                              "type": "string",
+                              "nullable": false
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "roles": {
+                          "type": "object",
+                          "properties": {
+                            "post_author": {
+                              "type": "string",
+                              "nullable": false
+                            },
+                            "parent_author": {
+                              "type": "string",
+                              "nullable": false
+                            },
+                            "mentioned": {
+                              "type": "string",
+                              "nullable": false
+                            },
+                            "thread": {
+                              "type": "string",
+                              "nullable": false
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "template": {
+                      "type": "object",
+                      "properties": {
+                        "content": {
+                          "type": "string",
+                          "nullable": false
+                        },
+                        "texts": {
+                          "type": "object",
+                          "properties": {
+                            "subject": {
+                              "type": "object",
+                              "properties": {
+                                "post_author": {
+                                  "type": "string",
+                                  "nullable": false
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "customized": {
+                      "type": "boolean"
+                    },
+                    "editor_url": {
+                      "type": "string",
+                      "nullable": false
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "example": {
+                  "email": {
+                    "key": "comment",
+                    "title": "New comment or reply",
+                    "lock": "standard",
+                    "parts": {
+                      "headline": "Headline",
+                      "context": "Post or parent comment",
+                      "comment": "The comment",
+                      "actions": "Buttons",
+                      "activity": "Unread notifications and messages"
+                    },
+                    "optional": [
+                      "context",
+                      "activity"
+                    ],
+                    "text_slots": {
+                      "subject": {
+                        "label": "Subject",
+                        "part": "email",
+                        "max": 150
+                      },
+                      "preheader": {
+                        "label": "Inbox preview text",
+                        "part": "email",
+                        "max": 150
+                      },
+                      "headline": {
+                        "label": "Headline",
+                        "part": "headline",
+                        "max": 120
+                      },
+                      "reply_button": {
+                        "label": "Reply button",
+                        "part": "actions",
+                        "max": 40
+                      }
+                    },
+                    "default_texts": {
+                      "subject": {
+                        "post_author": "{{author.name}} commented on your post: {{post.title}}",
+                        "parent_author": "{{author.name}} replied to your comment: {{post.title}}",
+                        "mentioned": "{{author.name}} mentioned you in a comment: {{post.title}}",
+                        "thread": "{{author.name}} replied in a conversation you joined: {{post.title}}"
+                      },
+                      "preheader": {
+                        "*": "{{comment.excerpt}}"
+                      },
+                      "headline": {
+                        "post_author": "{{author.name}} commented on your post",
+                        "parent_author": "{{author.name}} replied to your comment",
+                        "mentioned": "{{author.name}} mentioned you in a comment",
+                        "thread": "{{author.name}} replied in a conversation you joined"
+                      },
+                      "reply_button": {
+                        "*": "Reply to {{author.first_name}}"
+                      }
+                    },
+                    "tags": {
+                      "reader.first_name": "Reader first name",
+                      "reader.name": "Reader name",
+                      "community.name": "Community name",
+                      "author.name": "Author name",
+                      "author.first_name": "Author first name",
+                      "post.title": "Post title",
+                      "space.name": "Space name",
+                      "comment.excerpt": "Comment excerpt"
+                    },
+                    "roles": {
+                      "post_author": "On their post",
+                      "parent_author": "Reply to them",
+                      "mentioned": "Mention",
+                      "thread": "In a thread"
+                    }
+                  },
+                  "template": {
+                    "content": "<!-- wp:fcom-email/part {\"part\":\"headline\",\"lock\":{\"move\":true,\"remove\":true}} /-->\n\n<!-- wp:paragraph -->\n<p>Someone replied to you in the community.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:fcom-email/part {\"part\":\"comment\",\"lock\":{\"move\":true,\"remove\":true}} /-->\n\n<!-- wp:fcom-email/part {\"part\":\"actions\",\"lock\":{\"move\":true,\"remove\":true}} /-->",
+                    "texts": {
+                      "subject": {
+                        "post_author": "{{author.name}} replied on your post in {{space.name}}"
+                      }
+                    }
+                  },
+                  "customized": true,
+                  "editor_url": "https://yourwebsite.com/wp-admin/edit.php?fluent_community_block_editor=1&context=email_template&email_key=comment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Request error."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApplicationPasswords": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "WordPress Application Passwords — use Basic auth with username:application_password."
+      }
+    }
+  }
+}

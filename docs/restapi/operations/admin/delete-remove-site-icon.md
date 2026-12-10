@@ -15,7 +15,7 @@ Unsets WordPress's `site_icon` option and leaves the uploaded image in the media
 - **Path:** `/admin/site-icon`
 - **Edition:** Core
 - **Controller:** `AdminController@removeSiteIcon`
-- **Route source:** `fluent-community/app/Http/Routes/api.php:138`
+- **Route source:** `fluent-community/app/Http/Routes/api.php:144`
 - **Controller source:** `fluent-community/app/Http/Controllers/AdminController.php`
 
 - Super administrators only.

@@ -5,7 +5,7 @@ description: "Emails filter hooks for FluentCommunity."
 
 # Emails Filters
 
-31 unique filter hooks currently map to this category, across 33 call sites.
+37 unique filter hooks currently map to this category, across 39 call sites.
 
 ## Hook Inventory
 
@@ -13,7 +13,7 @@ description: "Emails filter hooks for FluentCommunity."
 | --- | --- | --- | --- |
 | [`fluent_community/announcement_email/hold`](#fluent-community-announcement-email-hold) | Core | 1 | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:438` |
 | [`fluent_community/announcement_email/recipients_query`](#fluent-community-announcement-email-recipients-query) | Core | 1 | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:458` |
-| [`fluent_community/comment_email_subject`](#fluent-community-comment-email-subject) | Core | 1 | `fluent-community/app/Services/Emails/Types/CommentEmail.php:152` |
+| [`fluent_community/comment_email_subject`](#fluent-community-comment-email-subject) | Core | 1 | `fluent-community/app/Services/Emails/Types/CommentEmail.php:238` |
 | [`fluent_community/comment_notification/email_sections`](#fluent-community-comment-notification-email-sections) | Core | 1 | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:367` |
 | [`fluent_community/course_smart_codes`](#fluent-community-course-smart-codes) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/ProHelper.php:292` |
 | [`fluent_community/default_course_email_notification`](#fluent-community-default-course-email-notification) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/ProHelper.php:304` |
@@ -21,27 +21,33 @@ description: "Emails filter hooks for FluentCommunity."
 | [`fluent_community/digest_email_body`](#fluent-community-digest-email-body) | Core | 1 | `fluent-community/app/Services/Libs/DailyDigest.php:102` |
 | [`fluent_community/digest_email_subject`](#fluent-community-digest-email-subject) | Core | 1 | `fluent-community/app/Services/Libs/DailyDigest.php:135` |
 | [`fluent_community/digest_notification/email_sections`](#fluent-community-digest-notification-email-sections) | Core | 1 | `fluent-community/app/Services/Libs/DailyDigest.php:89` |
-| [`fluent_community/email_notification_settings`](#fluent-community-email-notification-settings) | Core | 1 | `fluent-community/app/Functions/Utility.php:652` |
-| [`fluent_community/email_settings_api_response`](#fluent-community-email-settings-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/AdminController.php:269` |
+| [`fluent_community/email_notification_settings`](#fluent-community-email-notification-settings) | Core | 1 | `fluent-community/app/Functions/Utility.php:669` |
+| [`fluent_community/email_settings_api_response`](#fluent-community-email-settings-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/AdminController.php:421` |
+| [`fluent_community/emails/admin_list`](#fluent-community-emails-admin-list) | Core | 1 | `fluent-community/app/Http/Controllers/AdminController.php:290` |
+| [`fluent_community/emails/body`](#fluent-community-emails-body) | Core | 1 | `fluent-community/app/Services/Emails/BaseEmail.php:384` |
+| [`fluent_community/emails/part_settings`](#fluent-community-emails-part-settings) | Core | 1 | `fluent-community/app/Services/Emails/BaseEmail.php:155` |
 | [`fluent_community/emails/post_attachment_html`](#fluent-community-emails-post-attachment-html) | Core | 1 | `fluent-community/app/Services/Emails/Content/PostContent.php:378` |
 | [`fluent_community/emails/post_call_to_action`](#fluent-community-emails-post-call-to-action) | Core | 1 | `fluent-community/app/Services/Emails/Content/PostContent.php:201` |
-| [`fluent_community/emails/post_preheader`](#fluent-community-emails-post-preheader) | Core | 1 | `fluent-community/app/Services/Emails/Types/PostEmail.php:145` |
+| [`fluent_community/emails/post_preheader`](#fluent-community-emails-post-preheader) | Core | 1 | `fluent-community/app/Services/Emails/Types/PostEmail.php:223` |
 | [`fluent_community/emails/post_title`](#fluent-community-emails-post-title) | Core | 1 | `fluent-community/app/Services/Emails/Content/PostContent.php:105` |
-| [`fluent_community/emails/registry`](#fluent-community-emails-registry) | Core | 1 | `fluent-community/app/Services/Emails/EmailRegistry.php:84` |
-| [`fluent_community/emails/render`](#fluent-community-emails-render) | Core | 1 | `fluent-community/app/Services/Emails/BaseEmail.php:109` |
-| [`fluent_community/emails/sections`](#fluent-community-emails-sections) | Core | 1 | `fluent-community/app/Services/Emails/BaseEmail.php:138` |
-| [`fluent_community/emails/theme`](#fluent-community-emails-theme) | Core | 1 | `fluent-community/app/Services/Emails/EmailTheme.php:42` |
+| [`fluent_community/emails/preview`](#fluent-community-emails-preview) | Core | 1 | `fluent-community/app/Services/Emails/EmailPreview.php:86` |
+| [`fluent_community/emails/preview_keys`](#fluent-community-emails-preview-keys) | Core | 1 | `fluent-community/app/Services/Emails/EmailPreview.php:59` |
+| [`fluent_community/emails/registry`](#fluent-community-emails-registry) | Core | 1 | `fluent-community/app/Services/Emails/EmailRegistry.php:112` |
+| [`fluent_community/emails/render`](#fluent-community-emails-render) | Core | 1 | `fluent-community/app/Services/Emails/BaseEmail.php:329` |
+| [`fluent_community/emails/sections`](#fluent-community-emails-sections) | Core | 1 | `fluent-community/app/Services/Emails/BaseEmail.php:358` |
+| [`fluent_community/emails/text`](#fluent-community-emails-text) | Core | 1 | `fluent-community/app/Services/Emails/BaseEmail.php:255` |
+| [`fluent_community/emails/theme`](#fluent-community-emails-theme) | Core | 1 | `fluent-community/app/Services/Emails/EmailTheme.php:122` |
 | [`fluent_community/lesson_smart_codes`](#fluent-community-lesson-smart-codes) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/ProHelper.php:313` |
 | [`fluent_community/new_feed_everybody_notification/email_sections`](#fluent-community-new-feed-everybody-notification-email-sections) | Core | 1 | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:500` |
 | [`fluent_community/new_feed_notification/email_sections`](#fluent-community-new-feed-notification-email-sections) | Core | 1 | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:198` |
-| [`fluent_community/post_email_subject`](#fluent-community-post-email-subject) | Core | 1 | `fluent-community/app/Services/Emails/Types/PostEmail.php:124` |
+| [`fluent_community/post_email_subject`](#fluent-community-post-email-subject) | Core | 1 | `fluent-community/app/Services/Emails/Types/PostEmail.php:202` |
 | [`fluent_community/pro/use_email_layout`](#fluent-community-pro-use-email-layout) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/ProHelper.php:457` |
-| [`fluent_community/smartcode_fallback`](#fluent-community-smartcode-fallback) | Core | 3 | `fluent-community/app/Services/SmartCodeParser.php:277` |
-| [`fluent_community/smartcode_group_callback_{dataKey}`](#fluent-community-smartcode-group-callback-dataKey) | Core | 1 | `fluent-community/app/Services/SmartCodeParser.php:333` |
-| [`fluent_community/smartcode/site_keys`](#fluent-community-smartcode-site-keys) | Core | 1 | `fluent-community/app/Services/SmartCodeParser.php:425` |
-| [`fluent_community/smartcode/user_fields`](#fluent-community-smartcode-user-fields) | Core | 1 | `fluent-community/app/Services/SmartCodeParser.php:474` |
-| [`fluent_community/smartcode/user_meta_keys`](#fluent-community-smartcode-user-meta-keys) | Core | 1 | `fluent-community/app/Services/SmartCodeParser.php:514` |
-| [`fluent_community/verified_email_senders`](#fluent-community-verified-email-senders) | Core | 1 | `fluent-community/app/Functions/Utility.php:1910` |
+| [`fluent_community/smartcode_fallback`](#fluent-community-smartcode-fallback) | Core | 3 | `fluent-community/app/Services/SmartCodeParser.php:296` |
+| [`fluent_community/smartcode_group_callback_{dataKey}`](#fluent-community-smartcode-group-callback-dataKey) | Core | 1 | `fluent-community/app/Services/SmartCodeParser.php:352` |
+| [`fluent_community/smartcode/site_keys`](#fluent-community-smartcode-site-keys) | Core | 1 | `fluent-community/app/Services/SmartCodeParser.php:444` |
+| [`fluent_community/smartcode/user_fields`](#fluent-community-smartcode-user-fields) | Core | 1 | `fluent-community/app/Services/SmartCodeParser.php:493` |
+| [`fluent_community/smartcode/user_meta_keys`](#fluent-community-smartcode-user-meta-keys) | Core | 1 | `fluent-community/app/Services/SmartCodeParser.php:533` |
+| [`fluent_community/verified_email_senders`](#fluent-community-verified-email-senders) | Core | 1 | `fluent-community/app/Functions/Utility.php:1927` |
 
 <a id="fluent-community-announcement-email-hold"></a>
 
@@ -146,7 +152,7 @@ The `role` says why the member gets the email: `post_author`, `parent_author`, `
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/Emails/Types/CommentEmail.php:152` | `$subject` (mixed)<br>`$this->comment` (Comment)<br>`$this->recipient` (mixed)<br>`$this->role` (mixed) |
+| Core | `fluent-community/app/Services/Emails/Types/CommentEmail.php:238` | `$subject` (mixed)<br>`$this->comment` (Comment)<br>`$this->recipient` (mixed)<br>`$this->role` (mixed) |
 
 ### Example
 
@@ -448,7 +454,7 @@ The array arrives with the stored values merged over the defaults. If the filter
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Functions/Utility.php:652` | `$settings` (mixed) |
+| Core | `fluent-community/app/Functions/Utility.php:669` | `$settings` (mixed) |
 
 ### Example
 
@@ -487,7 +493,7 @@ When no email logo is set, core adds the general site logo as `global_logo`, so 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/AdminController.php:269` | `$data` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/AdminController.php:421` | `$data` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -501,6 +507,125 @@ add_filter('fluent_community/email_settings_api_response', function ($data, $req
 ```
 
 **Related:** [`fluent_community/verified_email_senders`](#fluent-community-verified-email-senders)
+
+<a id="fluent-community-emails-admin-list"></a>
+
+## `fluent_community/emails/admin_list`
+
+- **Type:** filter
+- **Edition:** Core
+- **Call sites:** 1
+- **When it fires:** Filters the list of built-in emails that Settings → Email Templates shows.
+
+Every entry carries `key`, `title`, `group`, `roles`, `previewable`, `editable`, `customized` and `needs_attention`. Core sets the last three to `false`. Pro's email customizer sets them here: `editable` for an email it can edit, `customized` for one with a saved template, and `needs_attention` for a saved template that no longer validates. Use the filter to mark your own email as editable, or to take an email off the screen.
+
+### Parameters
+
+| # | Name | Type | Description |
+| --- | --- | --- | --- |
+| 1 | `$emails` | `array` | [ [ key, title, group, roles, previewable, editable, customized ] ] |
+
+**Return:** The list of emails, as an array.
+
+### Call Sites
+
+| Edition | Source | Parameters |
+| --- | --- | --- |
+| Core | `fluent-community/app/Http/Controllers/AdminController.php:290` | `$emails` (mixed) |
+
+### Example
+
+To change the value, add a callback with `add_filter()` and return the value:
+
+```php
+add_filter('fluent_community/emails/admin_list', function ($emails) {
+    // Change $emails here...
+    return $emails;
+}, 10, 1);
+```
+
+**Related:** [`fluent_community/emails/registry`](#fluent-community-emails-registry) · [`fluent_community/emails/preview_keys`](#fluent-community-emails-preview-keys)
+
+<a id="fluent-community-emails-body"></a>
+
+## `fluent_community/emails/body`
+
+- **Type:** filter
+- **Edition:** Core
+- **Call sites:** 1
+- **When it fires:** Replaces the body HTML of a built-in email, so you decide the order of its parts.
+
+Return `null` to keep the built-in order: the intro, then the sections, then the activity footer. The second argument holds the rendered parts by key, with `intro` and `activity` among them, after any section filter removed a section. Pro's email customizer hooks this filter to build the body from the template an admin wrote. `EmailPreview::parts()` also hooks it at priority 99999 to read the parts without changing the body, so keep the value you receive if you do not replace it.
+
+### Parameters
+
+| # | Name | Type | Description |
+| --- | --- | --- | --- |
+| 1 | `$body` | `string&#124;null` | Body html to use, or null for the built-in order. |
+| 2 | `$parts` | `array` | [ 'intro' => html, 'activity' => html ] + the sections, by key. |
+| 3 | `$key` | `string` | Registry key of the email. |
+| 4 | `$context` | `array` | Data for the email. |
+| 5 | `$email` | `BaseEmail` | The email, for its smart tag values. |
+
+**Return:** The body HTML to use, or `null` for the built-in order.
+
+### Call Sites
+
+| Edition | Source | Parameters |
+| --- | --- | --- |
+| Core | `fluent-community/app/Services/Emails/BaseEmail.php:384` | `null` (mixed)<br>`array_merge([ 'intro' => $intro, 'activity' => $cardFooter ], $sections)` (mixed)<br>`$this->key()` (mixed)<br>`$this->context()` (mixed)<br>`$this` (mixed) |
+
+### Example
+
+To change the value, add a callback with `add_filter()` and return the value:
+
+```php
+add_filter('fluent_community/emails/body', function ($body, $parts, $key, $context, $email) {
+    // Change $body here, using the other arguments if needed...
+    return $body;
+}, 10, 5);
+```
+
+**Related:** [`fluent_community/emails/text`](#fluent-community-emails-text) · [`fluent_community/emails/part_settings`](#fluent-community-emails-part-settings)
+
+<a id="fluent-community-emails-part-settings"></a>
+
+## `fluent_community/emails/part_settings`
+
+- **Type:** filter
+- **Edition:** Core
+- **Call sites:** 1
+- **When it fires:** Chooses the options of one part of an email, for example the layout of the top posts in the weekly digest.
+
+Return `[ option => value ]` for the part in the second argument. An option you do not set keeps its default, and a value that is not one of the choices of a choice option falls back to the default too. The parts and their options come from `partOptions()` on the email class, where each option is a `toggle` or a `choice`.
+
+### Parameters
+
+| # | Name | Type | Description |
+| --- | --- | --- | --- |
+| 1 | `$settings` | `array` | [ option => value ] |
+| 2 | `$part` | `string` | Part key, e.g. "top_posts". |
+| 3 | `$key` | `string` | Registry key of the email. |
+| 4 | `$context` | `array` | Data for the email. |
+
+**Return:** An array of values, keyed by option name.
+
+### Call Sites
+
+| Edition | Source | Parameters |
+| --- | --- | --- |
+| Core | `fluent-community/app/Services/Emails/BaseEmail.php:155` | `[]` (array)<br>`$part` (mixed)<br>`$this->key()` (mixed)<br>`$this->context()` (mixed) |
+
+### Example
+
+To change the value, add a callback with `add_filter()` and return the value:
+
+```php
+add_filter('fluent_community/emails/part_settings', function ($settings, $part, $key, $context) {
+    // Change $settings here, using the other arguments if needed...
+    return $settings;
+}, 10, 4);
+```
 
 <a id="fluent-community-emails-post-attachment-html"></a>
 
@@ -600,7 +725,7 @@ The `role` tells you which email core is building: `space`, `mentioned`, `announ
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/Emails/Types/PostEmail.php:145` | `$preheader` (mixed)<br>`$this->feed()` (Feed)<br>`$this->role` (mixed) |
+| Core | `fluent-community/app/Services/Emails/Types/PostEmail.php:223` | `$preheader` (mixed)<br>`$this->feed()` (Feed)<br>`$this->role` (mixed) |
 
 ### Example
 
@@ -652,6 +777,85 @@ add_filter('fluent_community/emails/post_title', function ($title, $feed) {
 
 **Related:** [`fluent_community/emails/post_call_to_action`](#fluent-community-emails-post-call-to-action) · [`fluent_community/emails/post_preheader`](#fluent-community-emails-post-preheader)
 
+<a id="fluent-community-emails-preview"></a>
+
+## `fluent_community/emails/preview`
+
+- **Type:** filter
+- **Edition:** Core
+- **Call sites:** 1
+- **When it fires:** Builds the admin preview of an email that core cannot build, such as an email from an add-on.
+
+Core builds its own emails first and gives you the result as the first argument. Return a `BaseEmail` instance for your own key, and keep the value you received for every other key. Anything that is not a `BaseEmail` is dropped and the preview stays empty. The reader is the admin who asked for the preview. Add your key to `fluent_community/emails/preview_keys` as well, or no screen offers the preview.
+
+### Parameters
+
+| # | Name | Type | Description |
+| --- | --- | --- | --- |
+| 1 | `$email` | `BaseEmail&#124;null` | — |
+| 2 | `$key` | `string` | — |
+| 3 | `$role` | `string` | — |
+| 4 | `$user` | `User` | The admin, who is the reader. |
+
+**Return:** A `BaseEmail` instance, or the value you received.
+
+### Call Sites
+
+| Edition | Source | Parameters |
+| --- | --- | --- |
+| Core | `fluent-community/app/Services/Emails/EmailPreview.php:86` | `$email` (mixed)<br>`$key` (mixed)<br>`$role` (mixed)<br>`$user` (User) |
+
+### Example
+
+To change the value, add a callback with `add_filter()` and return the value:
+
+```php
+add_filter('fluent_community/emails/preview', function ($email, $key, $role, $user) {
+    // Change $email here, using the other arguments if needed...
+    return $email;
+}, 10, 4);
+```
+
+**Related:** [`fluent_community/emails/preview_keys`](#fluent-community-emails-preview-keys) · [`fluent_community/emails/admin_list`](#fluent-community-emails-admin-list)
+
+<a id="fluent-community-emails-preview-keys"></a>
+
+## `fluent_community/emails/preview_keys`
+
+- **Type:** filter
+- **Edition:** Core
+- **Call sites:** 1
+- **When it fires:** Adds the keys of emails that can build a preview for the admin.
+
+The list sets `previewable` in the email list, and the preview and test routes accept only the keys on it. Add your key here and build the email on `fluent_community/emails/preview`.
+
+### Parameters
+
+| # | Name | Type | Description |
+| --- | --- | --- | --- |
+| 1 | `$keys` | `string[]` | — |
+
+**Return:** The array of email keys.
+
+### Call Sites
+
+| Edition | Source | Parameters |
+| --- | --- | --- |
+| Core | `fluent-community/app/Services/Emails/EmailPreview.php:59` | `$keys` (mixed) |
+
+### Example
+
+To change the value, add a callback with `add_filter()` and return the value:
+
+```php
+add_filter('fluent_community/emails/preview_keys', function ($keys) {
+    // Change $keys here...
+    return $keys;
+}, 10, 1);
+```
+
+**Related:** [`fluent_community/emails/preview`](#fluent-community-emails-preview)
+
 <a id="fluent-community-emails-registry"></a>
 
 ## `fluent_community/emails/registry`
@@ -667,13 +871,13 @@ Each entry is keyed by its registry key. It holds `title` (shown to an administr
 
 | # | Name | Type | Description |
 | --- | --- | --- | --- |
-| 1 | `$emails` | `array` | [ key => [ title, class, sections ] ] |
+| 1 | `$emails` | `array` | [ key => [ title, class, sections, group? ] ] |
 
 ### Call Sites
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/Emails/EmailRegistry.php:84` | `$emails` (mixed) |
+| Core | `fluent-community/app/Services/Emails/EmailRegistry.php:112` | `$emails` (mixed) |
 
 ### Example
 
@@ -711,7 +915,7 @@ The filter runs before the email builds its sections, so it is the cheapest plac
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/Emails/BaseEmail.php:109` | `null` (mixed)<br>`$this->key()` (mixed)<br>`$this->context()` (mixed) |
+| Core | `fluent-community/app/Services/Emails/BaseEmail.php:329` | `null` (mixed)<br>`$this->key()` (mixed)<br>`$this->context()` (mixed) |
 
 ### Example
 
@@ -749,7 +953,7 @@ The sections arrive as `[ key => html ]` in display order. The order of the arra
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/Emails/BaseEmail.php:138` | `$sections` (mixed)<br>`$this->key()` (mixed)<br>`$this->context()` (mixed) |
+| Core | `fluent-community/app/Services/Emails/BaseEmail.php:358` | `$sections` (mixed)<br>`$this->key()` (mixed)<br>`$this->context()` (mixed) |
 
 ### Example
 
@@ -763,6 +967,48 @@ add_filter('fluent_community/emails/sections', function ($sections, $key, $conte
 ```
 
 **Related:** [`fluent_community/emails/render`](#fluent-community-emails-render) · [`fluent_community/emails/registry`](#fluent-community-emails-registry)
+
+<a id="fluent-community-emails-text"></a>
+
+## `fluent_community/emails/text`
+
+- **Type:** filter
+- **Edition:** Core
+- **Call sites:** 1
+- **When it fires:** Replaces one text of an email, such as the subject, the inbox preview text or a headline.
+
+Return `null` or an empty string to keep the built-in text. Your text can carry smart tags such as `{​{reader.first_name}​}`: the plugin replaces them after the filter. The slot names come from `textSlots()` on the email class, where `subject` and `preheader` belong to the email and every other slot to a body part. A text the email already built for this record, such as a subject a course author wrote for one section, does not reach the filter.
+
+### Parameters
+
+| # | Name | Type | Description |
+| --- | --- | --- | --- |
+| 1 | `$text` | `string&#124;null` | Text with smart tags such as {​{reader.first_name}​}. Null or '' keeps the built-in text. |
+| 2 | `$slot` | `string` | Key from the email's textSlots(), e.g. "subject". |
+| 3 | `$key` | `string` | Registry key of the email. |
+| 4 | `$role` | `string` | The reader's role, or ''. |
+| 5 | `$context` | `array` | Data for the email. |
+
+**Return:** The text to use, or `null` to keep the built-in text.
+
+### Call Sites
+
+| Edition | Source | Parameters |
+| --- | --- | --- |
+| Core | `fluent-community/app/Services/Emails/BaseEmail.php:255` | `null` (mixed)<br>`$slot` (mixed)<br>`$this->key()` (mixed)<br>`$this->role()` (mixed)<br>`$this->context()` (mixed) |
+
+### Example
+
+To change the value, add a callback with `add_filter()` and return the value:
+
+```php
+add_filter('fluent_community/emails/text', function ($text, $slot, $key, $role, $context) {
+    // Change $text here, using the other arguments if needed...
+    return $text;
+}, 10, 5);
+```
+
+**Related:** [`fluent_community/emails/body`](#fluent-community-emails-body)
 
 <a id="fluent-community-emails-theme"></a>
 
@@ -785,7 +1031,7 @@ The theme is one flat array of literal CSS values: `ground`, `surface`, `ink`, `
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/Emails/EmailTheme.php:42` | `$defaults` (mixed) |
+| Core | `fluent-community/app/Services/Emails/EmailTheme.php:122` | `$defaults` (mixed) |
 
 ### Example
 
@@ -934,7 +1180,7 @@ The `role` says which email this is: `space`, `mentioned`, `announcement` or `fo
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/Emails/Types/PostEmail.php:124` | `$subject` (mixed)<br>`$this->feed()` (Feed)<br>`$this->recipient` (mixed)<br>`$this->role` (mixed) |
+| Core | `fluent-community/app/Services/Emails/Types/PostEmail.php:202` | `$subject` (mixed)<br>`$this->feed()` (Feed)<br>`$this->recipient` (mixed)<br>`$this->role` (mixed) |
 
 ### Example
 
@@ -1009,9 +1255,9 @@ Core applies it in three cases, all of them broken codes: an empty code, a code 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/SmartCodeParser.php:277` | `$matches[0]` (array)<br>`static::$store['user']` (array) |
-| Core | `fluent-community/app/Services/SmartCodeParser.php:285` | `$matches[0]` (array)<br>`static::$store['user']` (array) |
-| Core | `fluent-community/app/Services/SmartCodeParser.php:293` | `$matches[0]` (array)<br>`static::$store['user']` (array) |
+| Core | `fluent-community/app/Services/SmartCodeParser.php:296` | `$matches[0]` (array)<br>`static::$store['user']` (array) |
+| Core | `fluent-community/app/Services/SmartCodeParser.php:304` | `$matches[0]` (array)<br>`static::$store['user']` (array) |
+| Core | `fluent-community/app/Services/SmartCodeParser.php:312` | `$matches[0]` (array)<br>`static::$store['user']` (array) |
 
 ### Example
 
@@ -1052,7 +1298,7 @@ The suffix is the part before the first dot, so `{​{crm.company}​}` reaches 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/SmartCodeParser.php:333` | `$matches[0]` (array)<br>`$valueKey` (mixed)<br>`$defaultValue` (mixed)<br>`static::$store['user']` (array) |
+| Core | `fluent-community/app/Services/SmartCodeParser.php:352` | `$matches[0]` (array)<br>`$valueKey` (mixed)<br>`$defaultValue` (mixed)<br>`static::$store['user']` (array) |
 
 ### Example
 
@@ -1090,7 +1336,7 @@ The default list is short on purpose: the site URL, the WordPress URL and the ta
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/SmartCodeParser.php:425` | `[ 'url', 'wpurl', 'description' ]` (array) |
+| Core | `fluent-community/app/Services/SmartCodeParser.php:444` | `[ 'url', 'wpurl', 'description' ]` (array) |
 
 ### Example
 
@@ -1115,7 +1361,7 @@ add_filter('fluent_community/smartcode/site_keys', function ($allowedKeys) {
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/SmartCodeParser.php:474` | `array (11 items)` (array) |
+| Core | `fluent-community/app/Services/SmartCodeParser.php:493` | `array (11 items)` (array) |
 
 ### Example
 
@@ -1140,7 +1386,7 @@ add_filter('fluent_community/smartcode/user_fields', function ($param1) {
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/SmartCodeParser.php:514` | `[]` (array) |
+| Core | `fluent-community/app/Services/SmartCodeParser.php:533` | `[]` (array) |
 
 ### Example
 
@@ -1176,7 +1422,7 @@ Core fills the list from the sender mappings in FluentSMTP. The list is empty wh
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Functions/Utility.php:1910` | `$verifiedSenders` (mixed) |
+| Core | `fluent-community/app/Functions/Utility.php:1927` | `$verifiedSenders` (mixed) |
 
 ### Example
 

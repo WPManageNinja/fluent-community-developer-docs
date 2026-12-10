@@ -11,28 +11,28 @@ description: "Feeds action hooks for FluentCommunity."
 
 | Hook | Edition | Call Sites | First Source |
 | --- | --- | --- | --- |
-| [`fluent_community/check_rate_limit/create_post`](#fluent-community-check-rate-limit-create-post) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:286` |
-| [`fluent_community/feed_mentioned`](#fluent-community-feed-mentioned) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:420` |
+| [`fluent_community/check_rate_limit/create_post`](#fluent-community-check-rate-limit-create-post) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:293` |
+| [`fluent_community/feed_mentioned`](#fluent-community-feed-mentioned) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:427` |
 | [`fluent_community/feed_mentioned_user_ids`](#fluent-community-feed-mentioned-user-ids) | Core | 1 | `fluent-community/app/Hooks/Handlers/NotificationEventHandler.php:706` |
-| [`fluent_community/feed/before_deleted`](#fluent-community-feed-before-deleted) | Core | 3 | `fluent-community/app/Http/Controllers/FeedsController.php:949` |
+| [`fluent_community/feed/before_deleted`](#fluent-community-feed-before-deleted) | Core | 3 | `fluent-community/app/Http/Controllers/FeedsController.php:956` |
 | [`fluent_community/feed/created`](#fluent-community-feed-created) | Core <span class="edition-note">(also fired by Pro)</span> | 5 | `fluent-community-pro/app/Hooks/Handlers/SchedulePostHandler.php:111` |
-| [`fluent_community/feed/deleted`](#fluent-community-feed-deleted) | Core | 3 | `fluent-community/app/Http/Controllers/FeedsController.php:952` |
-| [`fluent_community/feed/just_created_type_{formContentType}`](#fluent-community-feed-just-created-type-formContentType) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:424` |
-| [`fluent_community/feed/new_feed_{feed}`](#fluent-community-feed-new-feed-feed) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:458` |
-| [`fluent_community/feed/react_added`](#fluent-community-feed-react-added) | Core | 1 | `fluent-community/app/Http/Controllers/ReactionController.php:205` |
-| [`fluent_community/feed/react_removed`](#fluent-community-feed-react-removed) | Core | 1 | `fluent-community/app/Http/Controllers/ReactionController.php:149` |
+| [`fluent_community/feed/deleted`](#fluent-community-feed-deleted) | Core | 3 | `fluent-community/app/Http/Controllers/FeedsController.php:959` |
+| [`fluent_community/feed/just_created_type_{formContentType}`](#fluent-community-feed-just-created-type-formContentType) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:431` |
+| [`fluent_community/feed/new_feed_{feed}`](#fluent-community-feed-new-feed-feed) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:465` |
+| [`fluent_community/feed/react_added`](#fluent-community-feed-react-added) | Core | 1 | `fluent-community/app/Http/Controllers/ReactionController.php:218` |
+| [`fluent_community/feed/react_removed`](#fluent-community-feed-react-removed) | Core | 1 | `fluent-community/app/Http/Controllers/ReactionController.php:162` |
 | [`fluent_community/feed/rescheduled`](#fluent-community-feed-rescheduled) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/SchedulePostsController.php:162` |
-| [`fluent_community/feed/scheduled`](#fluent-community-feed-scheduled) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:446` |
+| [`fluent_community/feed/scheduled`](#fluent-community-feed-scheduled) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:453` |
 | [`fluent_community/feed/scheduled_publish`](#fluent-community-feed-scheduled-publish) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Hooks/Handlers/SchedulePostHandler.php:54` |
 | [`fluent_community/feed/scheduling_everyone_tag`](#fluent-community-feed-scheduling-everyone-tag) | Core | 1 | `fluent-community/app/Hooks/Handlers/NotificationEventHandler.php:752` |
-| [`fluent_community/feed/updated`](#fluent-community-feed-updated) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:731` |
-| [`fluent_community/feed/updating_content_type_old_{existingContentType}`](#fluent-community-feed-updating-content-type-old-existingContentType) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:587` |
-| [`fluent_community/feed/updating_content_type_old_document`](#fluent-community-feed-updating-content-type-old-document) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:587` |
-| [`fluent_community/feeds_query`](#fluent-community-feeds-query) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:118` |
+| [`fluent_community/feed/updated`](#fluent-community-feed-updated) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:738` |
+| [`fluent_community/feed/updating_content_type_old_{existingContentType}`](#fluent-community-feed-updating-content-type-old-existingContentType) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:594` |
+| [`fluent_community/feed/updating_content_type_old_document`](#fluent-community-feed-updating-content-type-old-document) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:594` |
+| [`fluent_community/feeds_query`](#fluent-community-feeds-query) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:125` |
 | [`fluent_community/notify_profile_feed_new_post`](#fluent-community-notify-profile-feed-new-post) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Hooks/Handlers/FollowHandler.php:210` |
-| [`fluent_community/profile_feed/created`](#fluent-community-profile-feed-created) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:473` |
+| [`fluent_community/profile_feed/created`](#fluent-community-profile-feed-created) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:480` |
 | [`fluent_community/space_feed/created`](#fluent-community-space-feed-created) | Core <span class="edition-note">(also fired by Pro)</span> | 5 | `fluent-community-pro/app/Hooks/Handlers/SchedulePostHandler.php:114` |
-| [`fluent_community/space_feed/updated`](#fluent-community-space-feed-updated) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:733` |
+| [`fluent_community/space_feed/updated`](#fluent-community-space-feed-updated) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:740` |
 
 <a id="fluent-community-check-rate-limit-create-post"></a>
 
@@ -55,8 +55,8 @@ The first call is at the top of `FeedsController::store()`, before any validatio
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:286` | `$user` (User) |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:396` | `$user` (User) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:293` | `$user` (User) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:403` | `$user` (User) |
 
 ### Example
 
@@ -92,8 +92,8 @@ add_action('fluent_community/check_rate_limit/create_post', function ($user) {
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:420` | `$feed` (Feed)<br>`Arr::get($mentions, 'users')` (array) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:889` | `$feed` (Feed)<br>`$mentions['users']` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:427` | `$feed` (Feed)<br>`Arr::get($mentions, 'users')` (array) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:892` | `$feed` (Feed)<br>`$mentions['users']` (array) |
 
 ### Example
 
@@ -164,7 +164,7 @@ This is the last point where you can still query the post's comments, reactions,
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:949` | `$feed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:956` | `$feed` (Feed) |
 | Core | `fluent-community/app/Services/MemberContentPurgeService.php:193` | `$feed` (Feed) |
 | Core | `fluent-community/app/Services/SpaceDeletionService.php:101` | `$feed` (Feed) |
 
@@ -204,8 +204,8 @@ Core fires it from `FeedsController::store()` and `FeedsHelper::createFeed()`. P
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/SchedulePostHandler.php:111` | `$feed` (Feed) |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ModerationController.php:302` | `$content` (mixed) |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/SchedulePostsController.php:100` | `$feed` (Feed) |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:468` | `$feed` (Feed) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:901` | `$feed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:475` | `$feed` (Feed) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:904` | `$feed` (Feed) |
 
 ### Example
 
@@ -240,7 +240,7 @@ The model is gone at this point, so capture what you need in `fluent_community/f
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:952` | `$feed_id` (int) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:959` | `$feed_id` (int) |
 | Core | `fluent-community/app/Services/MemberContentPurgeService.php:195` | `$feed->id` (int) |
 | Core | `fluent-community/app/Services/SpaceDeletionService.php:103` | `$feed->id` (int) |
 
@@ -278,7 +278,7 @@ The suffix is the `content_type` value sent with the request. So the names in us
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:424` | `$feed` (Feed)<br>`$requestData` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:431` | `$feed` (Feed)<br>`$requestData` (array) |
 
 ### Example
 
@@ -313,7 +313,7 @@ The real names are `fluent_community/feed/new_feed_pending`, `..._draft` and so 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:458` | `$feed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:465` | `$feed` (Feed) |
 
 ### Example
 
@@ -349,7 +349,7 @@ Only likes fire it. Bookmarks use the same endpoint but skip the counter update 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ReactionController.php:205` | `$react` (mixed)<br>`$feed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/ReactionController.php:218` | `$react` (mixed)<br>`$feed` (Feed) |
 
 ### Example
 
@@ -384,7 +384,7 @@ It passes the post only. The reaction row is already deleted, so you cannot tell
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ReactionController.php:149` | `$feed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/ReactionController.php:162` | `$feed` (Feed) |
 
 ### Example
 
@@ -454,7 +454,7 @@ The controller checks for it before the live and not-live branches. So a schedul
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:446` | `$feed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:453` | `$feed` (Feed) |
 
 ### Example
 
@@ -567,8 +567,8 @@ It does not fire when the save changed no attributes, so an edit that changes no
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:731` | `$existingFeed` (Feed)<br>`$dirty` (mixed) |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:809` | `$feed` (Feed)<br>`$dirty` (mixed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:738` | `$existingFeed` (Feed)<br>`$dirty` (mixed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:816` | `$feed` (Feed)<br>`$dirty` (mixed) |
 
 ### Example
 
@@ -605,7 +605,7 @@ For example, a document post changed back to text fires `fluent_community/feed/u
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:587` | `$existingFeed` (Feed)<br>`$newContentType` (mixed)<br>`$requestData` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:594` | `$existingFeed` (Feed)<br>`$newContentType` (mixed)<br>`$requestData` (array) |
 
 ### Example
 
@@ -636,7 +636,7 @@ is the concrete name to hook; the pattern is documented under that placeholder.
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:587` | `$existingFeed` (Feed)<br>`$newContentType` (mixed)<br>`$requestData` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:594` | `$existingFeed` (Feed)<br>`$newContentType` (mixed)<br>`$requestData` (array) |
 
 ### Example
 
@@ -671,7 +671,7 @@ Core fires it with `do_action_ref_array()`. Declare the first parameter as `&$qu
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:118` | `&$feedsQuery` (mixed)<br>`$request->all()` (array)<br>`$queryArgs` (mixed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:125` | `&$feedsQuery` (mixed)<br>`$request->all()` (array)<br>`$queryArgs` (mixed) |
 | Core | `fluent-community/app/Services/Search/Providers/PostSearchProvider.php:83` | `&$feedsQuery` (mixed)<br>`$requestData` (array)<br>`$queryArgs` (mixed) |
 
 ### Example
@@ -750,7 +750,7 @@ It fires right after `fluent_community/feed/created` when `$feed->space_id` is e
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:473` | `$feed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:480` | `$feed` (Feed) |
 
 ### Example
 
@@ -788,8 +788,8 @@ It always fires right after `fluent_community/feed/created`, and only when `$fee
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Hooks/Handlers/SchedulePostHandler.php:114` | `$feed` (Feed) |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ModerationController.php:304` | `$content` (mixed) |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/SchedulePostsController.php:103` | `$feed` (Feed) |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:471` | `$feed` (Feed) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:904` | `$feed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:478` | `$feed` (Feed) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:907` | `$feed` (Feed) |
 
 ### Example
 
@@ -824,7 +824,7 @@ It fires right after `fluent_community/feed/updated` when the edited post belong
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:733` | `$existingFeed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:740` | `$existingFeed` (Feed) |
 
 ### Example
 

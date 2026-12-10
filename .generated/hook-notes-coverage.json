@@ -85,9 +85,9 @@
     "documented": 0
   },
   "filter/feeds": {
-    "hooks": 40,
-    "callSites": 47,
-    "documented": 38
+    "hooks": 41,
+    "callSites": 48,
+    "documented": 39
   },
   "filter/comments": {
     "hooks": 14,
@@ -105,9 +105,9 @@
     "documented": 19
   },
   "filter/members": {
-    "hooks": 40,
-    "callSites": 47,
-    "documented": 38
+    "hooks": 41,
+    "callSites": 48,
+    "documented": 39
   },
   "filter/courses": {
     "hooks": 47,
@@ -120,9 +120,9 @@
     "documented": 3
   },
   "filter/emails": {
-    "hooks": 31,
-    "callSites": 33,
-    "documented": 29
+    "hooks": 37,
+    "callSites": 39,
+    "documented": 35
   },
   "filter/media": {
     "hooks": 26,
@@ -181,7 +181,7 @@
   },
   "filter/miscellaneous": {
     "hooks": 25,
-    "callSites": 29,
+    "callSites": 30,
     "documented": 16
   }
 }
