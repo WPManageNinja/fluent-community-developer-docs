@@ -10292,5 +10292,70 @@ export const HOOK_NOTES = {
     "related": [
       "fluent_community/portal_content_pre_render"
     ]
+  },
+  "fluent_community/emails/admin_list": {
+    "summary": "Filters the list of built-in emails that Settings → Email Templates shows.",
+    "details": "Every entry carries `key`, `title`, `group`, `roles`, `previewable`, `editable`, `customized` and `needs_attention`. Core sets the last three to `false`. Pro's email customizer sets them here: `editable` for an email it can edit, `customized` for one with a saved template, and `needs_attention` for a saved template that no longer validates. Use the filter to mark your own email as editable, or to take an email off the screen.",
+    "returns": "The list of emails, as an array.",
+    "related": [
+      "fluent_community/emails/registry",
+      "fluent_community/emails/preview_keys"
+    ]
+  },
+  "fluent_community/emails/body": {
+    "summary": "Replaces the body HTML of a built-in email, so you decide the order of its parts.",
+    "details": "Return `null` to keep the built-in order: the intro, then the sections, then the activity footer. The second argument holds the rendered parts by key, with `intro` and `activity` among them, after any section filter removed a section. Pro's email customizer hooks this filter to build the body from the template an admin wrote. `EmailPreview::parts()` also hooks it at priority 99999 to read the parts without changing the body, so keep the value you receive if you do not replace it.",
+    "returns": "The body HTML to use, or `null` for the built-in order.",
+    "related": [
+      "fluent_community/emails/text",
+      "fluent_community/emails/part_settings"
+    ]
+  },
+  "fluent_community/emails/part_settings": {
+    "summary": "Chooses the options of one part of an email, for example the layout of the top posts in the weekly digest.",
+    "details": "Return `[ option => value ]` for the part in the second argument. An option you do not set keeps its default, and a value that is not one of the choices of a choice option falls back to the default too. The parts and their options come from `partOptions()` on the email class, where each option is a `toggle` or a `choice`.",
+    "returns": "An array of values, keyed by option name."
+  },
+  "fluent_community/emails/preview": {
+    "summary": "Builds the admin preview of an email that core cannot build, such as an email from an add-on.",
+    "details": "Core builds its own emails first and gives you the result as the first argument. Return a `BaseEmail` instance for your own key, and keep the value you received for every other key. Anything that is not a `BaseEmail` is dropped and the preview stays empty. The reader is the admin who asked for the preview. Add your key to `fluent_community/emails/preview_keys` as well, or no screen offers the preview.",
+    "returns": "A `BaseEmail` instance, or the value you received.",
+    "related": [
+      "fluent_community/emails/preview_keys",
+      "fluent_community/emails/admin_list"
+    ]
+  },
+  "fluent_community/emails/preview_keys": {
+    "summary": "Adds the keys of emails that can build a preview for the admin.",
+    "details": "The list sets `previewable` in the email list, and the preview and test routes accept only the keys on it. Add your key here and build the email on `fluent_community/emails/preview`.",
+    "returns": "The array of email keys.",
+    "related": [
+      "fluent_community/emails/preview"
+    ]
+  },
+  "fluent_community/emails/text": {
+    "summary": "Replaces one text of an email, such as the subject, the inbox preview text or a headline.",
+    "details": "Return `null` or an empty string to keep the built-in text. Your text can carry smart tags such as `{{reader.first_name}}`: the plugin replaces them after the filter. The slot names come from `textSlots()` on the email class, where `subject` and `preheader` belong to the email and every other slot to a body part. A text the email already built for this record, such as a subject a course author wrote for one section, does not reach the filter.",
+    "returns": "The text to use, or `null` to keep the built-in text.",
+    "related": [
+      "fluent_community/emails/body"
+    ]
+  },
+  "fluent_community/member_name_error": {
+    "summary": "Filters why the display name of a member cannot be saved.",
+    "details": "Core refuses a name longer than 100 characters, and a name that holds a link, because names go into emails. Return an empty string to accept a name core refused, or your own message to refuse one it allowed. The message is shown to the member.",
+    "returns": "The message that explains the refusal, or an empty string when the name is allowed.",
+    "related": [
+      "fluent_community/reserved_usernames"
+    ]
+  },
+  "fluent_community/space_feed/will_notify_members": {
+    "summary": "Decides whether a new post in a space makes an in-app notification for the active members of that space.",
+    "details": "By default only a post by a community moderator, or by an admin or moderator of the space, does. Return `false` and the @everyone announcement email of the post is cancelled too, because that email needs this notification. Members who asked for new-post emails still get their normal email.",
+    "returns": "`true` to notify the members of the space, `false` to skip the notification.",
+    "related": [
+      "fluent_community/feed/scheduling_everyone_tag",
+      "fluent_community/email_notify_users_everyone_tag"
+    ]
   }
 }
