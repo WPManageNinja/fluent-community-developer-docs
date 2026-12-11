@@ -27,7 +27,7 @@
       "post": {
         "operationId": "postUpdateQuickActions",
         "summary": "POST Post Update Quick Actions",
-        "description": "Sets the verified mark, the badges and the moderation flag on a member, from the admin card.\n\nController: `MembersController@updateQuickActions`\nRoute source: `fluent-community/app/Http/Routes/api.php:151`",
+        "description": "Sets the verified mark, the badges and the moderation flag on a member, from the admin card.\n\nController: `MembersController@updateQuickActions`\nRoute source: `fluent-community/app/Http/Routes/api.php:157`",
         "tags": [
           "Members"
         ],

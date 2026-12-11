@@ -1948,7 +1948,7 @@ export const OPERATION_NOTES = {
       'Options are global to the request, so one bad expiry date fails every row.',
       'Nothing deduplicates, so the same person can be issued any number of certificates.',
       'Holders without an account are first class: they get a tokenised verification link, and the notification goes to the address typed in.',
-      'Creating an account issues a real WordPress user and, with `account_email=yes`, sends the standard password email.',
+      'Creating an account issues a real WordPress user and, with `account_email=yes`, sends the standard password email. The caller must hold both `list_users` and `create_users` for this; a community or course manager role does not grant them. Without them the row fails with `cannot_create_account`, and the `fluent_community/bulk_members/can_create_wp_users` filter can widen or narrow the check. Linking an existing account by email is not affected.',
       'Course rules do not apply here — no `fluent_community/certificate/can_issue`, and no one-per-course check. `fluent_community/certificate/before_manual_issue` can still rewrite or block a row.',
       'Serial numbers share one sequence with course certificates.',
     ],
@@ -2748,6 +2748,118 @@ export const OPERATION_NOTES = {
       'Requires the `community_moderator` permission in the space the invitation was issued for.',
       'Requires FluentCommunity Pro with the `invitation` feature enabled.',
       'Destructive: the invitation row is deleted and any link already shared stops working immediately.',
+    ],
+  },
+
+  // ---------------------------------------------------------------------------
+  // 2.18.0 additions
+  // ---------------------------------------------------------------------------
+  'admin/get-email-templates': {
+    summary:
+      'Lists the built-in emails of Settings \u2192 Email Templates, with the group, the reader roles and the preview and edit state of each one.',
+    details:
+      "Every entry carries `key`, `title`, `group`, `roles`, `previewable`, `editable`, `customized` and `needs_attention`. `group` is one of `activity`, `courses`, `account` or `other`, and the response returns the label of each of the four groups. `previewable` says the email can build a preview for the admin. Core sets `editable`, `customized` and `needs_attention` to `false`: Pro's email customizer sets them on the `fluent_community/emails/admin_list` filter. `needs_attention` marks an email whose saved template no longer validates, so members get the built-in email until an admin fixes it.",
+    notes: [
+      'Requires the `AdminPolicy` permission.',
+      'An add-on adds its own email to this list with `fluent_community/emails/registry`, and changes the list itself with `fluent_community/emails/admin_list`.',
+    ],
+  },
+  'admin/get-preview-email-template': {
+    summary:
+      'Builds one built-in email from the newest content of the site and returns its subject, inbox preview text and HTML.',
+    details:
+      'Use `role` to pick the reader wording of an email that has roles, for example `post_author` on the comment email; leave it out for the default wording. The response carries `subject`, `preheader`, `html` and `notice`. When the site has nothing to build the email from, `html` is empty and `notice` says what is missing.',
+    notes: [
+      'Requires the `AdminPolicy` permission.',
+      'The key must be in the email registry and must have a preview. Any other key gives 404.',
+      'Nothing is sent. The email is rendered for the response only.',
+    ],
+  },
+  'admin/post-preview-email-template': {
+    summary:
+      'Same preview as the GET route, with the unsaved settings of the Email Design tab applied to this render.',
+    details:
+      'Put the unsaved fields in `design`: `logo`, `email_footer`, `disable_powered_by`, `email_button_color`, `email_corners`, `email_background` and `email_background_color`. The plugin cleans them the way a save cleans them, uses them for this render, and then drops them. Other fields in `design` are ignored. This route exists because a footer can be too long for a URL.',
+    notes: [
+      'Requires the `AdminPolicy` permission.',
+      'The key must be in the email registry and must have a preview. Any other key gives 404.',
+      'Nothing is saved and nothing is sent.',
+    ],
+  },
+  'admin/post-send-test-email-template': {
+    summary:
+      'Sends one built-in email, built with the unsaved design settings, to the address of the admin who calls it.',
+    details:
+      'The body takes the same `design` and `role` fields as the preview route. The email always goes to the address of the caller. You cannot give a recipient.',
+    notes: [
+      'Requires the `AdminPolicy` permission.',
+      'At most 10 test emails an hour for each user. Over that limit the call gives 429.',
+      'Gives 422 when the email has nothing to build from, or when the mail transport of the site refuses it.',
+    ],
+  },
+  'admin/get-customizer-template': {
+    summary:
+      'Returns one email for the block editor: its parts, lock level, text slots and smart tags, with the saved template or a default built from its parts.',
+    details:
+      '`email` carries `key`, `title`, `lock`, `parts`, `optional`, `text_slots`, `default_texts`, `tags` and `roles`. `template.content` holds the block markup: the saved template, or a default built from the parts of the email when nothing is saved. `customized` says which of the two you got. `lock` is `strict` (text changes only), `standard` (own blocks around the locked parts) or `open` (parts can also move and hide). `editor_url` opens the block editor on this email.',
+    notes: [
+      'Requires FluentCommunity Pro with the email customizer module.',
+      'Requires the `AdminPolicy` permission.',
+      'Only the emails this version can edit are served. Any other key gives 404.',
+    ],
+  },
+  'admin/save-customizer-template': {
+    summary: 'Validates and saves the block markup and the email-wide texts of one email.',
+    details:
+      'Send `content` as block markup and `texts` as `slot` \u2192 `role` \u2192 text. Validation keeps every required part, drops blocks the lock level does not allow, and refuses `##`, which the plugin keeps for signed login links. The response returns the cleaned content and texts, so load what comes back instead of what you sent.',
+    notes: [
+      'Requires FluentCommunity Pro with the email customizer module.',
+      'Requires the `AdminPolicy` permission.',
+      'Gives 422 with every message in `errors`. Nothing is saved then.',
+      'A save clears the cached template, so the next email a member gets uses the new one.',
+    ],
+  },
+  'admin/reset-customizer-template': {
+    summary: 'Deletes the saved template of one email, so members get the built-in email again.',
+    details:
+      'The response returns the default content for the editor to load next, which is built from the parts of the email.',
+    notes: [
+      'Requires FluentCommunity Pro with the email customizer module.',
+      'Requires the `AdminPolicy` permission.',
+      'Destructive: the saved template is deleted and cannot be recovered.',
+    ],
+  },
+  'admin/preview-customizer-template': {
+    summary:
+      'Renders one email from a template that is not saved yet, for the editor canvas and the preview pane.',
+    details:
+      'Send `content` and `texts` to render a draft, or leave `content` out to render what is saved. `role` picks the reader wording. The response carries `subject`, `preheader`, `html`, `parts`, `errors` and `notice`. The editor fills its locked blocks from `parts`, and the preview pane shows `html`. When `errors` is not empty the draft is not applied, and the built-in email is rendered in its place.',
+    notes: [
+      'Requires FluentCommunity Pro with the email customizer module.',
+      'Requires the `AdminPolicy` permission.',
+      'Nothing is saved and nothing is sent.',
+    ],
+  },
+  'admin/send-test-customizer-template': {
+    summary: 'Sends the email of a draft template to the address of the admin who calls it.',
+    details:
+      'The body takes the same `content`, `texts` and `role` as the preview route. The draft is rendered first, and a draft with errors is refused, so the built-in email never goes out in its place.',
+    notes: [
+      'Requires FluentCommunity Pro with the email customizer module.',
+      'Requires the `AdminPolicy` permission.',
+      'At most 10 test emails an hour for each user. Over that limit the call gives 429. The same counter also holds the test sends of the core email-template route.',
+      'Gives 422 when the draft has errors, when the email has nothing to build from, or when the mail transport refuses it.',
+    ],
+  },
+  'course-reviews/toggle-review-helpful': {
+    summary:
+      'Marks a published review as helpful for the caller, or takes the mark away again, and returns the new count.',
+    details:
+      'The response carries `helpful`, the state after the call, and `count`, recounted from the vote rows. The count is written to the review without a new `updated_at`, so the change does not look like an edit by the student, and the rating of the course is not recounted.',
+    notes: [
+      'Requires FluentCommunity Pro with the course reviews module.',
+      'The caller must be signed in, must have full read access to the reviews of the course, and cannot mark their own review. Each of these gives 403.',
+      'Only a published review takes votes. A review that a moderator held or hid in the meantime gives 409.',
     ],
   },
 }

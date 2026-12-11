@@ -12,15 +12,15 @@ description: "Integrations filter hooks for FluentCommunity."
 | Hook | Edition | Call Sites | First Source |
 | --- | --- | --- | --- |
 | [`fluent_community/can_install_addons`](#fluent-community-can-install-addons) | Core | 1 | `fluent-community/app/Functions/Utility.php:488` |
-| [`fluent_community/fluent_player/fallback_timings`](#fluent-community-fluent-player-fallback-timings) | Core | 1 | `fluent-community/Modules/Integrations/FluentPlayer/Bootstrap.php:250` |
-| [`fluent_community/fluent_player/max_audios_per_post`](#fluent-community-fluent-player-max-audios-per-post) | Core | 1 | `fluent-community/Modules/Integrations/FluentPlayer/Bootstrap.php:325` |
+| [`fluent_community/fluent_player/fallback_timings`](#fluent-community-fluent-player-fallback-timings) | Core | 1 | `fluent-community/Modules/Integrations/FluentPlayer/Bootstrap.php:253` |
+| [`fluent_community/fluent_player/max_audios_per_post`](#fluent-community-fluent-player-max-audios-per-post) | Core | 1 | `fluent-community/Modules/Integrations/FluentPlayer/Bootstrap.php:328` |
 | [`fluent_community/fluentform__defaults`](#fluent-community-fluentform--defaults) | Core | 1 | `fluent-community/Modules/Integrations/FluentForms/Bootstrap.php:58` |
-| [`fluent_community/fluentplayer_defaults_settings`](#fluent-community-fluentplayer-defaults-settings) | Core | 1 | `fluent-community/Modules/Integrations/FluentPlayer/Http/Controllers/MediaController.php:749` |
-| [`fluent_community/support_audio_types`](#fluent-community-support-audio-types) | Core | 1 | `fluent-community/Modules/Integrations/FluentPlayer/Bootstrap.php:202` |
-| [`fluent_community/support_video_types`](#fluent-community-support-video-types) | Core | 1 | `fluent-community/Modules/Integrations/FluentPlayer/Bootstrap.php:192` |
-| [`fluent_community/video_upload_max_file_size`](#fluent-community-video-upload-max-file-size) | Core | 1 | `fluent-community/Modules/Integrations/FluentPlayer/Http/Controllers/MediaController.php:61` |
-| [`fluent_community/video_upload_max_file_unit`](#fluent-community-video-upload-max-file-unit) | Core | 1 | `fluent-community/Modules/Integrations/FluentPlayer/Http/Controllers/MediaController.php:60` |
-| [`fluent_community/wppayform__defaults`](#fluent-community-wppayform--defaults) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Integrations/Paymattic/Bootstrap.php:65` |
+| [`fluent_community/fluentplayer_defaults_settings`](#fluent-community-fluentplayer-defaults-settings) | Core | 1 | `fluent-community/Modules/Integrations/FluentPlayer/Http/Controllers/MediaController.php:806` |
+| [`fluent_community/support_audio_types`](#fluent-community-support-audio-types) | Core | 1 | `fluent-community/Modules/Integrations/FluentPlayer/Bootstrap.php:205` |
+| [`fluent_community/support_video_types`](#fluent-community-support-video-types) | Core | 1 | `fluent-community/Modules/Integrations/FluentPlayer/Bootstrap.php:195` |
+| [`fluent_community/video_upload_max_file_size`](#fluent-community-video-upload-max-file-size) | Core | 1 | `fluent-community/Modules/Integrations/FluentPlayer/Http/Controllers/MediaController.php:62` |
+| [`fluent_community/video_upload_max_file_unit`](#fluent-community-video-upload-max-file-unit) | Core | 1 | `fluent-community/Modules/Integrations/FluentPlayer/Http/Controllers/MediaController.php:61` |
+| [`fluent_community/wppayform__defaults`](#fluent-community-wppayform--defaults) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Integrations/Paymattic/Bootstrap.php:66` |
 
 <a id="fluent-community-can-install-addons"></a>
 
@@ -83,7 +83,7 @@ All five values are milliseconds, and they control the fallback path only. They 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Integrations/FluentPlayer/Bootstrap.php:250` | `array (5 keys: content_timeout_ms, script_timeout_ms, script_grace_ms, …)` (array) |
+| Core | `fluent-community/Modules/Integrations/FluentPlayer/Bootstrap.php:253` | `array (5 keys: content_timeout_ms, script_timeout_ms, script_grace_ms, …)` (array) |
 
 ### Example
 
@@ -121,7 +121,7 @@ The default is 10. After the filter, the plugin clamps the value to between 1 an
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Integrations/FluentPlayer/Bootstrap.php:325` | `10` (int) |
+| Core | `fluent-community/Modules/Integrations/FluentPlayer/Bootstrap.php:328` | `10` (int) |
 
 ### Example
 
@@ -196,7 +196,7 @@ The filter runs last. Before it, the plugin merges its defaults with the stored 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Integrations/FluentPlayer/Http/Controllers/MediaController.php:749` | `$settings` (mixed) |
+| Core | `fluent-community/Modules/Integrations/FluentPlayer/Http/Controllers/MediaController.php:806` | `$settings` (mixed) |
 
 ### Example
 
@@ -234,7 +234,7 @@ The filter runs only when audio uploads are on in the FluentPlayer settings. Wit
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Integrations/FluentPlayer/Bootstrap.php:202` | `array (6 items)` (array) |
+| Core | `fluent-community/Modules/Integrations/FluentPlayer/Bootstrap.php:205` | `array (6 items)` (array) |
 
 ### Example
 
@@ -272,7 +272,7 @@ The default is MP4, WebM and QuickTime. The endpoint removes duplicates and join
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Integrations/FluentPlayer/Bootstrap.php:192` | `[ 'video/mp4', 'video/webm', 'video/quicktime', ]` (array) |
+| Core | `fluent-community/Modules/Integrations/FluentPlayer/Bootstrap.php:195` | `[ 'video/mp4', 'video/webm', 'video/quicktime', ]` (array) |
 
 ### Example
 
@@ -310,7 +310,7 @@ The default is 300. The endpoint reads it together with `fluent_community/video_
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Integrations/FluentPlayer/Http/Controllers/MediaController.php:61` | `300` (int) |
+| Core | `fluent-community/Modules/Integrations/FluentPlayer/Http/Controllers/MediaController.php:62` | `300` (int) |
 
 ### Example
 
@@ -348,7 +348,7 @@ The endpoint compares it with `MB` and `GB`, ignoring case. With any other value
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Integrations/FluentPlayer/Http/Controllers/MediaController.php:60` | `'MB'` (string) |
+| Core | `fluent-community/Modules/Integrations/FluentPlayer/Http/Controllers/MediaController.php:61` | `'MB'` (string) |
 
 ### Example
 
@@ -387,7 +387,7 @@ These are the starting values shown when an admin first sets up the integration 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Integrations/Paymattic/Bootstrap.php:65` | `$fields` (mixed)<br>`$formId` (int) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Integrations/Paymattic/Bootstrap.php:66` | `$fields` (mixed)<br>`$formId` (int) |
 
 ### Example
 

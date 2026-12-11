@@ -27,7 +27,7 @@
       "get": {
         "operationId": "getContentSummary",
         "summary": "GET Get Content Summary",
-        "description": "Counts what a member has posted, for the admin card that offers to delete it.\n\nController: `MembersController@getContentSummary`\nRoute source: `fluent-community/app/Http/Routes/api.php:148`",
+        "description": "Counts what a member has posted, for the admin card that offers to delete it.\n\nController: `MembersController@getContentSummary`\nRoute source: `fluent-community/app/Http/Routes/api.php:154`",
         "tags": [
           "Members"
         ],

@@ -689,6 +689,8 @@ const PRO_MODULE_PURPOSES = {
   CourseReview:
     'Student reviews and ratings on courses, with moderation and the aggregate shown on course cards.',
   DocumentLibrary: 'Document posts and their downloads, including signed links for stored files.',
+  EmailCustomizer:
+    'The block editor for the built-in emails: the admin writes around locked parts, and each email keeps its own template.',
   Emoji: 'The emoji picker and its assets in the portal composer.',
   Followers: 'Member following, and the feeds and counts that follow from it.',
   Giphy: 'GIF search in the composer, rate limited per member.',
@@ -2126,6 +2128,12 @@ function buildOperationAlias(route) {
       method: 'DELETE',
       slug: 'delete-course-review',
     },
+    {
+      module: 'course-reviews',
+      path: /^\/courses\/\{course_id\}\/reviews\/\{review_id\}\/helpful$/,
+      method: 'POST',
+      slug: 'toggle-review-helpful',
+    },
     { module: 'course-reviews', path: /^\/admin\/course-reviews$/, method: 'GET', slug: 'list-all-reviews' },
     {
       module: 'course-reviews',
@@ -2279,6 +2287,40 @@ function buildOperationAlias(route) {
     { module: 'admin', path: /^\/admin\/links\/\{id\}$/, method: 'DELETE', slug: 'delete-sidebar-link' },
     { module: 'admin', path: /^\/admin\/user-badges$/, method: 'GET', slug: 'list-user-badges' },
     { module: 'admin', path: /^\/admin\/user-badges$/, method: 'POST', slug: 'save-user-badges' },
+    // Pro's email customizer keeps its five routes under one `{key}` path, and its
+    // controller methods are show/save/reset/preview/sendTest, so the pages were titled
+    // "Get Show" and "Post Save". Core's own email-template routes already own the
+    // `*-email-template` slugs, hence `customizer` in these.
+    {
+      module: 'admin',
+      path: /^\/admin\/email-customizer\/\{key\}$/,
+      method: 'GET',
+      slug: 'get-customizer-template',
+    },
+    {
+      module: 'admin',
+      path: /^\/admin\/email-customizer\/\{key\}$/,
+      method: 'POST',
+      slug: 'save-customizer-template',
+    },
+    {
+      module: 'admin',
+      path: /^\/admin\/email-customizer\/\{key\}\/default$/,
+      method: 'POST',
+      slug: 'reset-customizer-template',
+    },
+    {
+      module: 'admin',
+      path: /^\/admin\/email-customizer\/\{key\}\/preview$/,
+      method: 'POST',
+      slug: 'preview-customizer-template',
+    },
+    {
+      module: 'admin',
+      path: /^\/admin\/email-customizer\/\{key\}\/test$/,
+      method: 'POST',
+      slug: 'send-test-customizer-template',
+    },
   ]
 
   const found = map.find((entry) => entry.module === module && entry.method === method && entry.path.test(path))

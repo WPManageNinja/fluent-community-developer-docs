@@ -27,7 +27,7 @@
       "post": {
         "operationId": "postSaveModerationNote",
         "summary": "POST Post Save Moderation Note",
-        "description": "Saves the private administrator note on a member.\n\nController: `MembersController@saveModerationNote`\nRoute source: `fluent-community/app/Http/Routes/api.php:150`",
+        "description": "Saves the private administrator note on a member.\n\nController: `MembersController@saveModerationNote`\nRoute source: `fluent-community/app/Http/Routes/api.php:156`",
         "tags": [
           "Members"
         ],

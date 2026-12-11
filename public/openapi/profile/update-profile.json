@@ -57,6 +57,12 @@
                   "data": {
                     "type": "object",
                     "properties": {
+                      "first_name": {
+                        "type": "string"
+                      },
+                      "last_name": {
+                        "type": "string"
+                      },
                       "is_verified": {
                         "type": "string"
                       },
@@ -71,12 +77,6 @@
                         "items": {
                           "type": "string"
                         }
-                      },
-                      "first_name": {
-                        "type": "string"
-                      },
-                      "last_name": {
-                        "type": "string"
                       },
                       "short_description": {
                         "type": "string"

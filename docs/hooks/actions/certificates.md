@@ -14,7 +14,7 @@ description: "Certificates action hooks for FluentCommunity."
 | [`fluent_community/certificate/{action}`](#fluent-community-certificate-action) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Certificates/Services/CertificateIssuer.php:317` |
 | [`fluent_community/certificate/issue_failed`](#fluent-community-certificate-issue-failed) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Certificates/Services/CertificateIssuer.php:56` |
 | [`fluent_community/certificate/issued`](#fluent-community-certificate-issued) | <span class="pro-badge">PRO</span> | 3 | `fluent-community-pro/app/Modules/Certificates/Services/CertificateIssuer.php:165` |
-| [`fluent_community/certificate/manual_updated`](#fluent-community-certificate-manual-updated) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Certificates/Services/ManualCertificates.php:311` |
+| [`fluent_community/certificate/manual_updated`](#fluent-community-certificate-manual-updated) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Certificates/Services/ManualCertificates.php:312` |
 | [`fluent_community/certificate/reinstated`](#fluent-community-certificate-reinstated) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Certificates/Services/CertificateIssuer.php:317` |
 | [`fluent_community/certificate/reissued`](#fluent-community-certificate-reissued) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Modules/Certificates/Services/CertificateIssuer.php:234` |
 | [`fluent_community/certificate/revoked`](#fluent-community-certificate-revoked) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Certificates/Services/CertificateIssuer.php:317` |
@@ -124,7 +124,7 @@ By the time it runs, the certificate is saved with its credential ID, serial and
 | --- | --- | --- |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Certificates/Services/CertificateIssuer.php:165` | `$certificate` (mixed)<br>`$course` (Course)<br>`$userId` (int) |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Certificates/Services/CertificateIssuer.php:317` | `$certificate` (mixed)<br>`$byUserId` (int) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Certificates/Services/ManualCertificates.php:176` | `$certificate` (mixed)<br>`$data['course']` (array)<br>`(int) $data['user_id']` (array) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Certificates/Services/ManualCertificates.php:177` | `$certificate` (mixed)<br>`$data['course']` (array)<br>`(int) $data['user_id']` (array) |
 
 ### Example
 
@@ -161,7 +161,7 @@ add_action('fluent_community/certificate/issued', function ($certificate, $cours
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Certificates/Services/ManualCertificates.php:311` | `$certificate` (mixed)<br>`$changed` (mixed)<br>`(int) $byUserId` (int) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Certificates/Services/ManualCertificates.php:312` | `$certificate` (mixed)<br>`$changed` (mixed)<br>`(int) $byUserId` (int) |
 
 ### Example
 

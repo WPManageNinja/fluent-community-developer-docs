@@ -93,6 +93,24 @@
               }
             }
           },
+          "403": {
+            "description": "This lesson is locked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "This lesson is locked."
+                }
+              }
+            }
+          },
           "422": {
             "description": "You cannot react to your own post",
             "content": {

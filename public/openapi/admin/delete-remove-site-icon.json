@@ -27,7 +27,7 @@
       "delete": {
         "operationId": "deleteRemoveSiteIcon",
         "summary": "DELETE Delete Remove Site Icon",
-        "description": "Clears the site icon setting.\n\nController: `AdminController@removeSiteIcon`\nRoute source: `fluent-community/app/Http/Routes/api.php:138`",
+        "description": "Clears the site icon setting.\n\nController: `AdminController@removeSiteIcon`\nRoute source: `fluent-community/app/Http/Routes/api.php:144`",
         "tags": [
           "Admin"
         ],

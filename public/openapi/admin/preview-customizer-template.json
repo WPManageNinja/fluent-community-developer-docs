@@ -1,0 +1,139 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "FluentCommunity API",
+    "description": "Complete REST API documentation for FluentCommunity — a WordPress community and forum plugin.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{website}/wp-json/fluent-community/v2",
+      "description": "Your WordPress website",
+      "variables": {
+        "website": {
+          "default": "YourWebsite.com",
+          "description": "Your WordPress website domain (without https://)"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "ApplicationPasswords": []
+    }
+  ],
+  "paths": {
+    "/admin/email-customizer/{key}/preview": {
+      "post": {
+        "operationId": "previewCustomizerTemplate",
+        "summary": "POST Preview Customizer Template",
+        "description": "Renders one email from a template that is not saved yet, for the editor canvas and the preview pane.\n\nController: `EmailCustomizerController@preview`\nRoute source: `fluent-community-pro/app/Modules/EmailCustomizer/Http/email_customizer_api.php:14`",
+        "tags": [
+          "Admin"
+        ],
+        "security": [
+          {
+            "ApplicationPasswords": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "subject": {
+                      "type": "string",
+                      "nullable": false
+                    },
+                    "preheader": {
+                      "type": "string",
+                      "nullable": false
+                    },
+                    "html": {
+                      "type": "string",
+                      "nullable": false
+                    },
+                    "parts": {
+                      "type": "object",
+                      "properties": {
+                        "headline": {
+                          "type": "string",
+                          "nullable": false
+                        },
+                        "comment": {
+                          "type": "string",
+                          "nullable": false
+                        },
+                        "actions": {
+                          "type": "string",
+                          "nullable": false
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "notice": {
+                      "type": "string",
+                      "nullable": false
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "example": {
+                  "subject": "Maria Chen replied on your post in Course Q&A",
+                  "preheader": "The audio of lesson 4 is much clearer now, thanks.",
+                  "html": "<!doctype html><html><body style=\"background:#f4f5f7;\"><table role=\"presentation\" width=\"100%\"><tr><td align=\"center\"><h1 style=\"font-size:20px;\">Maria Chen commented on your post</h1><p>The audio of lesson 4 is much clearer now, thanks.</p><a href=\"https://yourwebsite.com/portal/feeds/94\" style=\"background:#2271b1;color:#fff;padding:12px 20px;\">Reply to Maria</a></td></tr></table></body></html>",
+                  "parts": {
+                    "headline": "<h1 style=\"font-size:20px;\">Maria Chen commented on your post</h1>",
+                    "comment": "<p>The audio of lesson 4 is much clearer now, thanks.</p>",
+                    "actions": "<a href=\"https://yourwebsite.com/portal/feeds/94\">Reply to Maria</a>"
+                  },
+                  "errors": [],
+                  "notice": ""
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Request error."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApplicationPasswords": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "WordPress Application Passwords — use Basic auth with username:application_password."
+      }
+    }
+  }
+}

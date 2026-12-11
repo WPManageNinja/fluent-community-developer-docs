@@ -26,11 +26,11 @@ description: "Members action hooks for FluentCommunity."
 | [`fluent_community/member/update_flag`](#fluent-community-member-update-flag) | Core | 1 | `fluent-community/app/Http/Controllers/MembersController.php:314` |
 | [`fluent_community/members_query_ref`](#fluent-community-members-query-ref) | Core | 2 | `fluent-community/app/Http/Controllers/MembersController.php:151` |
 | [`fluent_community/mention_members_query_ref`](#fluent-community-mention-members-query-ref) | Core | 1 | `fluent-community/app/Http/Controllers/MembersController.php:92` |
-| [`fluent_community/profile_deactivated`](#fluent-community-profile-deactivated) | Core | 1 | `fluent-community/app/Http/Controllers/ProfileController.php:188` |
+| [`fluent_community/profile_deactivated`](#fluent-community-profile-deactivated) | Core | 1 | `fluent-community/app/Http/Controllers/ProfileController.php:196` |
 | [`fluent_community/reactivate_account`](#fluent-community-reactivate-account) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:253` |
 | [`fluent_community/space_members_query_ref`](#fluent-community-space-members-query-ref) | Core | 2 | `fluent-community/app/Http/Controllers/SpaceController.php:453` |
-| [`fluent_community/track_activity`](#fluent-community-track-activity) | Core | 3 | `fluent-community/app/Hooks/Handlers/ActivityMonitorHandler.php:81` |
-| [`fluent_community/update_profile_link_providers`](#fluent-community-update-profile-link-providers) | Core | 1 | `fluent-community/app/Http/Controllers/AdminController.php:695` |
+| [`fluent_community/track_activity`](#fluent-community-track-activity) | Core | 3 | `fluent-community/app/Hooks/Handlers/ActivityMonitorHandler.php:83` |
+| [`fluent_community/update_profile_link_providers`](#fluent-community-update-profile-link-providers) | Core | 1 | `fluent-community/app/Http/Controllers/AdminController.php:847` |
 | [`fluent_community/user_level_upgraded`](#fluent-community-user-level-upgraded) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/LeaderBoard/LeaderBoardModule.php:111` |
 | [`fluent_community/user_points_updated`](#fluent-community-user-points-updated) | Core <span class="edition-note">(also fired by Pro)</span> | 3 | `fluent-community-pro/app/Modules/LeaderBoard/Http/Controllers/LeaderBoardController.php:82` |
 
@@ -584,7 +584,7 @@ Deactivation sets `xprofile.status` to an empty string, not to a `deactivated` v
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ProfileController.php:188` | `$xprofile` (XProfile) |
+| Core | `fluent-community/app/Http/Controllers/ProfileController.php:196` | `$xprofile` (XProfile) |
 
 ### Example
 
@@ -686,9 +686,9 @@ It fires after a post or comment activity row is written, and on every portal ti
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/ActivityMonitorHandler.php:81` | No parameters |
-| Core | `fluent-community/app/Hooks/Handlers/ActivityMonitorHandler.php:103` | No parameters |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1262` | No parameters |
+| Core | `fluent-community/app/Hooks/Handlers/ActivityMonitorHandler.php:83` | No parameters |
+| Core | `fluent-community/app/Hooks/Handlers/ActivityMonitorHandler.php:105` | No parameters |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1269` | No parameters |
 
 ### Example
 
@@ -723,7 +723,7 @@ The free plugin does not save this setting itself. The endpoint checks the submi
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/AdminController.php:695` | `$config` (mixed) |
+| Core | `fluent-community/app/Http/Controllers/AdminController.php:847` | `$config` (mixed) |
 
 ### Example
 

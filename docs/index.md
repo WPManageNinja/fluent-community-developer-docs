@@ -9,4 +9,4 @@ editLink: false
 pageClass: docs-home
 ---
 
-<DocsHome :stats="{ models: 34, routes: 328, hooks: 622, hookCallSites: 815, openapiSpecs: 329 }" />
+<DocsHome :stats="{ models: 34, routes: 338, hooks: 630, hookCallSites: 824, openapiSpecs: 339 }" />

@@ -15,7 +15,7 @@ Everything is sanitised rather than validated, so an unknown value falls back to
 - **Path:** `/admin/course-reviews/settings`
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Controller:** `FluentCommunityPro\App\Modules\CourseReview\Http\Controllers\CourseReviewAdminController@saveSettings`
-- **Route source:** `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:24`
+- **Route source:** `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:25`
 
 - These defaults apply only to courses created afterwards. No existing course changes, and a course that already carries its own configuration is never touched.
 - Duplicating a course does not copy its review configuration, so the duplicate picks up whatever the defaults say at that moment.

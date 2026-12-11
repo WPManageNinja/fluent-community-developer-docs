@@ -11,7 +11,7 @@ description: "Media filter hooks for FluentCommunity."
 
 | Hook | Edition | Call Sites | First Source |
 | --- | --- | --- | --- |
-| [`fluent_community/convert_image_to_webp`](#fluent-community-convert-image-to-webp) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:996` |
+| [`fluent_community/convert_image_to_webp`](#fluent-community-convert-image-to-webp) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:1003` |
 | [`fluent_community/generated_upload_file_name`](#fluent-community-generated-upload-file-name) | Core | 1 | `fluent-community/app/Services/Libs/FileSystem.php:240` |
 | [`fluent_community/handle_remove_bulk_media`](#fluent-community-handle-remove-bulk-media) | Core | 2 | `fluent-community/app/Hooks/Handlers/CleanupHandler.php:152` |
 | [`fluent_community/has_inline_image_upload`](#fluent-community-has-inline-image-upload) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:554` |
@@ -20,10 +20,10 @@ description: "Media filter hooks for FluentCommunity."
 | [`fluent_community/media_public_url_{this}`](#fluent-community-media-public-url-this) | Core | 1 | `fluent-community/app/Models/Media.php:139` |
 | [`fluent_community/media_signed_public_url_{this}`](#fluent-community-media-signed-public-url-this) | Core | 1 | `fluent-community/app/Models/Media.php:144` |
 | [`fluent_community/media_upload_data`](#fluent-community-media-upload-data) | Core <span class="edition-note">(also fired by Pro)</span> | 4 | `fluent-community-pro/app/Modules/DocumentLibrary/Http/DocumentController.php:263` |
-| [`fluent_community/media_upload_max_file_size`](#fluent-community-media-upload-max-file-size) | Core | 3 | `fluent-community/app/Http/Controllers/FeedsController.php:1144` |
-| [`fluent_community/media_upload_max_file_unit`](#fluent-community-media-upload-max-file-unit) | Core | 3 | `fluent-community/app/Http/Controllers/FeedsController.php:1143` |
-| [`fluent_community/media_upload_max_width_{context}`](#fluent-community-media-upload-max-width-context) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:1004` |
-| [`fluent_community/media_upload_resize`](#fluent-community-media-upload-resize) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:1000` |
+| [`fluent_community/media_upload_max_file_size`](#fluent-community-media-upload-max-file-size) | Core | 3 | `fluent-community/app/Http/Controllers/FeedsController.php:1151` |
+| [`fluent_community/media_upload_max_file_unit`](#fluent-community-media-upload-max-file-unit) | Core | 3 | `fluent-community/app/Http/Controllers/FeedsController.php:1150` |
+| [`fluent_community/media_upload_max_width_{context}`](#fluent-community-media-upload-max-width-context) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:1011` |
+| [`fluent_community/media_upload_resize`](#fluent-community-media-upload-resize) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:1007` |
 | [`fluent_community/oembed_cache_ttl`](#fluent-community-oembed-cache-ttl) | Core | 1 | `fluent-community/app/Services/RemoteUrlParser.php:44` |
 | [`fluent_community/preview_metadata_pre_fetch`](#fluent-community-preview-metadata-pre-fetch) | Core | 1 | `fluent-community/app/Services/RemoteUrlParser.php:234` |
 | [`fluent_community/rate_limit/giphy_per_minute`](#fluent-community-rate-limit-giphy-per-minute) | Core | 1 | `fluent-community/app/Hooks/Handlers/RateLimitHandler.php:92` |
@@ -35,7 +35,7 @@ description: "Media filter hooks for FluentCommunity."
 | [`fluent_community/space_media/query`](#fluent-community-space-media-query) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/MediaGallery/Services/MediaGalleryService.php:148` |
 | [`fluent_community/space_media/transform_item`](#fluent-community-space-media-transform-item) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/MediaGallery/Services/MediaGalleryService.php:56` |
 | [`fluent_community/strip_image_meta`](#fluent-community-strip-image-meta) | Core | 1 | `fluent-community/app/Services/UploadHelper.php:379` |
-| [`fluent_community/support_attachment_types`](#fluent-community-support-attachment-types) | Core | 3 | `fluent-community/app/Http/Controllers/FeedsController.php:1115` |
+| [`fluent_community/support_attachment_types`](#fluent-community-support-attachment-types) | Core | 3 | `fluent-community/app/Http/Controllers/FeedsController.php:1122` |
 | [`fluent_community/upload_folder_name`](#fluent-community-upload-folder-name) | Core | 2 | `fluent-community/app/Services/Libs/FileSystem.php:40` |
 
 <a id="fluent-community-convert-image-to-webp"></a>
@@ -62,7 +62,7 @@ The default is true unless the request sent `disable_convert=yes`. Conversion ca
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:996` | `$willWebPConvert` (mixed)<br>`$file` (mixed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1003` | `$willWebPConvert` (mixed)<br>`$file` (mixed) |
 | Core | `fluent-community/app/Services/UploadHelper.php:106` | `$willWebPConvert` (mixed)<br>`$file` (mixed) |
 
 ### Example
@@ -375,9 +375,9 @@ It is the last point where you can redirect or reject an upload. The Pro cloud s
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/DocumentLibrary/Http/DocumentController.php:263` | `$mediaData` (mixed)<br>`$file` (mixed) |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1213` | `$mediaData` (mixed)<br>`$file` (mixed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1220` | `$mediaData` (mixed)<br>`$file` (mixed) |
 | Core | `fluent-community/app/Services/UploadHelper.php:223` | `$mediaData` (mixed)<br>`$file` (mixed) |
-| Core | `fluent-community/Modules/Integrations/FluentPlayer/Http/Controllers/MediaController.php:103` | `$mediaData` (mixed)<br>`$file` (mixed) |
+| Core | `fluent-community/Modules/Integrations/FluentPlayer/Http/Controllers/MediaController.php:104` | `$mediaData` (mixed)<br>`$file` (mixed) |
 
 ### Example
 
@@ -415,7 +415,7 @@ It pairs with `fluent_community/media_upload_max_file_unit`, which supplies the 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1144` | `100` (int) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1151` | `100` (int) |
 | Core | `fluent-community/app/Services/UploadHelper.php:47` | `$options['max_size']` (array) |
 | Core | `fluent-community/Modules/Mcp/Support/PostImages.php:343` | `100` (int) |
 
@@ -455,7 +455,7 @@ The default is `MB`. Core compares the value with `MB` and `GB` without regard t
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1143` | `'MB'` (string) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1150` | `'MB'` (string) |
 | Core | `fluent-community/app/Services/UploadHelper.php:46` | `$options['size_unit']` (array) |
 | Core | `fluent-community/Modules/Mcp/Support/PostImages.php:342` | `'MB'` (string) |
 
@@ -496,7 +496,7 @@ The suffix is the `context` sent with the upload request. The portal uses values
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1004` | `$maxWidth` (mixed)<br>`$file` (mixed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1011` | `$maxWidth` (mixed)<br>`$file` (mixed) |
 | Core | `fluent-community/app/Services/UploadHelper.php:114` | `$maxWidth` (mixed)<br>`$file` (mixed) |
 
 ### Example
@@ -536,7 +536,7 @@ The two call sites start from different defaults. At the media upload endpoint, 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1000` | `$willResize` (mixed)<br>`$file` (mixed) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1007` | `$willResize` (mixed)<br>`$file` (mixed) |
 | Core | `fluent-community/app/Services/UploadHelper.php:110` | `$willResize` (mixed)<br>`$file` (mixed) |
 
 ### Example
@@ -977,7 +977,7 @@ Three call sites apply it, and their defaults differ. `FeedsController::handleMe
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1115` | `array (6 items)` (array) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1122` | `array (6 items)` (array) |
 | Core | `fluent-community/app/Services/UploadHelper.php:35` | `array (7 items)` (array) |
 | Core | `fluent-community/Modules/Mcp/Support/PostImages.php:215` | `self::IMAGE_TYPES` (mixed) |
 

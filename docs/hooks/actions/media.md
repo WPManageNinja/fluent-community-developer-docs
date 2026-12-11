@@ -12,8 +12,8 @@ description: "Media action hooks for FluentCommunity."
 | Hook | Edition | Call Sites | First Source |
 | --- | --- | --- | --- |
 | [`fluent_community/check_rate_limit/giphy`](#fluent-community-check-rate-limit-giphy) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Giphy/Http/Controllers/GiphyController.php:48` |
-| [`fluent_community/check_rate_limit/media_upload`](#fluent-community-check-rate-limit-media-upload) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:1108` |
-| [`fluent_community/check_rate_limit/oembed`](#fluent-community-check-rate-limit-oembed) | Core | 3 | `fluent-community/app/Http/Controllers/FeedsController.php:1613` |
+| [`fluent_community/check_rate_limit/media_upload`](#fluent-community-check-rate-limit-media-upload) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:1115` |
+| [`fluent_community/check_rate_limit/oembed`](#fluent-community-check-rate-limit-oembed) | Core | 3 | `fluent-community/app/Http/Controllers/FeedsController.php:1637` |
 | [`fluent_community/cloud_storage_upload_failed`](#fluent-community-cloud-storage-upload-failed) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/CloudStorage/CloudStorageModule.php:100` |
 | [`fluent_community/delete_remote_media_{this}`](#fluent-community-delete-remote-media-this) | Core | 1 | `fluent-community/app/Models/Media.php:154` |
 | [`fluent_community/document/local_file_access`](#fluent-community-document-local-file-access) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/DocumentLibrary/DocumentModule.php:331` |
@@ -79,7 +79,7 @@ Core attaches `RateLimitHandler::maybeLimitMediaUpload()`. It counts the member'
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1108` | `$user` (User) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1115` | `$user` (User) |
 | Core | `fluent-community/Modules/Mcp/Support/PostImages.php:188` | `Helper::getCurrentUser()` (mixed) |
 
 ### Example
@@ -106,8 +106,8 @@ add_action('fluent_community/check_rate_limit/media_upload', function ($user) {
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1613` | `$currentUser` (User) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:1158` | `$user` (User) |
+| Core | `fluent-community/app/Http/Controllers/FeedsController.php:1637` | `$currentUser` (User) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:1161` | `$user` (User) |
 | Core | `fluent-community/Modules/FeaturesHandler.php:104` | `$user` (User) |
 
 ### Example
@@ -341,7 +341,7 @@ It is an action, and core's `CleanupHandler` does the work: it finds the media r
 | --- | --- | --- |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Quiz/QuizHelper.php:187` | `$dropped` (mixed)<br>`[ 'sub_object_id' => $lessonId, ]` (array) |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Quiz/QuizHelper.php:292` | `$deleteMediaUrls` (mixed)<br>`[ 'sub_object_id' => $lessonId, ]` (array) |
-| Core | `fluent-community/app/Http/Controllers/ProfileController.php:250` | `$deletedMedias` (mixed)<br>`array (2 keys: user_id, object_sources)` (array) |
+| Core | `fluent-community/app/Http/Controllers/ProfileController.php:258` | `$deletedMedias` (mixed)<br>`array (2 keys: user_id, object_sources)` (array) |
 | Core | `fluent-community/app/Models/BaseSpace.php:395` | `$deletePhotos` (mixed)<br>`[ 'sub_object_id' => $this->id, ]` (array) |
 | Core | `fluent-community/app/Models/SpaceGroup.php:131` | `$deletePhotos` (mixed)<br>`[ 'sub_object_id' => $this->id, ]` (array) |
 | Core | `fluent-community/app/Services/Helper.php:918` | `[ $url ]` (array)<br>`[ 'sub_object_id' => $subObjectId, ]` (array) |

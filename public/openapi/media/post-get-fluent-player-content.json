@@ -60,6 +60,9 @@
                   "share_url": {
                     "type": "string"
                   },
+                  "player_media_id": {
+                    "type": "string"
+                  },
                   "url": {
                     "type": "string"
                   },
@@ -80,6 +83,7 @@
               "example": {
                 "player_instance_key": "",
                 "share_url": "",
+                "player_media_id": "",
                 "url": "",
                 "title": "",
                 "image": "",

@@ -11,13 +11,13 @@ description: "Permissions filter hooks for FluentCommunity."
 
 | Hook | Edition | Call Sites | First Source |
 | --- | --- | --- | --- |
-| [`fluent_community/bulk_members/can_create_wp_users`](#fluent-community-bulk-members-can-create-wp-users) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/BulkMemberHelper.php:473` |
+| [`fluent_community/bulk_members/can_create_wp_users`](#fluent-community-bulk-members-can-create-wp-users) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/BulkMemberHelper.php:488` |
 | [`fluent_community/can_access_portal`](#fluent-community-can-access-portal) | Core | 8 | `fluent-community/app/Services/Helper.php:1020` |
 | [`fluent_community/can_view_comments_{feed}`](#fluent-community-can-view-comments-feed) | Core | 1 | `fluent-community/app/Services/FeedsHelper.php:150` |
 | [`fluent_community/can_view_leaderboard_members`](#fluent-community-can-view-leaderboard-members) | Core | 3 | `fluent-community/app/Functions/Utility.php:410` |
 | [`fluent_community/can_view_members_page`](#fluent-community-can-view-members-page) | Core | 3 | `fluent-community/app/Functions/Utility.php:395` |
 | [`fluent_community/can_view_user_profile`](#fluent-community-can-view-user-profile) | Core | 3 | `fluent-community/app/Functions/Utility.php:425` |
-| [`fluent_community/space_page/can_view_page`](#fluent-community-space-page-can-view-page) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SpacePages/Services/SpacePageHelper.php:49` |
+| [`fluent_community/space_page/can_view_page`](#fluent-community-space-page-can-view-page) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SpacePages/Services/SpacePageHelper.php:57` |
 | [`fluent_community/super_admin_capability`](#fluent-community-super-admin-capability) | Core | 1 | `fluent-community/app/Services/Helper.php:266` |
 | [`fluent_community/user/permissions`](#fluent-community-user-permissions) | Core | 2 | `fluent-community/app/Models/User.php:525` |
 | [`fluent_community/user/space/permissions`](#fluent-community-user-space-permissions) | Core | 1 | `fluent-community/app/Models/User.php:666` |
@@ -29,12 +29,17 @@ description: "Permissions filter hooks for FluentCommunity."
 - **Type:** filter
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Call sites:** 1
+- **When it fires:** Decides whether the caller may create WordPress accounts for the members it imports or the certificates it issues.
+
+The default is `current_user_can('create_users')`. The filter does not run at all unless the caller can also `list_users`, because a created row next to a failed row would show which addresses already have an account. Two paths ask this: bulk member import, and the "create an account" option of a manual certificate. A community manager or course manager role grants neither capability, so both paths refuse by default for those roles. Linking an existing account by email never asks.
+
+**Return:** `true` to let the caller create accounts, `false` to refuse.
 
 ### Call Sites
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/BulkMemberHelper.php:473` | `current_user_can('create_users')` (array) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Services/BulkMemberHelper.php:488` | `current_user_can('create_users')` (array) |
 
 ### Example
 
@@ -267,7 +272,7 @@ add_filter('fluent_community/can_view_user_profile', function ($canView, $pageSt
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SpacePages/Services/SpacePageHelper.php:49` | `$canView` (mixed)<br>`$page` (mixed)<br>`$space` (Space)<br>`$user` (User) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SpacePages/Services/SpacePageHelper.php:57` | `$canView` (mixed)<br>`$page` (mixed)<br>`$space` (Space)<br>`$user` (User) |
 
 ### Example
 

@@ -5,7 +5,7 @@ description: "Miscellaneous filter hooks for FluentCommunity."
 
 # Miscellaneous Filters
 
-25 unique filter hooks currently map to this category, across 29 call sites.
+25 unique filter hooks currently map to this category, across 30 call sites.
 
 ## Hook Inventory
 
@@ -21,7 +21,7 @@ description: "Miscellaneous filter hooks for FluentCommunity."
 | [`fluent_community/getting_started_steps`](#fluent-community-getting-started-steps) | Core | 1 | `fluent-community/app/Services/GettingStartedService.php:107` |
 | [`fluent_community/license_grace_period_days`](#fluent-community-license-grace-period-days) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/LicenseController.php:113` |
 | [`fluent_community/lock_timeout`](#fluent-community-lock-timeout) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/NamedLock.php:33` |
-| [`fluent_community/max_execution_time`](#fluent-community-max-execution-time) | Core | 1 | `fluent-community/app/Functions/Utility.php:823` |
+| [`fluent_community/max_execution_time`](#fluent-community-max-execution-time) | Core | 1 | `fluent-community/app/Functions/Utility.php:840` |
 | [`fluent_community/max_per_page`](#fluent-community-max-per-page) | Core | 1 | `fluent-community/app/Services/Helper.php:311` |
 | [`fluent_community/mcp/single_result_copy`](#fluent-community-mcp-single-result-copy) | Core | 1 | `fluent-community/Modules/Mcp/McpModule.php:172` |
 | [`fluent_community/mcp/tools`](#fluent-community-mcp-tools) | Core | 1 | `fluent-community/Modules/Mcp/AbilitiesRegistrar.php:393` |
@@ -29,7 +29,7 @@ description: "Miscellaneous filter hooks for FluentCommunity."
 | [`fluent_community/module_scripts`](#fluent-community-module-scripts) | Core | 1 | `fluent-community/app/Vite.php:200` |
 | [`fluent_community/powered_by_text`](#fluent-community-powered-by-text) | Core | 1 | `fluent-community/app/Functions/Utility.php:522` |
 | [`fluent_community/powered_by_url`](#fluent-community-powered-by-url) | Core | 1 | `fluent-community/app/Functions/Utility.php:549` |
-| [`fluent_community/remote_preview_pre_parse`](#fluent-community-remote-preview-pre-parse) | Core | 3 | `fluent-community/app/Services/RemoteUrlParser.php:32` |
+| [`fluent_community/remote_preview_pre_parse`](#fluent-community-remote-preview-pre-parse) | Core | 4 | `fluent-community/app/Services/RemoteUrlParser.php:32` |
 | [`fluent_community/search/api_response`](#fluent-community-search-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/SearchController.php:33` |
 | [`fluent_community/search/providers`](#fluent-community-search-providers) | Core | 1 | `fluent-community/app/Services/Search/SearchService.php:25` |
 | [`fluent_community/seo/pre_render`](#fluent-community-seo-pre-render) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SeoSiteMap/AbstractPortalPreRenderer.php:74` |
@@ -396,7 +396,7 @@ The default comes from PHP's `max_execution_time`. An unlimited value (`0`) beco
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Functions/Utility.php:823` | `$maxRunTime` (mixed) |
+| Core | `fluent-community/app/Functions/Utility.php:840` | `$maxRunTime` (mixed) |
 
 ### Example
 
@@ -673,7 +673,7 @@ add_filter('fluent_community/powered_by_url', function ($url, $params) {
 
 - **Type:** filter
 - **Edition:** Core
-- **Call sites:** 3
+- **Call sites:** 4
 - **When it fires:** Short-circuits a link preview lookup before any request leaves the site.
 
 Return null to let the lookup go ahead. Every caller compares the result strictly against null. So any other value counts as handled, including false, an empty string or an empty array. What a non-null value means depends on the caller. The main parser returns your value to its caller as the preview. The iframe-thumbnail path reads only an `image` key from it. The block editor's preview proxy treats any non-null value as a refusal and answers 404. So a preview array also makes that proxy answer 404.
@@ -694,6 +694,7 @@ Return null to let the lookup go ahead. Every caller compares the result strictl
 | Core | `fluent-community/app/Services/RemoteUrlParser.php:32` | `null` (mixed)<br>`$url` (mixed) |
 | Core | `fluent-community/app/Services/RemoteUrlParser.php:87` | `null` (mixed)<br>`$src` (mixed) |
 | Core | `fluent-community/Modules/FeaturesHandler.php:115` | `null` (mixed)<br>`$params['url']` (array) |
+| Core | `fluent-community/Modules/Integrations/FluentPlayer/Bootstrap.php:462` | `null` (mixed)<br>`$media['url']` (array) |
 
 ### Example
 

@@ -15,7 +15,7 @@ One note per member, up to 2000 characters, stamped with who saved it and when. 
 - **Path:** `/members/{user_id}/moderation-note`
 - **Edition:** Core
 - **Controller:** `MembersController@saveModerationNote`
-- **Route source:** `fluent-community/app/Http/Routes/api.php:150`
+- **Route source:** `fluent-community/app/Http/Routes/api.php:156`
 - **Controller source:** `fluent-community/app/Http/Controllers/MembersController.php`
 
 - Sending an empty note clears it, and still rewrites the stamp.

@@ -15,7 +15,7 @@ Blocks a member and permanently deletes the kinds of content named in the reques
 - **Path:** `/members/{user_id}/purge-content`
 - **Edition:** Core
 - **Controller:** `MembersController@purgeContent`
-- **Route source:** `fluent-community/app/Http/Routes/api.php:149`
+- **Route source:** `fluent-community/app/Http/Routes/api.php:155`
 - **Controller source:** `fluent-community/app/Http/Controllers/MembersController.php`
 
 - This always blocks the member. There is no delete-without-blocking mode, and blocking happens even if every delete is deferred or fails.

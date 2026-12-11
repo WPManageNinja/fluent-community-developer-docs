@@ -27,7 +27,7 @@
       "post": {
         "operationId": "postUnpublishReview",
         "summary": "POST Post Unpublish Review",
-        "description": "Hides one published review and records a moderator report for it.\n\nController: `FluentCommunityPro\\App\\Modules\\CourseReview\\Http\\Controllers\\CourseReviewAdminController@unpublishReview`\nRoute source: `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:29`",
+        "description": "Hides one published review and records a moderator report for it.\n\nController: `FluentCommunityPro\\App\\Modules\\CourseReview\\Http\\Controllers\\CourseReviewAdminController@unpublishReview`\nRoute source: `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:30`",
         "tags": [
           "Course Reviews"
         ],

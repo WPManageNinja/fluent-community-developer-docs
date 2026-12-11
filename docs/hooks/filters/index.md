@@ -9,22 +9,22 @@ This page is generated from `apply_filters()`, `apply_filters_ref_array()` and `
 
 ## Overview
 
-- **Unique filters:** 398
-- **Filter call sites:** 454
+- **Unique filters:** 406
+- **Filter call sites:** 463
 - **Categories covered:** `feeds`, `comments`, `reactions`, `spaces`, `members`, `courses`, `notifications`, `emails`, `media`, `auth`, `permissions`, `moderation`, `integrations`, `migrations`, `rendering`, `settings`, `insights`, `certificates`, `admin`, `miscellaneous`
 
 ## Categories
 
 | Category | Hooks | Call sites |
 | --- | --- | --- |
-| [Feeds](/hooks/filters/feeds) | 40 | 47 |
+| [Feeds](/hooks/filters/feeds) | 41 | 48 |
 | [Comments](/hooks/filters/comments) | 14 | 14 |
 | [Reactions](/hooks/filters/reactions) | 5 | 6 |
 | [Spaces](/hooks/filters/spaces) | 25 | 28 |
-| [Members](/hooks/filters/members) | 40 | 47 |
+| [Members](/hooks/filters/members) | 41 | 48 |
 | [Courses](/hooks/filters/courses) | 47 | 48 |
 | [Notifications](/hooks/filters/notifications) | 7 | 7 |
-| [Emails](/hooks/filters/emails) | 31 | 33 |
+| [Emails](/hooks/filters/emails) | 37 | 39 |
 | [Media](/hooks/filters/media) | 26 | 40 |
 | [Auth](/hooks/filters/auth) | 25 | 26 |
 | [Permissions](/hooks/filters/permissions) | 10 | 24 |
@@ -36,4 +36,4 @@ This page is generated from `apply_filters()`, `apply_filters_ref_array()` and `
 | [Insights](/hooks/filters/insights) | 9 | 9 |
 | [Certificates](/hooks/filters/certificates) | 9 | 9 |
 | [Admin](/hooks/filters/admin) | 2 | 2 |
-| [Miscellaneous](/hooks/filters/miscellaneous) | 25 | 29 |
+| [Miscellaneous](/hooks/filters/miscellaneous) | 25 | 30 |

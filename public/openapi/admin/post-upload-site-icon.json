@@ -27,7 +27,7 @@
       "post": {
         "operationId": "postUploadSiteIcon",
         "summary": "POST Post Upload Site Icon",
-        "description": "Uploads the site icon — the favicon the whole WordPress site uses, not a community-only setting.\n\nController: `AdminController@uploadSiteIcon`\nRoute source: `fluent-community/app/Http/Routes/api.php:137`",
+        "description": "Uploads the site icon — the favicon the whole WordPress site uses, not a community-only setting.\n\nController: `AdminController@uploadSiteIcon`\nRoute source: `fluent-community/app/Http/Routes/api.php:143`",
         "tags": [
           "Admin"
         ],

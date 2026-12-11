@@ -575,6 +575,280 @@
         "response": {
           "message": "Slug has been changed successfully"
         }
+      },
+      "get-email-templates": {
+        "method": "GET",
+        "path": "/admin/email-templates",
+        "status": 200,
+        "source": "fluent-community/app/Http/Controllers/AdminController.php:265",
+        "response": {
+          "emails": [
+            {
+              "key": "weekly_digest",
+              "title": "Weekly digest",
+              "group": "activity",
+              "roles": {},
+              "previewable": true,
+              "editable": true,
+              "customized": true,
+              "needs_attention": false
+            },
+            {
+              "key": "comment",
+              "title": "New comment or reply",
+              "group": "activity",
+              "roles": {
+                "post_author": "On their post",
+                "parent_author": "Reply to them",
+                "mentioned": "Mention",
+                "thread": "In a thread"
+              },
+              "previewable": true,
+              "editable": true,
+              "customized": false,
+              "needs_attention": false
+            },
+            {
+              "key": "signup_verification",
+              "title": "Sign-up verification code",
+              "group": "account",
+              "roles": {},
+              "previewable": true,
+              "editable": true,
+              "customized": false,
+              "needs_attention": false
+            }
+          ],
+          "groups": {
+            "activity": "Community activity",
+            "courses": "Courses",
+            "account": "Membership and account",
+            "other": "Other"
+          }
+        }
+      },
+      "get-preview-email-template": {
+        "method": "GET",
+        "path": "/admin/email-templates/comment/preview?role=post_author",
+        "status": 200,
+        "source": "fluent-community/app/Http/Controllers/AdminController.php:303",
+        "response": {
+          "subject": "Maria Chen commented on your post: Welcome to the course",
+          "preheader": "The audio of lesson 4 is much clearer now, thanks.",
+          "html": "<!doctype html><html><body style=\"background:#f4f5f7;\"><table role=\"presentation\" width=\"100%\"><tr><td align=\"center\"><h1 style=\"font-size:20px;\">Maria Chen commented on your post</h1><p>The audio of lesson 4 is much clearer now, thanks.</p><a href=\"https://yourwebsite.com/portal/feeds/94\" style=\"background:#2271b1;color:#fff;padding:12px 20px;\">Reply to Maria</a></td></tr></table></body></html>",
+          "notice": ""
+        }
+      },
+      "post-preview-email-template": {
+        "method": "POST",
+        "path": "/admin/email-templates/comment/preview",
+        "status": 200,
+        "source": "fluent-community/app/Http/Controllers/AdminController.php:303",
+        "body": {
+          "role": "post_author",
+          "design": {
+            "logo": "https://yourwebsite.com/wp-content/uploads/fluent-community/email-logo.png",
+            "email_footer": "<p>You get this email because you are a member of Our Community.</p>",
+            "disable_powered_by": "yes",
+            "email_button_color": "#2271b1",
+            "email_corners": "rounded",
+            "email_background": "yes",
+            "email_background_color": "#f4f5f7"
+          }
+        },
+        "response": {
+          "subject": "Maria Chen commented on your post: Welcome to the course",
+          "preheader": "The audio of lesson 4 is much clearer now, thanks.",
+          "html": "<!doctype html><html><body style=\"background:#f4f5f7;\"><table role=\"presentation\" width=\"100%\"><tr><td align=\"center\"><h1 style=\"font-size:20px;\">Maria Chen commented on your post</h1><p>The audio of lesson 4 is much clearer now, thanks.</p><a href=\"https://yourwebsite.com/portal/feeds/94\" style=\"background:#2271b1;color:#fff;padding:12px 20px;\">Reply to Maria</a></td></tr></table></body></html>",
+          "notice": ""
+        }
+      },
+      "post-send-test-email-template": {
+        "method": "POST",
+        "path": "/admin/email-templates/comment/test",
+        "status": 200,
+        "source": "fluent-community/app/Http/Controllers/AdminController.php:349",
+        "body": {
+          "role": "post_author"
+        },
+        "response": {
+          "message": "A test email was sent to admin@yourwebsite.com."
+        }
+      },
+      "get-customizer-template": {
+        "method": "GET",
+        "path": "/admin/email-customizer/comment",
+        "status": 200,
+        "source": "fluent-community-pro/app/Modules/EmailCustomizer/Http/Controllers/EmailCustomizerController.php:19",
+        "response": {
+          "email": {
+            "key": "comment",
+            "title": "New comment or reply",
+            "lock": "standard",
+            "parts": {
+              "headline": "Headline",
+              "context": "Post or parent comment",
+              "comment": "The comment",
+              "actions": "Buttons",
+              "activity": "Unread notifications and messages"
+            },
+            "optional": [
+              "context",
+              "activity"
+            ],
+            "text_slots": {
+              "subject": {
+                "label": "Subject",
+                "part": "email",
+                "max": 150
+              },
+              "preheader": {
+                "label": "Inbox preview text",
+                "part": "email",
+                "max": 150
+              },
+              "headline": {
+                "label": "Headline",
+                "part": "headline",
+                "max": 120
+              },
+              "reply_button": {
+                "label": "Reply button",
+                "part": "actions",
+                "max": 40
+              }
+            },
+            "default_texts": {
+              "subject": {
+                "post_author": "{{author.name}} commented on your post: {{post.title}}",
+                "parent_author": "{{author.name}} replied to your comment: {{post.title}}",
+                "mentioned": "{{author.name}} mentioned you in a comment: {{post.title}}",
+                "thread": "{{author.name}} replied in a conversation you joined: {{post.title}}"
+              },
+              "preheader": {
+                "*": "{{comment.excerpt}}"
+              },
+              "headline": {
+                "post_author": "{{author.name}} commented on your post",
+                "parent_author": "{{author.name}} replied to your comment",
+                "mentioned": "{{author.name}} mentioned you in a comment",
+                "thread": "{{author.name}} replied in a conversation you joined"
+              },
+              "reply_button": {
+                "*": "Reply to {{author.first_name}}"
+              }
+            },
+            "tags": {
+              "reader.first_name": "Reader first name",
+              "reader.name": "Reader name",
+              "community.name": "Community name",
+              "author.name": "Author name",
+              "author.first_name": "Author first name",
+              "post.title": "Post title",
+              "space.name": "Space name",
+              "comment.excerpt": "Comment excerpt"
+            },
+            "roles": {
+              "post_author": "On their post",
+              "parent_author": "Reply to them",
+              "mentioned": "Mention",
+              "thread": "In a thread"
+            }
+          },
+          "template": {
+            "content": "<!-- wp:fcom-email/part {\"part\":\"headline\",\"lock\":{\"move\":true,\"remove\":true}} /-->\n\n<!-- wp:paragraph -->\n<p>Someone replied to you in the community.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:fcom-email/part {\"part\":\"comment\",\"lock\":{\"move\":true,\"remove\":true}} /-->\n\n<!-- wp:fcom-email/part {\"part\":\"actions\",\"lock\":{\"move\":true,\"remove\":true}} /-->",
+            "texts": {
+              "subject": {
+                "post_author": "{{author.name}} replied on your post in {{space.name}}"
+              }
+            }
+          },
+          "customized": true,
+          "editor_url": "https://yourwebsite.com/wp-admin/edit.php?fluent_community_block_editor=1&context=email_template&email_key=comment"
+        }
+      },
+      "save-customizer-template": {
+        "method": "POST",
+        "path": "/admin/email-customizer/comment",
+        "status": 200,
+        "source": "fluent-community-pro/app/Modules/EmailCustomizer/Http/Controllers/EmailCustomizerController.php:38",
+        "body": {
+          "content": "<!-- wp:fcom-email/part {\"part\":\"headline\",\"lock\":{\"move\":true,\"remove\":true}} /-->\n\n<!-- wp:paragraph -->\n<p>Someone replied to you in the community.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:fcom-email/part {\"part\":\"comment\",\"lock\":{\"move\":true,\"remove\":true}} /-->\n\n<!-- wp:fcom-email/part {\"part\":\"actions\",\"lock\":{\"move\":true,\"remove\":true}} /-->",
+          "texts": {
+            "subject": {
+              "post_author": "{{author.name}} replied on your post in {{space.name}}"
+            }
+          }
+        },
+        "response": {
+          "message": "The email has been saved.",
+          "template": {
+            "content": "<!-- wp:fcom-email/part {\"part\":\"headline\",\"lock\":{\"move\":true,\"remove\":true}} /-->\n\n<!-- wp:paragraph -->\n<p>Someone replied to you in the community.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:fcom-email/part {\"part\":\"comment\",\"lock\":{\"move\":true,\"remove\":true}} /-->\n\n<!-- wp:fcom-email/part {\"part\":\"actions\",\"lock\":{\"move\":true,\"remove\":true}} /-->",
+            "texts": {
+              "subject": {
+                "post_author": "{{author.name}} replied on your post in {{space.name}}"
+              }
+            }
+          }
+        }
+      },
+      "reset-customizer-template": {
+        "method": "POST",
+        "path": "/admin/email-customizer/comment/default",
+        "status": 200,
+        "source": "fluent-community-pro/app/Modules/EmailCustomizer/Http/Controllers/EmailCustomizerController.php:64",
+        "response": {
+          "message": "The email is back to its default.",
+          "template": {
+            "content": "<!-- wp:fcom-email/part {\"part\":\"headline\",\"lock\":{\"move\":true,\"remove\":true}} /-->\n\n<!-- wp:fcom-email/part {\"part\":\"context\",\"lock\":{\"move\":true,\"remove\":true}} /-->\n\n<!-- wp:fcom-email/part {\"part\":\"comment\",\"lock\":{\"move\":true,\"remove\":true}} /-->\n\n<!-- wp:fcom-email/part {\"part\":\"actions\",\"lock\":{\"move\":true,\"remove\":true}} /-->\n\n<!-- wp:fcom-email/part {\"part\":\"activity\",\"lock\":{\"move\":true,\"remove\":true}} /-->",
+            "texts": {}
+          }
+        }
+      },
+      "preview-customizer-template": {
+        "method": "POST",
+        "path": "/admin/email-customizer/comment/preview",
+        "status": 200,
+        "source": "fluent-community-pro/app/Modules/EmailCustomizer/Http/Controllers/EmailCustomizerController.php:82",
+        "body": {
+          "role": "post_author",
+          "content": "<!-- wp:fcom-email/part {\"part\":\"headline\",\"lock\":{\"move\":true,\"remove\":true}} /-->\n\n<!-- wp:paragraph -->\n<p>Someone replied to you in the community.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:fcom-email/part {\"part\":\"comment\",\"lock\":{\"move\":true,\"remove\":true}} /-->\n\n<!-- wp:fcom-email/part {\"part\":\"actions\",\"lock\":{\"move\":true,\"remove\":true}} /-->",
+          "texts": {
+            "subject": {
+              "post_author": "{{author.name}} replied on your post in {{space.name}}"
+            }
+          }
+        },
+        "response": {
+          "subject": "Maria Chen replied on your post in Course Q&A",
+          "preheader": "The audio of lesson 4 is much clearer now, thanks.",
+          "html": "<!doctype html><html><body style=\"background:#f4f5f7;\"><table role=\"presentation\" width=\"100%\"><tr><td align=\"center\"><h1 style=\"font-size:20px;\">Maria Chen commented on your post</h1><p>The audio of lesson 4 is much clearer now, thanks.</p><a href=\"https://yourwebsite.com/portal/feeds/94\" style=\"background:#2271b1;color:#fff;padding:12px 20px;\">Reply to Maria</a></td></tr></table></body></html>",
+          "parts": {
+            "headline": "<h1 style=\"font-size:20px;\">Maria Chen commented on your post</h1>",
+            "comment": "<p>The audio of lesson 4 is much clearer now, thanks.</p>",
+            "actions": "<a href=\"https://yourwebsite.com/portal/feeds/94\">Reply to Maria</a>"
+          },
+          "errors": [],
+          "notice": ""
+        }
+      },
+      "send-test-customizer-template": {
+        "method": "POST",
+        "path": "/admin/email-customizer/comment/test",
+        "status": 200,
+        "source": "fluent-community-pro/app/Modules/EmailCustomizer/Http/Controllers/EmailCustomizerController.php:91",
+        "body": {
+          "role": "post_author",
+          "content": "<!-- wp:fcom-email/part {\"part\":\"headline\",\"lock\":{\"move\":true,\"remove\":true}} /-->\n\n<!-- wp:paragraph -->\n<p>Someone replied to you in the community.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:fcom-email/part {\"part\":\"comment\",\"lock\":{\"move\":true,\"remove\":true}} /-->\n\n<!-- wp:fcom-email/part {\"part\":\"actions\",\"lock\":{\"move\":true,\"remove\":true}} /-->",
+          "texts": {
+            "subject": {
+              "post_author": "{{author.name}} replied on your post in {{space.name}}"
+            }
+          }
+        },
+        "response": {
+          "message": "A test email was sent to admin@yourwebsite.com."
+        }
       }
     },
     "settings": {
@@ -802,6 +1076,16 @@
             "created_at": "2026-11-16 14:03:02"
           },
           "message": "The review is hidden and no longer counts toward the course rating."
+        }
+      },
+      "toggle-review-helpful": {
+        "method": "POST",
+        "path": "/courses/41/reviews/94/helpful",
+        "status": 200,
+        "source": "fluent-community-pro/app/Modules/CourseReview/Http/Controllers/CourseReviewController.php:58",
+        "response": {
+          "helpful": true,
+          "count": 12
         }
       }
     }

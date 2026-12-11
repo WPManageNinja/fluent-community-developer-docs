@@ -27,7 +27,7 @@
       "get": {
         "operationId": "getReviewSettings",
         "summary": "GET Get Review Settings",
-        "description": "Returns the site-wide review defaults applied to new courses, with the field definitions the settings form draws.\n\nController: `FluentCommunityPro\\App\\Modules\\CourseReview\\Http\\Controllers\\CourseReviewAdminController@getSettings`\nRoute source: `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:23`",
+        "description": "Returns the site-wide review defaults applied to new courses, with the field definitions the settings form draws.\n\nController: `FluentCommunityPro\\App\\Modules\\CourseReview\\Http\\Controllers\\CourseReviewAdminController@getSettings`\nRoute source: `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:24`",
         "tags": [
           "Course Reviews"
         ],

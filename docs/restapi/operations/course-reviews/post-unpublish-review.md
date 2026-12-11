@@ -15,7 +15,7 @@ Moderators only. The checks, the report and the hide share one course lock, so n
 - **Path:** `/admin/course-reviews/{review_id}/unpublish`
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Controller:** `FluentCommunityPro\App\Modules\CourseReview\Http\Controllers\CourseReviewAdminController@unpublishReview`
-- **Route source:** `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:29`
+- **Route source:** `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:30`
 
 - The review is hidden from the course, and the course rating is recalculated without it.
 - The report is created with the `pending` status under the moderator's own user id.

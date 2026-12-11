@@ -53,6 +53,7 @@ does not mean it is running.
 | `CloudStorage` | Uploads pushed to S3-compatible storage, with signed URLs for private files. |
 | `CourseReview` | Student reviews and ratings on courses, with moderation and the aggregate shown on course cards. |
 | `DocumentLibrary` | Document posts and their downloads, including signed links for stored files. |
+| `EmailCustomizer` | The block editor for the built-in emails: the admin writes around locked parts, and each email keeps its own template. |
 | `Emoji` | The emoji picker and its assets in the portal composer. |
 | `Followers` | Member following, and the feeds and counts that follow from it. |
 | `Giphy` | GIF search in the composer, rate limited per member. |

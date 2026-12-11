@@ -15,7 +15,7 @@ A multipart upload under the field name `file`, stored as a media library attach
 - **Path:** `/admin/site-icon`
 - **Edition:** Core
 - **Controller:** `AdminController@uploadSiteIcon`
-- **Route source:** `fluent-community/app/Http/Routes/api.php:137`
+- **Route source:** `fluent-community/app/Http/Routes/api.php:143`
 - **Controller source:** `fluent-community/app/Http/Controllers/AdminController.php`
 
 - Super administrators only. Community administrators can reach the other settings endpoints but not this one.

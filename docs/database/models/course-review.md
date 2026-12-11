@@ -34,7 +34,7 @@ A student's review of a course. Shares `fcom_posts` under `type = course_review`
 | `meta` | `LONGTEXT` | Yes | `—` | Serialized meta payload used by FluentCommunity. |
 | `is_sticky` | `TINYINT(1)` | Yes | `0` | Boolean-like flag used for pinned or sticky records. |
 | `comments_count` | `INT(11)` | Yes | `0` | Cached number of comments attached to the record. |
-| `reactions_count` | `INT(11)` | Yes | `0` | Cached number of reactions attached to the record. |
+| `reactions_count` | `INT(11), cast: integer` | Yes | `0` | Cached number of reactions attached to the record. |
 | `priority` | `INT(11), cast: integer` | Yes | `0` | Numeric priority used for pinned or featured ordering. |
 | `expired_at` | `DATETIME` | Yes | `—` | Expired At stored for this record. |
 | `scheduled_at` | `DATETIME` | Yes | `—` | Scheduled At stored for this record. |

@@ -15,7 +15,7 @@ Community administrators only — a course creator who can moderate reviews cann
 - **Path:** `/admin/course-reviews/settings`
 - **Edition:** <span class="pro-badge">PRO</span>
 - **Controller:** `FluentCommunityPro\App\Modules\CourseReview\Http\Controllers\CourseReviewAdminController@getSettings`
-- **Route source:** `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:23`
+- **Route source:** `fluent-community-pro/app/Modules/CourseReview/Http/course_review_api.php:24`
 
 - `fields` is there to render the form and is not a schema contract; `settings` only ever carries the four known keys.
 

@@ -5,7 +5,7 @@ description: "Members filter hooks for FluentCommunity."
 
 # Members Filters
 
-40 unique filter hooks currently map to this category, across 47 call sites.
+41 unique filter hooks currently map to this category, across 48 call sites.
 
 ## Hook Inventory
 
@@ -18,37 +18,38 @@ description: "Members filter hooks for FluentCommunity."
 | [`fluent_community/activity/before_contents`](#fluent-community-activity-before-contents) | Core | 1 | `fluent-community/app/Http/Controllers/ActivityController.php:128` |
 | [`fluent_community/activity/before_contents_space`](#fluent-community-activity-before-contents-space) | Core | 1 | `fluent-community/app/Http/Controllers/ActivityController.php:122` |
 | [`fluent_community/activity/before_contents_user`](#fluent-community-activity-before-contents-user) | Core | 1 | `fluent-community/app/Http/Controllers/ActivityController.php:125` |
-| [`fluent_community/bulk_members/{filterTag}`](#fluent-community-bulk-members-filterTag) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:164` |
-| [`fluent_community/bulk_members/add_members_response`](#fluent-community-bulk-members-add-members-response) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:72` |
-| [`fluent_community/bulk_members/add_students_response`](#fluent-community-bulk-members-add-students-response) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:30` |
-| [`fluent_community/bulk_members/crm_tag_members_resolve_response`](#fluent-community-bulk-members-crm-tag-members-resolve-response) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:164` |
-| [`fluent_community/bulk_members/crm_tag_students_resolve_response`](#fluent-community-bulk-members-crm-tag-students-resolve-response) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:164` |
-| [`fluent_community/bulk_members/import_members_response`](#fluent-community-bulk-members-import-members-response) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:116` |
-| [`fluent_community/bulk_members/import_students_response`](#fluent-community-bulk-members-import-students-response) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:102` |
-| [`fluent_community/created_user_role`](#fluent-community-created-user-role) | Core | 1 | `fluent-community/app/Services/ProfileHelper.php:345` |
+| [`fluent_community/bulk_members/{filterTag}`](#fluent-community-bulk-members-filterTag) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:170` |
+| [`fluent_community/bulk_members/add_members_response`](#fluent-community-bulk-members-add-members-response) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:73` |
+| [`fluent_community/bulk_members/add_students_response`](#fluent-community-bulk-members-add-students-response) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:31` |
+| [`fluent_community/bulk_members/crm_tag_members_resolve_response`](#fluent-community-bulk-members-crm-tag-members-resolve-response) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:170` |
+| [`fluent_community/bulk_members/crm_tag_students_resolve_response`](#fluent-community-bulk-members-crm-tag-students-resolve-response) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:170` |
+| [`fluent_community/bulk_members/import_members_response`](#fluent-community-bulk-members-import-members-response) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:117` |
+| [`fluent_community/bulk_members/import_students_response`](#fluent-community-bulk-members-import-students-response) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:103` |
+| [`fluent_community/created_user_role`](#fluent-community-created-user-role) | Core | 1 | `fluent-community/app/Services/ProfileHelper.php:360` |
 | [`fluent_community/custom_profile_field_types`](#fluent-community-custom-profile-field-types) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/ProfileFieldsService.php:61` |
 | [`fluent_community/default_avatar`](#fluent-community-default-avatar) | Core | 4 | `fluent-community/app/Models/User.php:114` |
 | [`fluent_community/default_members_per_page`](#fluent-community-default-members-per-page) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:543` |
 | [`fluent_community/default_profile_tab_route`](#fluent-community-default-profile-tab-route) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:791` |
 | [`fluent_community/leaderboard_api_response`](#fluent-community-leaderboard-api-response) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/LeaderBoard/Http/Controllers/LeaderBoardController.php:109` |
-| [`fluent_community/max_profile_description_length`](#fluent-community-max-profile-description-length) | Core | 1 | `fluent-community/app/Http/Controllers/ProfileController.php:414` |
-| [`fluent_community/max_profile_headline_length`](#fluent-community-max-profile-headline-length) | Core | 1 | `fluent-community/app/Http/Controllers/ProfileController.php:425` |
+| [`fluent_community/max_profile_description_length`](#fluent-community-max-profile-description-length) | Core | 1 | `fluent-community/app/Http/Controllers/ProfileController.php:429` |
+| [`fluent_community/max_profile_headline_length`](#fluent-community-max-profile-headline-length) | Core | 1 | `fluent-community/app/Http/Controllers/ProfileController.php:440` |
+| [`fluent_community/member_name_error`](#fluent-community-member-name-error) | Core | 1 | `fluent-community/app/Services/ProfileHelper.php:236` |
 | [`fluent_community/members_api_response`](#fluent-community-members-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/MembersController.php:155` |
 | [`fluent_community/mention_members_api_response`](#fluent-community-mention-members-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/MembersController.php:102` |
 | [`fluent_community/menu_groups_for_user`](#fluent-community-menu-groups-for-user) | Core | 1 | `fluent-community/app/Services/Helper.php:1547` |
-| [`fluent_community/profile_all_memberships_api_response`](#fluent-community-profile-all-memberships-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/ProfileController.php:640` |
-| [`fluent_community/profile_link_providers_api_response`](#fluent-community-profile-link-providers-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/AdminController.php:683` |
-| [`fluent_community/profile_spaces_api_response`](#fluent-community-profile-spaces-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/ProfileController.php:690` |
-| [`fluent_community/profile_view_data`](#fluent-community-profile-view-data) | Core | 1 | `fluent-community/app/Http/Controllers/ProfileController.php:163` |
+| [`fluent_community/profile_all_memberships_api_response`](#fluent-community-profile-all-memberships-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/ProfileController.php:655` |
+| [`fluent_community/profile_link_providers_api_response`](#fluent-community-profile-link-providers-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/AdminController.php:835` |
+| [`fluent_community/profile_spaces_api_response`](#fluent-community-profile-spaces-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/ProfileController.php:705` |
+| [`fluent_community/profile_view_data`](#fluent-community-profile-view-data) | Core | 1 | `fluent-community/app/Http/Controllers/ProfileController.php:171` |
 | [`fluent_community/public_display_name`](#fluent-community-public-display-name) | Core | 1 | `fluent-community/app/Models/User.php:329` |
 | [`fluent_community/reserved_usernames`](#fluent-community-reserved-usernames) | Core | 1 | `fluent-community/app/Services/ProfileHelper.php:219` |
 | [`fluent_community/social_link_providers`](#fluent-community-social-link-providers) | Core | 1 | `fluent-community/app/Services/ProfileHelper.php:76` |
 | [`fluent_community/space_members_api_response`](#fluent-community-space-members-api-response) | Core | 2 | `fluent-community/app/Http/Controllers/SpaceController.php:457` |
 | [`fluent_community/space_non_members_api_response`](#fluent-community-space-non-members-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/SpaceController.php:828` |
-| [`fluent_community/space_page/manager_row`](#fluent-community-space-page-manager-row) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SpacePages/Services/SpacePageHelper.php:228` |
-| [`fluent_community/track_activity_throttle_seconds`](#fluent-community-track-activity-throttle-seconds) | Core | 1 | `fluent-community/app/Hooks/Handlers/ActivityMonitorHandler.php:117` |
+| [`fluent_community/space_page/manager_row`](#fluent-community-space-page-manager-row) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/SpacePages/Services/SpacePageHelper.php:236` |
+| [`fluent_community/track_activity_throttle_seconds`](#fluent-community-track-activity-throttle-seconds) | Core | 1 | `fluent-community/app/Hooks/Handlers/ActivityMonitorHandler.php:119` |
 | [`fluent_community/unread_badge_max_days`](#fluent-community-unread-badge-max-days) | Core | 1 | `fluent-community/app/Services/Helper.php:1598` |
-| [`fluent_community/update_profile_data`](#fluent-community-update-profile-data) | Core | 1 | `fluent-community/app/Http/Controllers/ProfileController.php:293` |
+| [`fluent_community/update_profile_data`](#fluent-community-update-profile-data) | Core | 1 | `fluent-community/app/Http/Controllers/ProfileController.php:308` |
 | [`fluent_community/xprofile_public_fields`](#fluent-community-xprofile-public-fields) | Core | 1 | `fluent-community/app/Services/ProfileHelper.php:50` |
 | [`fluent_community/xprofile/badge`](#fluent-community-xprofile-badge) | Core | 1 | `fluent-community/app/Models/XProfile.php:241` |
 
@@ -355,7 +356,7 @@ The caller passes in the suffix, so a search for a literal hook name finds nothi
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:164` | `$response` (mixed)<br>`$request->all()` (array)<br>`$contextId` (int) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:170` | `$response` (mixed)<br>`$request->all()` (array)<br>`$contextId` (int) |
 
 ### Example
 
@@ -395,8 +396,8 @@ The endpoint applies this filter on both of its branches. One branch adds an exp
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:72` | `$result` (mixed)<br>`$request->all()` (array)<br>`$spaceSlug` (mixed) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:89` | `$response` (mixed)<br>`$request->all()` (array)<br>`$spaceSlug` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:73` | `$result` (mixed)<br>`$request->all()` (array)<br>`$spaceSlug` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:90` | `$response` (mixed)<br>`$request->all()` (array)<br>`$spaceSlug` (mixed) |
 
 ### Example
 
@@ -436,8 +437,8 @@ The endpoint applies this filter on both of its branches. One branch enrolls an 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:30` | `$result` (mixed)<br>`$request->all()` (array)<br>`$courseId` (int) |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:47` | `$response` (mixed)<br>`$request->all()` (array)<br>`$courseId` (int) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:31` | `$result` (mixed)<br>`$request->all()` (array)<br>`$courseId` (int) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:48` | `$response` (mixed)<br>`$request->all()` (array)<br>`$courseId` (int) |
 
 ### Example
 
@@ -482,7 +483,7 @@ The code builds this hook name at runtime from a prefix and a suffix. A search f
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:164` | `$response` (mixed)<br>`$request->all()` (array)<br>`$contextId` (int) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:170` | `$response` (mixed)<br>`$request->all()` (array)<br>`$contextId` (int) |
 
 ### Example
 
@@ -527,7 +528,7 @@ This is the course version of the member filter. It comes from the same runtime 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:164` | `$response` (mixed)<br>`$request->all()` (array)<br>`$contextId` (int) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:170` | `$response` (mixed)<br>`$request->all()` (array)<br>`$contextId` (int) |
 
 ### Example
 
@@ -567,7 +568,7 @@ This is the import path. It can create WordPress users that do not exist yet; th
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:116` | `$result` (mixed)<br>`$request->all()` (array)<br>`$spaceSlug` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:117` | `$result` (mixed)<br>`$request->all()` (array)<br>`$spaceSlug` (mixed) |
 
 ### Example
 
@@ -607,7 +608,7 @@ This is the course version of the member import. It can create WordPress users t
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:102` | `$result` (mixed)<br>`$request->all()` (array)<br>`$courseId` (int) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/BulkMembersController.php:103` | `$result` (mixed)<br>`$request->all()` (array)<br>`$courseId` (int) |
 
 ### Example
 
@@ -646,7 +647,7 @@ The filter covers less than its name suggests. Only `ProfileHelper::createWpUser
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/ProfileHelper.php:345` | `'subscriber'` (string)<br>`$userData` (mixed) |
+| Core | `fluent-community/app/Services/ProfileHelper.php:360` | `'subscriber'` (string)<br>`$userData` (mixed) |
 
 ### Example
 
@@ -872,7 +873,7 @@ The default is 5000. The controller measures the sanitised Markdown with `mb_str
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ProfileController.php:414` | `5000` (int) |
+| Core | `fluent-community/app/Http/Controllers/ProfileController.php:429` | `5000` (int) |
 
 ### Example
 
@@ -910,7 +911,7 @@ The default is 60. The controller measures the headline with `mb_strlen()`, so t
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ProfileController.php:425` | `60` (int) |
+| Core | `fluent-community/app/Http/Controllers/ProfileController.php:440` | `60` (int) |
 
 ### Example
 
@@ -924,6 +925,38 @@ add_filter('fluent_community/max_profile_headline_length', function ($maxHeadlin
 ```
 
 **Related:** [`fluent_community/max_profile_description_length`](#fluent-community-max-profile-description-length)
+
+<a id="fluent-community-member-name-error"></a>
+
+## `fluent_community/member_name_error`
+
+- **Type:** filter
+- **Edition:** Core
+- **Call sites:** 1
+- **When it fires:** Filters why the display name of a member cannot be saved.
+
+Core refuses a name longer than 100 characters, and a name that holds a link, because names go into emails. Return an empty string to accept a name core refused, or your own message to refuse one it allowed. The message is shown to the member.
+
+**Return:** The message that explains the refusal, or an empty string when the name is allowed.
+
+### Call Sites
+
+| Edition | Source | Parameters |
+| --- | --- | --- |
+| Core | `fluent-community/app/Services/ProfileHelper.php:236` | `$error` (mixed)<br>`$name` (mixed) |
+
+### Example
+
+To change the value, add a callback with `add_filter()` and return the value:
+
+```php
+add_filter('fluent_community/member_name_error', function ($error, $name) {
+    // Change $error here, using the other arguments if needed...
+    return $error;
+}, 10, 2);
+```
+
+**Related:** [`fluent_community/reserved_usernames`](#fluent-community-reserved-usernames)
 
 <a id="fluent-community-members-api-response"></a>
 
@@ -1067,7 +1100,7 @@ The payload holds bare IDs under a `memberships` key, not space models. The port
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ProfileController.php:640` | `[ 'memberships' => $memberships, ]` (array)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/ProfileController.php:655` | `[ 'memberships' => $memberships, ]` (array)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -1106,7 +1139,7 @@ The response holds every registered provider, disabled ones too, so the screen c
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/AdminController.php:683` | `$data` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/AdminController.php:835` | `$data` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -1145,7 +1178,7 @@ Only active memberships appear. Secret spaces appear only to the profile owner a
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ProfileController.php:690` | `$data` (mixed)<br>`$request->all()` (array) |
+| Core | `fluent-community/app/Http/Controllers/ProfileController.php:705` | `$data` (mixed)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -1185,7 +1218,7 @@ This is the main extension point for profiles, and Pro uses it most. Pro adds fo
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ProfileController.php:163` | `$profile` (mixed)<br>`$xprofile` (XProfile)<br>`$isAdmin` (mixed) |
+| Core | `fluent-community/app/Http/Controllers/ProfileController.php:171` | `$profile` (mixed)<br>`$xprofile` (XProfile)<br>`$isAdmin` (mixed) |
 
 ### Example
 
@@ -1403,7 +1436,7 @@ add_filter('fluent_community/space_non_members_api_response', function ($data, $
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SpacePages/Services/SpacePageHelper.php:228` | `$row` (mixed)<br>`$page` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/SpacePages/Services/SpacePageHelper.php:236` | `$row` (mixed)<br>`$page` (mixed) |
 
 ### Example
 
@@ -1439,7 +1472,7 @@ The default is 300. The portal ticker polls every 45 to 75 seconds per session. 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/ActivityMonitorHandler.php:117` | `300` (int) |
+| Core | `fluent-community/app/Hooks/Handlers/ActivityMonitorHandler.php:119` | `300` (int) |
 
 ### Example
 
@@ -1505,7 +1538,7 @@ The filter runs early. The payload holds only `first_name`, `last_name`, `short_
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/ProfileController.php:293` | `$updateData` (mixed)<br>`$data` (mixed)<br>`$xProfile` (XProfile)<br>`$currentUser` (User) |
+| Core | `fluent-community/app/Http/Controllers/ProfileController.php:308` | `$updateData` (mixed)<br>`$data` (mixed)<br>`$xProfile` (XProfile)<br>`$currentUser` (User) |
 
 ### Example
 
