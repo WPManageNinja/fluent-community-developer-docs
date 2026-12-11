@@ -10357,5 +10357,10 @@ export const HOOK_NOTES = {
       "fluent_community/feed/scheduling_everyone_tag",
       "fluent_community/email_notify_users_everyone_tag"
     ]
+  },
+  "fluent_community/bulk_members/can_create_wp_users": {
+    "summary": "Decides whether the caller may create WordPress accounts for the members it imports or the certificates it issues.",
+    "details": "The default is `current_user_can('create_users')`. The filter does not run at all unless the caller can also `list_users`, because a created row next to a failed row would show which addresses already have an account. Two paths ask this: bulk member import, and the \"create an account\" option of a manual certificate. A community manager or course manager role grants neither capability, so both paths refuse by default for those roles. Linking an existing account by email never asks.",
+    "returns": "`true` to let the caller create accounts, `false` to refuse."
   }
 }

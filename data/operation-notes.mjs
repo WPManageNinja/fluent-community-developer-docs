@@ -1948,7 +1948,7 @@ export const OPERATION_NOTES = {
       'Options are global to the request, so one bad expiry date fails every row.',
       'Nothing deduplicates, so the same person can be issued any number of certificates.',
       'Holders without an account are first class: they get a tokenised verification link, and the notification goes to the address typed in.',
-      'Creating an account issues a real WordPress user and, with `account_email=yes`, sends the standard password email.',
+      'Creating an account issues a real WordPress user and, with `account_email=yes`, sends the standard password email. The caller must hold both `list_users` and `create_users` for this; a community or course manager role does not grant them. Without them the row fails with `cannot_create_account`, and the `fluent_community/bulk_members/can_create_wp_users` filter can widen or narrow the check. Linking an existing account by email is not affected.',
       'Course rules do not apply here — no `fluent_community/certificate/can_issue`, and no one-per-course check. `fluent_community/certificate/before_manual_issue` can still rewrite or block a row.',
       'Serial numbers share one sequence with course certificates.',
     ],
