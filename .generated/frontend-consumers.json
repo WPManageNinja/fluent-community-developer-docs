@@ -350,7 +350,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/ReportReviewModal.vue",
-    "line": 147
+    "line": 145
   },
   {
     "method": "PUT",
@@ -368,7 +368,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/ReportReviewModal.vue",
-    "line": 166
+    "line": 164
   },
   {
     "method": "PUT",
@@ -386,7 +386,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/ReportReviewModal.vue",
-    "line": 189
+    "line": 187
   },
   {
     "method": "GET",
@@ -2641,7 +2641,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Migrations/ManageMigrations.vue",
-    "line": 78
+    "line": 161
   },
   {
     "method": "GET",
@@ -3311,7 +3311,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/AccessAutomator/AccessAutomator.vue",
-    "line": 193
+    "line": 207
   },
   {
     "method": "POST",
@@ -3327,7 +3327,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/AccessAutomator/AccessAutomator.vue",
-    "line": 215
+    "line": 233
   },
   {
     "method": "POST",
@@ -3344,7 +3344,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/AccessAutomator/AccessAutomator.vue",
-    "line": 228
+    "line": 246
   },
   {
     "method": "GET",
@@ -3361,7 +3361,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/AllTopics.vue",
-    "line": 187
+    "line": 191
   },
   {
     "method": "DELETE",
@@ -3375,7 +3375,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/AllTopics.vue",
-    "line": 213
+    "line": 217
   },
   {
     "method": "POST",
@@ -3391,7 +3391,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/AllTopics.vue",
-    "line": 262
+    "line": 272
   },
   {
     "method": "GET",
@@ -3437,7 +3437,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/CustomizationSettings.vue",
-    "line": 435
+    "line": 265
   },
   {
     "method": "POST",
@@ -3453,7 +3453,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/CustomizationSettings.vue",
-    "line": 476
+    "line": 316
   },
   {
     "method": "GET",
@@ -3468,7 +3468,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/CustomizationSettings.vue",
-    "line": 493
+    "line": 333
   },
   {
     "method": "POST",
@@ -3484,7 +3484,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/CustomizationSettings.vue",
-    "line": 516
+    "line": 356
   },
   {
     "method": "POST",
@@ -3579,7 +3579,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/Features.vue",
-    "line": 516
+    "line": 343
   },
   {
     "method": "GET",
@@ -3594,7 +3594,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/Features.vue",
-    "line": 531
+    "line": 358
   },
   {
     "method": "POST",
@@ -3611,7 +3611,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/Features.vue",
-    "line": 551
+    "line": 378
   },
   {
     "method": "GET",
@@ -3698,7 +3698,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/GeneralSettings.vue",
-    "line": 389
+    "line": 265
   },
   {
     "method": "POST",
@@ -3714,7 +3714,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/GeneralSettings.vue",
-    "line": 407
+    "line": 283
   },
   {
     "method": "GET",
@@ -3735,7 +3735,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/IncomingWebhooks.vue",
-    "line": 184
+    "line": 206
   },
   {
     "method": "DELETE",
@@ -3749,7 +3749,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/IncomingWebhooks.vue",
-    "line": 213
+    "line": 237
   },
   {
     "method": "GET",
@@ -3761,7 +3761,7 @@
     "responseKeys": [],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/McpSettings.vue",
-    "line": 337
+    "line": 327
   },
   {
     "method": "POST",
@@ -3777,7 +3777,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/McpSettings.vue",
-    "line": 351
+    "line": 341
   },
   {
     "method": "POST",
@@ -3791,7 +3791,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/McpSettings.vue",
-    "line": 371
+    "line": 361
   },
   {
     "method": "POST",
@@ -3807,7 +3807,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/McpSettings.vue",
-    "line": 386
+    "line": 376
   },
   {
     "method": "GET",
@@ -3821,7 +3821,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/MenuSettings.vue",
-    "line": 92
+    "line": 118
   },
   {
     "method": "POST",
@@ -3837,7 +3837,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/MenuSettings.vue",
-    "line": 114
+    "line": 140
   },
   {
     "method": "GET",
@@ -3889,7 +3889,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/Moderation/Moderation.vue",
-    "line": 244
+    "line": 259
   },
   {
     "method": "POST",
@@ -3906,7 +3906,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/Moderation/Moderation.vue",
-    "line": 262
+    "line": 277
   },
   {
     "method": "PUT",
@@ -3922,7 +3922,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/Moderation/Moderation.vue",
-    "line": 344
+    "line": 363
   },
   {
     "method": "PUT",
@@ -3938,7 +3938,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/Moderation/Moderation.vue",
-    "line": 356
+    "line": 375
   },
   {
     "method": "DELETE",
@@ -3952,7 +3952,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/Moderation/Moderation.vue",
-    "line": 384
+    "line": 403
   },
   {
     "method": "DELETE",
@@ -3966,7 +3966,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/Moderation/Moderation.vue",
-    "line": 409
+    "line": 428
   },
   {
     "method": "GET",
@@ -3985,7 +3985,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/Moderation/_ReportDetails.vue",
-    "line": 247
+    "line": 245
   },
   {
     "method": "GET",
@@ -4004,7 +4004,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/ModeratorSettings.vue",
-    "line": 159
+    "line": 188
   },
   {
     "method": "DELETE",
@@ -4018,7 +4018,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/ModeratorSettings.vue",
-    "line": 184
+    "line": 213
   },
   {
     "method": "GET",
@@ -4063,7 +4063,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/PrivacySettings.vue",
-    "line": 166
+    "line": 108
   },
   {
     "method": "POST",
@@ -4079,7 +4079,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/PrivacySettings.vue",
-    "line": 179
+    "line": 121
   },
   {
     "method": "GET",
@@ -4399,7 +4399,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/_StorageSettings.vue",
-    "line": 190
+    "line": 205
   },
   {
     "method": "POST",
@@ -4415,7 +4415,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Settings/_StorageSettings.vue",
-    "line": 212
+    "line": 227
   },
   {
     "method": "POST",
@@ -4553,7 +4553,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Space/CreateSpaceForm.vue",
-    "line": 633
+    "line": 667
   },
   {
     "method": "PUT",
@@ -4855,7 +4855,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Space/SpaceGroup/SpaceGroups.vue",
-    "line": 319
+    "line": 328
   },
   {
     "method": "GET",
@@ -4870,7 +4870,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Space/SpaceGroup/SpaceGroups.vue",
-    "line": 331
+    "line": 340
   },
   {
     "method": "PATCH",
@@ -4886,7 +4886,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Space/SpaceGroup/SpaceGroups.vue",
-    "line": 366
+    "line": 375
   },
   {
     "method": "PATCH",
@@ -4902,7 +4902,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Space/SpaceGroup/SpaceGroups.vue",
-    "line": 379
+    "line": 388
   },
   {
     "method": "DELETE",
@@ -4914,7 +4914,7 @@
     "responseKeys": [],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Space/SpaceGroup/SpaceGroups.vue",
-    "line": 411
+    "line": 420
   },
   {
     "method": "GET",

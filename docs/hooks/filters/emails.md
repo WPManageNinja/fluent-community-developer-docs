@@ -38,7 +38,7 @@ description: "Emails filter hooks for FluentCommunity."
 | [`fluent_community/emails/text`](#fluent-community-emails-text) | Core | 1 | `fluent-community/app/Services/Emails/BaseEmail.php:255` |
 | [`fluent_community/emails/theme`](#fluent-community-emails-theme) | Core | 1 | `fluent-community/app/Services/Emails/EmailTheme.php:122` |
 | [`fluent_community/lesson_smart_codes`](#fluent-community-lesson-smart-codes) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/ProHelper.php:313` |
-| [`fluent_community/new_feed_everybody_notification/email_sections`](#fluent-community-new-feed-everybody-notification-email-sections) | Core | 1 | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:500` |
+| [`fluent_community/new_feed_everybody_notification/email_sections`](#fluent-community-new-feed-everybody-notification-email-sections) | Core | 1 | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:547` |
 | [`fluent_community/new_feed_notification/email_sections`](#fluent-community-new-feed-notification-email-sections) | Core | 1 | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:198` |
 | [`fluent_community/post_email_subject`](#fluent-community-post-email-subject) | Core | 1 | `fluent-community/app/Services/Emails/Types/PostEmail.php:202` |
 | [`fluent_community/pro/use_email_layout`](#fluent-community-pro-use-email-layout) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Services/ProHelper.php:457` |
@@ -1101,7 +1101,7 @@ This is a separate call site from the space notification, with the same argument
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:500` | `[ 'before_content' => '', 'after_content' => '', ]` (array)<br>`$user` (User)<br>`$feed` (Feed) |
+| Core | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:547` | `[ 'before_content' => '', 'after_content' => '', ]` (array)<br>`$user` (User)<br>`$feed` (Feed) |
 
 ### Example
 

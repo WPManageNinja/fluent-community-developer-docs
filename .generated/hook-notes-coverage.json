@@ -137,7 +137,7 @@
   "filter/permissions": {
     "hooks": 10,
     "callSites": 24,
-    "documented": 8
+    "documented": 9
   },
   "filter/moderation": {
     "hooks": 1,

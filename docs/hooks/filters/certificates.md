@@ -11,7 +11,7 @@ description: "Certificates filter hooks for FluentCommunity."
 
 | Hook | Edition | Call Sites | First Source |
 | --- | --- | --- | --- |
-| [`fluent_community/certificate/before_manual_issue`](#fluent-community-certificate-before-manual-issue) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Certificates/Services/ManualCertificates.php:109` |
+| [`fluent_community/certificate/before_manual_issue`](#fluent-community-certificate-before-manual-issue) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Certificates/Services/ManualCertificates.php:110` |
 | [`fluent_community/certificate/can_issue`](#fluent-community-certificate-can-issue) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Certificates/Services/CertificateIssuer.php:87` |
 | [`fluent_community/certificate/can_see_profile_certificates`](#fluent-community-certificate-can-see-profile-certificates) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Certificates/Services/CertificateOptions.php:88` |
 | [`fluent_community/certificate/issued_email`](#fluent-community-certificate-issued-email) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/Certificates/Services/CertificateMailer.php:97` |
@@ -45,7 +45,7 @@ Return a `WP_Error` to reject the row. The rest of the batch continues, and the 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Certificates/Services/ManualCertificates.php:109` | `$data` (mixed)<br>`$input` (mixed) |
+| <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Modules/Certificates/Services/ManualCertificates.php:110` | `$data` (mixed)<br>`$input` (mixed) |
 
 ### Example
 
