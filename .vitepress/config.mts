@@ -138,6 +138,7 @@ const guidePages = [
   { text: 'Menu Customization', link: '/guides/menu-customization' },
   { text: 'Theme Compatibility', link: '/guides/theme-compatibility' },
   { text: 'Meta Settings API', link: '/guides/meta-settings-api' },
+  { text: 'Content Blocks and Shortcode', link: '/guides/content-blocks' },
   { text: 'Incoming Webhooks (Pro)', link: '/guides/incoming-webhooks' },
   { text: 'Cloud Storage (Pro)', link: '/guides/cloud-storage/' },
   { text: 'Cloudflare R2 (Pro)', link: '/guides/cloud-storage/cloudflare-r2' },

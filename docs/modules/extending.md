@@ -33,6 +33,7 @@ FluentCommunity is structured around WPFluent service providers, route files, co
 | Module | Purpose |
 | --- | --- |
 | `Auth` | Invitation, signup, and login flows. |
+| `ContentBlocks` | _No description yet._ |
 | `Course` | Courses, sections, lessons, and learner progress. |
 | `Gutenberg` | Frontend rendering inside WordPress blocks. |
 | `Integrations` | FluentCRM, FluentCart, Fluent Forms, and Fluent Player bridges. |

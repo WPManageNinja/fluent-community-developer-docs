@@ -16,6 +16,7 @@ These guides cover one task each, with examples checked against the FluentCommun
 ## Extension APIs
 
 - [Meta Settings API](/guides/meta-settings-api): add your own section to the space and course settings forms.
+- [Content Blocks and Shortcode](/guides/content-blocks): show posts, spaces and courses on any page, and extend the blocks with filters.
 
 ## Pro Integrations
 
