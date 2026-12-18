@@ -10,14 +10,14 @@ This page is generated from `do_action()`, `do_action_ref_array()` and `do_actio
 ## Overview
 
 - **Unique actions:** 224
-- **Action call sites:** 361
+- **Action call sites:** 362
 - **Categories covered:** `feeds`, `comments`, `reactions`, `spaces`, `members`, `courses`, `notifications`, `emails`, `media`, `auth`, `moderation`, `integrations`, `migrations`, `rendering`, `settings`, `certificates`, `miscellaneous`
 
 ## Categories
 
 | Category | Hooks | Call sites |
 | --- | --- | --- |
-| [Feeds](/hooks/actions/feeds) | 22 | 40 |
+| [Feeds](/hooks/actions/feeds) | 22 | 41 |
 | [Comments](/hooks/actions/comments) | 19 | 31 |
 | [Reactions](/hooks/actions/reactions) | 1 | 1 |
 | [Spaces](/hooks/actions/spaces) | 14 | 27 |

@@ -4500,9 +4500,43 @@ export const HOOK_NOTES = {
       "fluent_community/feed_api_response"
     ]
   },
+  "fluent_community/use_content_blocks": {
+    "summary": "Decides whether FluentCommunity registers its content blocks and the `[fluent_community]` shortcode.",
+    "details": "Return `false` to leave out all five blocks (Community Posts, Community Spaces, Course Catalog, Course Outline and Course Card) and the shortcode. The filter runs once, when the plugin loads its modules on `plugins_loaded`. So add the callback in a plugin or a must-use plugin. A theme's `functions.php` loads too late. Pages that already contain the blocks then show nothing for them. The course blocks also need the course module to be on, whatever this filter returns.",
+    "returns": "`true` (default) to register the blocks and the shortcode, `false` to skip them."
+  },
+  "fluent_community/content_blocks/course_ratings": {
+    "summary": "Supplies the ratings that the Course Catalog and Course Card blocks show on each course.",
+    "details": "Each block that shows ratings applies the filter once per render, with all the courses it is about to show. Return an array keyed by course id, where each value holds `average` (0 to 5) and `count` (number of reviews). Core drops entries with a count of 0 and clamps the average to 0–5. The blocks then print a star, the average and the count, with a full sentence for screen readers. With no callback the ratings do not show, and the block settings hide the Rating option. Pro answers this filter from its stored course review summaries, so a second handler only matters for another review source.",
+    "params": [
+      {
+        "name": "ratings",
+        "type": "array",
+        "desc": "Empty. Fill it with `[ course id => [ 'average' => float, 'count' => int ] ]`."
+      },
+      {
+        "name": "courses",
+        "type": "\\FluentCommunity\\Modules\\Course\\Model\\Course[]",
+        "desc": "The published courses the block renders, already limited to what the visitor may see."
+      }
+    ],
+    "returns": "The ratings array. Courses missing from it show no rating."
+  },
+  "fluent_community/content_blocks/dark_mode_selectors": {
+    "summary": "Lists the CSS selectors that mean \"the theme is in dark mode\" for content blocks set to follow the theme.",
+    "details": "A block's Dark mode setting defaults to Theme. It switches to the community's dark colors when one of these selectors matches the page's `html` element or any ancestor of the block. The defaults are `.dark`, `[data-theme=\"dark\"]`, `[data-color-scheme=\"dark\"]`, `[data-color-mode=\"dark\"]`, `.wp-dark-mode-active`, `.dark-mode` and `.is-dark-theme`. Add the selector your theme uses when it is not on the list. Each selector is used as written in front of the block, so pass one simple selector per entry. Entries that contain `{`, `}` or `;` are dropped. The CSS prints once, with the block stylesheet, only on pages that show a block.",
+    "params": [
+      {
+        "name": "selectors",
+        "type": "string[]",
+        "desc": "Selectors for the theme's dark mode."
+      }
+    ],
+    "returns": "The selector list."
+  },
   "fluent_community/feeds_query": {
     "summary": "Passes the main feed list query by reference, so callbacks can narrow it before paging.",
-    "details": "Core fires it with `do_action_ref_array()`. Declare the first parameter as `&$query` and change it in place; returning a builder does nothing. It runs after search, topic, status, space, author and access scoping. It runs right before `limit()` and `offset()`. So it is the right place to add joins or more `where` clauses, but not to change the page size. `$queryArgs` holds the resolved context with empty values removed. It always holds `is_main_query`, which is true when no space, user or search is set. The global search (`PostSearchProvider`) also fires it. There, `$queryArgs['is_global_search']` is true, and the request array holds only `search`, `order_by_type` and `space`. Pro uses this hook for block lists and the \"Following\" sort.",
+    "details": "Core fires it with `do_action_ref_array()`. Declare the first parameter as `&$query` and change it in place; returning a builder does nothing. It runs after search, topic, status, space, author and access scoping. It runs right before `limit()` and `offset()`. So it is the right place to add joins or more `where` clauses, but not to change the page size. `$queryArgs` holds the resolved context with empty values removed. It always holds `is_main_query`, which is true when no space, user or search is set. The global search (`PostSearchProvider`) also fires it. There, `$queryArgs['is_global_search']` is true, and the request array holds only `search`, `order_by_type` and `space`. Pro uses this hook for block lists and the \"Following\" sort. The Community Posts block fires it too, but only when it renders for the logged-in member (its default). There the request array is empty and `$queryArgs` holds only `is_main_query => true`. A block set to show what logged-out visitors see does not fire it, because that render must look the same for everyone.",
     "params": [
       {
         "name": "query",

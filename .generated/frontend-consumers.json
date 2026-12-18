@@ -239,16 +239,16 @@
       "url"
     ],
     "responseKeys": [
+      "oembed.type",
       "oembed.html",
       "oembed.provider",
       "oembed.title",
       "oembed.author_name",
-      "oembed.type",
       "oembed.image"
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Common/MediaEmbeder.vue",
-    "line": 178
+    "line": 179
   },
   {
     "method": "GET",
@@ -1039,7 +1039,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Manage/CreateCourseForm.vue",
-    "line": 484
+    "line": 487
   },
   {
     "method": "GET",
@@ -1055,7 +1055,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Courses/Manage/CreateCourseForm.vue",
-    "line": 497
+    "line": 500
   },
   {
     "method": "GET",
@@ -1934,7 +1934,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Feeds/Parts/Comment/SingleComent.vue",
-    "line": 227
+    "line": 228
   },
   {
     "method": "GET",
@@ -1950,7 +1950,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Feeds/Parts/Comment/SingleComent.vue",
-    "line": 242
+    "line": 243
   },
   {
     "method": "POST",
@@ -1969,7 +1969,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Feeds/Parts/Comment/SingleComent.vue",
-    "line": 266
+    "line": 267
   },
   {
     "method": "PATCH",
@@ -1985,7 +1985,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Feeds/Parts/Comment/SingleComent.vue",
-    "line": 300
+    "line": 301
   },
   {
     "method": "GET",
@@ -2118,7 +2118,7 @@
     "responseKeys": [],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Feeds/Parts/Feed.vue",
-    "line": 492
+    "line": 442
   },
   {
     "method": "PATCH",
@@ -2134,7 +2134,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Feeds/Parts/Feed.vue",
-    "line": 514
+    "line": 464
   },
   {
     "method": "POST",
@@ -2148,7 +2148,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Feeds/Parts/Feed.vue",
-    "line": 530
+    "line": 480
   },
   {
     "method": "POST",
@@ -2180,7 +2180,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Feeds/Parts/FeedListItem.vue",
-    "line": 159
+    "line": 120
   },
   {
     "method": "GET",
@@ -3195,7 +3195,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Profile/_NotificationPrefForm.vue",
-    "line": 451
+    "line": 458
   },
   {
     "method": "POST",
@@ -3209,7 +3209,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Profile/_NotificationPrefForm.vue",
-    "line": 525
+    "line": 532
   },
   {
     "method": "POST",
@@ -3226,7 +3226,7 @@
     ],
     "sourceId": "core",
     "file": "fluent-community/src/Modules/Profile/_NotificationPrefForm.vue",
-    "line": 563
+    "line": 570
   },
   {
     "method": "GET",

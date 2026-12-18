@@ -10,7 +10,7 @@ FluentCommunity is a WordPress community/forum plugin built on the WPFluent fram
 ## What This Site Covers
 
 - **Database layer:** 34 first-party models mapped to 17 tables and shared tables.
-- **Hooks:** 224 unique action hooks and 406 unique filter hooks found across 824 call sites in the core and Pro `app/` and `Modules/` trees.
+- **Hooks:** 224 unique action hooks and 409 unique filter hooks found across 828 call sites in the core and Pro `app/` and `Modules/` trees.
 - **REST API:** 338 registered routes across core and Pro route files.
 
 ## Development Commands

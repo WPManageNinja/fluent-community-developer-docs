@@ -25,7 +25,7 @@ description: "Media filter hooks for FluentCommunity."
 | [`fluent_community/media_upload_max_width_{context}`](#fluent-community-media-upload-max-width-context) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:1011` |
 | [`fluent_community/media_upload_resize`](#fluent-community-media-upload-resize) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:1007` |
 | [`fluent_community/oembed_cache_ttl`](#fluent-community-oembed-cache-ttl) | Core | 1 | `fluent-community/app/Services/RemoteUrlParser.php:44` |
-| [`fluent_community/preview_metadata_pre_fetch`](#fluent-community-preview-metadata-pre-fetch) | Core | 1 | `fluent-community/app/Services/RemoteUrlParser.php:234` |
+| [`fluent_community/preview_metadata_pre_fetch`](#fluent-community-preview-metadata-pre-fetch) | Core | 1 | `fluent-community/app/Services/RemoteUrlParser.php:335` |
 | [`fluent_community/rate_limit/giphy_per_minute`](#fluent-community-rate-limit-giphy-per-minute) | Core | 1 | `fluent-community/app/Hooks/Handlers/RateLimitHandler.php:92` |
 | [`fluent_community/rate_limit/media_upload_per_minute`](#fluent-community-rate-limit-media-upload-per-minute) | Core | 1 | `fluent-community/app/Hooks/Handlers/RateLimitHandler.php:66` |
 | [`fluent_community/rate_limit/oembed_per_minute`](#fluent-community-rate-limit-oembed-per-minute) | Core | 1 | `fluent-community/app/Hooks/Handlers/RateLimitHandler.php:79` |
@@ -615,7 +615,7 @@ Return an array to skip the HTTP request. Core writes your array into the same o
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Services/RemoteUrlParser.php:234` | `null` (mixed)<br>`$url` (mixed) |
+| Core | `fluent-community/app/Services/RemoteUrlParser.php:335` | `null` (mixed)<br>`$url` (mixed) |
 
 ### Example
 

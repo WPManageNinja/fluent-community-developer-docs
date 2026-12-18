@@ -9,8 +9,8 @@ This page is generated from `apply_filters()`, `apply_filters_ref_array()` and `
 
 ## Overview
 
-- **Unique filters:** 406
-- **Filter call sites:** 463
+- **Unique filters:** 409
+- **Filter call sites:** 466
 - **Categories covered:** `feeds`, `comments`, `reactions`, `spaces`, `members`, `courses`, `notifications`, `emails`, `media`, `auth`, `permissions`, `moderation`, `integrations`, `migrations`, `rendering`, `settings`, `insights`, `certificates`, `admin`, `miscellaneous`
 
 ## Categories
@@ -22,7 +22,7 @@ This page is generated from `apply_filters()`, `apply_filters_ref_array()` and `
 | [Reactions](/hooks/filters/reactions) | 5 | 6 |
 | [Spaces](/hooks/filters/spaces) | 25 | 28 |
 | [Members](/hooks/filters/members) | 41 | 48 |
-| [Courses](/hooks/filters/courses) | 47 | 48 |
+| [Courses](/hooks/filters/courses) | 48 | 49 |
 | [Notifications](/hooks/filters/notifications) | 7 | 7 |
 | [Emails](/hooks/filters/emails) | 37 | 39 |
 | [Media](/hooks/filters/media) | 26 | 40 |
@@ -36,4 +36,4 @@ This page is generated from `apply_filters()`, `apply_filters_ref_array()` and `
 | [Insights](/hooks/filters/insights) | 9 | 9 |
 | [Certificates](/hooks/filters/certificates) | 9 | 9 |
 | [Admin](/hooks/filters/admin) | 2 | 2 |
-| [Miscellaneous](/hooks/filters/miscellaneous) | 25 | 30 |
+| [Miscellaneous](/hooks/filters/miscellaneous) | 27 | 32 |

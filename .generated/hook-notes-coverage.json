@@ -1,7 +1,7 @@
 {
   "action/feeds": {
     "hooks": 22,
-    "callSites": 40,
+    "callSites": 41,
     "documented": 21
   },
   "action/comments": {
@@ -110,9 +110,9 @@
     "documented": 39
   },
   "filter/courses": {
-    "hooks": 47,
-    "callSites": 48,
-    "documented": 43
+    "hooks": 48,
+    "callSites": 49,
+    "documented": 44
   },
   "filter/notifications": {
     "hooks": 7,
@@ -180,8 +180,8 @@
     "documented": 2
   },
   "filter/miscellaneous": {
-    "hooks": 25,
-    "callSites": 30,
-    "documented": 16
+    "hooks": 27,
+    "callSites": 32,
+    "documented": 18
   }
 }

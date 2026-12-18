@@ -12,19 +12,19 @@ description: "Comments action hooks for FluentCommunity."
 | Hook | Edition | Call Sites | First Source |
 | --- | --- | --- | --- |
 | [`fluent_community/before_comment_create`](#fluent-community-before-comment-create) | Core | 1 | `fluent-community/app/Http/Controllers/CommentsController.php:128` |
-| [`fluent_community/before_comment_delete`](#fluent-community-before-comment-delete) | Core | 2 | `fluent-community/app/Http/Controllers/CommentsController.php:601` |
+| [`fluent_community/before_comment_delete`](#fluent-community-before-comment-delete) | Core | 2 | `fluent-community/app/Http/Controllers/CommentsController.php:607` |
 | [`fluent_community/check_rate_limit/create_comment`](#fluent-community-check-rate-limit-create-comment) | Core | 1 | `fluent-community/app/Http/Controllers/CommentsController.php:141` |
 | [`fluent_community/comment_added`](#fluent-community-comment-added) | Core <span class="edition-note">(also fired by Pro)</span> | 2 | `fluent-community-pro/app/Http/Controllers/ModerationController.php:300` |
 | [`fluent_community/comment_added_{feed}`](#fluent-community-comment-added-feed) | Core <span class="edition-note">(also fired by Pro)</span> | 2 | `fluent-community-pro/app/Http/Controllers/ModerationController.php:299` |
 | [`fluent_community/comment_added_async`](#fluent-community-comment-added-async) | Core | 4 | `fluent-community/app/Hooks/Handlers/EmailNotificationHandler.php:238` |
-| [`fluent_community/comment_deleted`](#fluent-community-comment-deleted) | Core | 2 | `fluent-community/app/Http/Controllers/CommentsController.php:616` |
-| [`fluent_community/comment_deleted_{feed}`](#fluent-community-comment-deleted-feed) | Core | 2 | `fluent-community/app/Http/Controllers/CommentsController.php:615` |
+| [`fluent_community/comment_deleted`](#fluent-community-comment-deleted) | Core | 2 | `fluent-community/app/Http/Controllers/CommentsController.php:622` |
+| [`fluent_community/comment_deleted_{feed}`](#fluent-community-comment-deleted-feed) | Core | 2 | `fluent-community/app/Http/Controllers/CommentsController.php:621` |
 | [`fluent_community/comment_updated`](#fluent-community-comment-updated) | Core | 1 | `fluent-community/app/Http/Controllers/CommentsController.php:327` |
 | [`fluent_community/comment_updated_{feed}`](#fluent-community-comment-updated-feed) | Core | 1 | `fluent-community/app/Http/Controllers/CommentsController.php:328` |
 | [`fluent_community/comment/media_deleted`](#fluent-community-comment-media-deleted) | Core | 3 | `fluent-community/app/Http/Controllers/CommentsController.php:321` |
 | [`fluent_community/comment/new_comment_{comment}`](#fluent-community-comment-new-comment-comment) | Core | 1 | `fluent-community/app/Http/Controllers/CommentsController.php:199` |
-| [`fluent_community/comment/react_added`](#fluent-community-comment-react-added) | Core | 1 | `fluent-community/app/Http/Controllers/CommentsController.php:685` |
-| [`fluent_community/comment/react_removed`](#fluent-community-comment-react-removed) | Core | 1 | `fluent-community/app/Http/Controllers/CommentsController.php:698` |
+| [`fluent_community/comment/react_added`](#fluent-community-comment-react-added) | Core | 1 | `fluent-community/app/Http/Controllers/CommentsController.php:691` |
+| [`fluent_community/comment/react_removed`](#fluent-community-comment-react-removed) | Core | 1 | `fluent-community/app/Http/Controllers/CommentsController.php:704` |
 | [`fluent_community/comment/updated`](#fluent-community-comment-updated) | Core | 1 | `fluent-community/app/Http/Controllers/CommentsController.php:385` |
 | [`fluent_community/notification/comment/notifed_to_author`](#fluent-community-notification-comment-notifed-to-author) | Core | 2 | `fluent-community/app/Hooks/Handlers/NotificationEventHandler.php:363` |
 | [`fluent_community/notification/comment/notifed_to_mentions`](#fluent-community-notification-comment-notifed-to-mentions) | Core | 1 | `fluent-community/app/Hooks/Handlers/NotificationEventHandler.php:581` |
@@ -88,7 +88,7 @@ It is the only place to capture a comment before it is gone, because `fluent_com
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/CommentsController.php:601` | `$comment` (Comment) |
+| Core | `fluent-community/app/Http/Controllers/CommentsController.php:607` | `$comment` (Comment) |
 | Core | `fluent-community/app/Services/MemberContentPurgeService.php:258` | `$comment` (Comment) |
 
 ### Example
@@ -280,7 +280,7 @@ The first argument is the comment ID, not a model. The row is already gone when 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/CommentsController.php:616` | `$commentId` (int)<br>`$feed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/CommentsController.php:622` | `$commentId` (int)<br>`$feed` (Feed) |
 | Core | `fluent-community/app/Services/MemberContentPurgeService.php:277` | `$commentId` (int)<br>`$feed` (Feed) |
 
 ### Example
@@ -317,7 +317,7 @@ The suffix is `$feed->type`. It fires right before the generic hook, so both run
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/CommentsController.php:615` | `$commentId` (int)<br>`$feed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/CommentsController.php:621` | `$commentId` (int)<br>`$feed` (Feed) |
 | Core | `fluent-community/app/Services/MemberContentPurgeService.php:276` | `$commentId` (int)<br>`$feed` (Feed) |
 
 ### Example
@@ -426,7 +426,7 @@ It is a request to clean up, not a report that a delete happened. Core's `Cleanu
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | Core | `fluent-community/app/Http/Controllers/CommentsController.php:321` | `$otherMedias` (mixed) |
-| Core | `fluent-community/app/Http/Controllers/CommentsController.php:604` | `$comment->media` (Comment) |
+| Core | `fluent-community/app/Http/Controllers/CommentsController.php:610` | `$comment->media` (Comment) |
 | Core | `fluent-community/app/Services/MemberContentPurgeService.php:261` | `$comment->media` (Comment) |
 
 ### Example
@@ -500,7 +500,7 @@ It fires only when `wasRecentlyCreated` is true. So sending the same like again 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/CommentsController.php:685` | `$reaction` (mixed)<br>`$comment` (Comment)<br>`$feed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/CommentsController.php:691` | `$reaction` (mixed)<br>`$comment` (Comment)<br>`$feed` (Feed) |
 
 ### Example
 
@@ -536,7 +536,7 @@ It fires only when a row was actually deleted, so removing a like that does not 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/app/Http/Controllers/CommentsController.php:698` | `$comment` (Comment)<br>`$feed` (Feed) |
+| Core | `fluent-community/app/Http/Controllers/CommentsController.php:704` | `$comment` (Comment)<br>`$feed` (Feed) |
 
 ### Example
 

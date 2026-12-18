@@ -5,7 +5,7 @@ description: "Miscellaneous filter hooks for FluentCommunity."
 
 # Miscellaneous Filters
 
-25 unique filter hooks currently map to this category, across 30 call sites.
+27 unique filter hooks currently map to this category, across 32 call sites.
 
 ## Hook Inventory
 
@@ -17,6 +17,7 @@ description: "Miscellaneous filter hooks for FluentCommunity."
 | [`fluent_community/can_use_custom_js`](#fluent-community-can-use-custom-js) | Core <span class="edition-note">(also fired by Pro)</span> | 2 | `fluent-community-pro/app/Services/ProHelper.php:164` |
 | [`fluent_community/cloud_storage_strict`](#fluent-community-cloud-storage-strict) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Modules/CloudStorage/StorageHelper.php:66` |
 | [`fluent_community/cloudflare_ip_ranges`](#fluent-community-cloudflare-ip-ranges) | Core | 1 | `fluent-community/app/Services/Helper.php:2821` |
+| [`fluent_community/content_blocks/dark_mode_selectors`](#fluent-community-content-blocks-dark-mode-selectors) | Core | 1 | `fluent-community/Modules/ContentBlocks/ContentBlocksModule.php:127` |
 | [`fluent_community/custom_order_by`](#fluent-community-custom-order-by) | Core | 1 | `fluent-community/app/Models/Feed.php:440` |
 | [`fluent_community/getting_started_steps`](#fluent-community-getting-started-steps) | Core | 1 | `fluent-community/app/Services/GettingStartedService.php:107` |
 | [`fluent_community/license_grace_period_days`](#fluent-community-license-grace-period-days) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/LicenseController.php:113` |
@@ -36,6 +37,7 @@ description: "Miscellaneous filter hooks for FluentCommunity."
 | [`fluent_community/text_emoticons`](#fluent-community-text-emoticons) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:533` |
 | [`fluent_community/trusted_proxies`](#fluent-community-trusted-proxies) | Core | 1 | `fluent-community/app/Services/Helper.php:2766` |
 | [`fluent_community/undeliverable_crm_contact_statuses`](#fluent-community-undeliverable-crm-contact-statuses) | Core | 2 | `fluent-community/app/Services/Helper.php:3326` |
+| [`fluent_community/use_content_blocks`](#fluent-community-use-content-blocks) | Core | 1 | `fluent-community/Modules/FeaturesHandler.php:149` |
 
 <a id="fluent-community-pro-module-entries"></a>
 
@@ -238,6 +240,42 @@ add_filter('fluent_community/cloudflare_ip_ranges', function ($ranges) {
 ```
 
 **Related:** [`fluent_community/trusted_proxies`](#fluent-community-trusted-proxies)
+
+<a id="fluent-community-content-blocks-dark-mode-selectors"></a>
+
+## `fluent_community/content_blocks/dark_mode_selectors`
+
+- **Type:** filter
+- **Edition:** Core
+- **Call sites:** 1
+- **When it fires:** Lists the CSS selectors that mean "the theme is in dark mode" for content blocks set to follow the theme.
+
+A block's Dark mode setting defaults to Theme. It switches to the community's dark colors when one of these selectors matches the page's `html` element or any ancestor of the block. The defaults are `.dark`, `[data-theme="dark"]`, `[data-color-scheme="dark"]`, `[data-color-mode="dark"]`, `.wp-dark-mode-active`, `.dark-mode` and `.is-dark-theme`. Add the selector your theme uses when it is not on the list. Each selector is used as written in front of the block, so pass one simple selector per entry. Entries that contain `{`, `}` or `;` are dropped. The CSS prints once, with the block stylesheet, only on pages that show a block.
+
+### Parameters
+
+| # | Name | Type | Description |
+| --- | --- | --- | --- |
+| 1 | `$selectors` | `string[]` | Selectors for the theme's dark mode. |
+
+**Return:** The selector list.
+
+### Call Sites
+
+| Edition | Source | Parameters |
+| --- | --- | --- |
+| Core | `fluent-community/Modules/ContentBlocks/ContentBlocksModule.php:127` | `array (7 items)` (array) |
+
+### Example
+
+To change the value, add a callback with `add_filter()` and return the value:
+
+```php
+add_filter('fluent_community/content_blocks/dark_mode_selectors', function ($selectors) {
+    // Change $selectors here...
+    return $selectors;
+}, 10, 1);
+```
 
 <a id="fluent-community-custom-order-by"></a>
 
@@ -692,7 +730,7 @@ Return null to let the lookup go ahead. Every caller compares the result strictl
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | Core | `fluent-community/app/Services/RemoteUrlParser.php:32` | `null` (mixed)<br>`$url` (mixed) |
-| Core | `fluent-community/app/Services/RemoteUrlParser.php:87` | `null` (mixed)<br>`$src` (mixed) |
+| Core | `fluent-community/app/Services/RemoteUrlParser.php:92` | `null` (mixed)<br>`$src` (mixed) |
 | Core | `fluent-community/Modules/FeaturesHandler.php:115` | `null` (mixed)<br>`$params['url']` (array) |
 | Core | `fluent-community/Modules/Integrations/FluentPlayer/Bootstrap.php:462` | `null` (mixed)<br>`$media['url']` (array) |
 
@@ -901,6 +939,42 @@ To change the value, add a callback with `add_filter()` and return the value:
 add_filter('fluent_community/undeliverable_crm_contact_statuses', function ($statuses) {
     // Change $statuses here...
     return $statuses;
+}, 10, 1);
+```
+
+<a id="fluent-community-use-content-blocks"></a>
+
+## `fluent_community/use_content_blocks`
+
+- **Type:** filter
+- **Edition:** Core
+- **Call sites:** 1
+- **When it fires:** Decides whether FluentCommunity registers its content blocks and the `[fluent_community]` shortcode.
+
+Return `false` to leave out all five blocks (Community Posts, Community Spaces, Course Catalog, Course Outline and Course Card) and the shortcode. The filter runs once, when the plugin loads its modules on `plugins_loaded`. So add the callback in a plugin or a must-use plugin. A theme's `functions.php` loads too late. Pages that already contain the blocks then show nothing for them. The course blocks also need the course module to be on, whatever this filter returns.
+
+### Parameters
+
+| # | Name | Type | Description |
+| --- | --- | --- | --- |
+| 1 | `$enabled` | `bool` | — |
+
+**Return:** `true` (default) to register the blocks and the shortcode, `false` to skip them.
+
+### Call Sites
+
+| Edition | Source | Parameters |
+| --- | --- | --- |
+| Core | `fluent-community/Modules/FeaturesHandler.php:149` | `true` (bool) |
+
+### Example
+
+To change the value, add a callback with `add_filter()` and return the value:
+
+```php
+add_filter('fluent_community/use_content_blocks', function ($enabled) {
+    // Change $enabled here...
+    return $enabled;
 }, 10, 1);
 ```
 

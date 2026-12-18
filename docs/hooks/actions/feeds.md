@@ -5,7 +5,7 @@ description: "Feeds action hooks for FluentCommunity."
 
 # Feeds Actions
 
-22 unique action hooks currently map to this category, across 40 call sites.
+22 unique action hooks currently map to this category, across 41 call sites.
 
 ## Hook Inventory
 
@@ -28,7 +28,7 @@ description: "Feeds action hooks for FluentCommunity."
 | [`fluent_community/feed/updated`](#fluent-community-feed-updated) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:738` |
 | [`fluent_community/feed/updating_content_type_old_{existingContentType}`](#fluent-community-feed-updating-content-type-old-existingContentType) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:594` |
 | [`fluent_community/feed/updating_content_type_old_document`](#fluent-community-feed-updating-content-type-old-document) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:594` |
-| [`fluent_community/feeds_query`](#fluent-community-feeds-query) | Core | 2 | `fluent-community/app/Http/Controllers/FeedsController.php:125` |
+| [`fluent_community/feeds_query`](#fluent-community-feeds-query) | Core | 3 | `fluent-community/app/Http/Controllers/FeedsController.php:125` |
 | [`fluent_community/notify_profile_feed_new_post`](#fluent-community-notify-profile-feed-new-post) | <span class="pro-badge">PRO</span> | 2 | `fluent-community-pro/app/Hooks/Handlers/FollowHandler.php:210` |
 | [`fluent_community/profile_feed/created`](#fluent-community-profile-feed-created) | Core | 1 | `fluent-community/app/Http/Controllers/FeedsController.php:480` |
 | [`fluent_community/space_feed/created`](#fluent-community-space-feed-created) | Core <span class="edition-note">(also fired by Pro)</span> | 5 | `fluent-community-pro/app/Hooks/Handlers/SchedulePostHandler.php:114` |
@@ -93,7 +93,7 @@ add_action('fluent_community/check_rate_limit/create_post', function ($user) {
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:427` | `$feed` (Feed)<br>`Arr::get($mentions, 'users')` (array) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:892` | `$feed` (Feed)<br>`$mentions['users']` (array) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:969` | `$feed` (Feed)<br>`$mentions['users']` (array) |
 
 ### Example
 
@@ -205,7 +205,7 @@ Core fires it from `FeedsController::store()` and `FeedsHelper::createFeed()`. P
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ModerationController.php:302` | `$content` (mixed) |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/SchedulePostsController.php:100` | `$feed` (Feed) |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:475` | `$feed` (Feed) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:904` | `$feed` (Feed) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:981` | `$feed` (Feed) |
 
 ### Example
 
@@ -654,10 +654,10 @@ add_action('fluent_community/feed/updating_content_type_old_document', function 
 
 - **Type:** action
 - **Edition:** Core
-- **Call sites:** 2
+- **Call sites:** 3
 - **When it fires:** Passes the main feed list query by reference, so callbacks can narrow it before paging.
 
-Core fires it with `do_action_ref_array()`. Declare the first parameter as `&$query` and change it in place; returning a builder does nothing. It runs after search, topic, status, space, author and access scoping. It runs right before `limit()` and `offset()`. So it is the right place to add joins or more `where` clauses, but not to change the page size. `$queryArgs` holds the resolved context with empty values removed. It always holds `is_main_query`, which is true when no space, user or search is set. The global search (`PostSearchProvider`) also fires it. There, `$queryArgs['is_global_search']` is true, and the request array holds only `search`, `order_by_type` and `space`. Pro uses this hook for block lists and the "Following" sort.
+Core fires it with `do_action_ref_array()`. Declare the first parameter as `&$query` and change it in place; returning a builder does nothing. It runs after search, topic, status, space, author and access scoping. It runs right before `limit()` and `offset()`. So it is the right place to add joins or more `where` clauses, but not to change the page size. `$queryArgs` holds the resolved context with empty values removed. It always holds `is_main_query`, which is true when no space, user or search is set. The global search (`PostSearchProvider`) also fires it. There, `$queryArgs['is_global_search']` is true, and the request array holds only `search`, `order_by_type` and `space`. Pro uses this hook for block lists and the "Following" sort. The Community Posts block fires it too, but only when it renders for the logged-in member (its default). There the request array is empty and `$queryArgs` holds only `is_main_query => true`. A block set to show what logged-out visitors see does not fire it, because that render must look the same for everyone.
 
 ### Parameters
 
@@ -673,6 +673,7 @@ Core fires it with `do_action_ref_array()`. Declare the first parameter as `&$qu
 | --- | --- | --- |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:125` | `&$feedsQuery` (mixed)<br>`$request->all()` (array)<br>`$queryArgs` (mixed) |
 | Core | `fluent-community/app/Services/Search/Providers/PostSearchProvider.php:83` | `&$feedsQuery` (mixed)<br>`$requestData` (array)<br>`$queryArgs` (mixed) |
+| Core | `fluent-community/Modules/ContentBlocks/Renderers/PostsBlock.php:108` | `&$query` (mixed)<br>`[]` (array)<br>`[ 'is_main_query' => true ]` (array) |
 
 ### Example
 
@@ -789,7 +790,7 @@ It always fires right after `fluent_community/feed/created`, and only when `$fee
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/ModerationController.php:304` | `$content` (mixed) |
 | <span class="pro-badge">PRO</span> | `fluent-community-pro/app/Http/Controllers/SchedulePostsController.php:103` | `$feed` (Feed) |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:478` | `$feed` (Feed) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:907` | `$feed` (Feed) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:984` | `$feed` (Feed) |
 
 ### Example
 

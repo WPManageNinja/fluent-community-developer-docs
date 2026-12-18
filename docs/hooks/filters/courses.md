@@ -5,7 +5,7 @@ description: "Courses filter hooks for FluentCommunity."
 
 # Courses Filters
 
-47 unique filter hooks currently map to this category, across 48 call sites.
+48 unique filter hooks currently map to this category, across 49 call sites.
 
 ## Hook Inventory
 
@@ -21,8 +21,9 @@ description: "Courses filter hooks for FluentCommunity."
 | [`fluent_community/admin_course_sections_api_response`](#fluent-community-admin-course-sections-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:764` |
 | [`fluent_community/admin_course_students_api_response`](#fluent-community-admin-course-students-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:573` |
 | [`fluent_community/admin_courses_api_response`](#fluent-community-admin-courses-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:66` |
-| [`fluent_community/all_courses_api_response`](#fluent-community-all-courses-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:648` |
+| [`fluent_community/all_courses_api_response`](#fluent-community-all-courses-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:666` |
 | [`fluent_community/all_space_courses_api_response`](#fluent-community-all-space-courses-api-response) | Core | 1 | `fluent-community/app/Http/Controllers/AdminController.php:861` |
+| [`fluent_community/content_blocks/course_ratings`](#fluent-community-content-blocks-course-ratings) | Core | 1 | `fluent-community/Modules/ContentBlocks/Services/CourseData.php:121` |
 | [`fluent_community/course_api_response`](#fluent-community-course-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:164` |
 | [`fluent_community/course_info`](#fluent-community-course-info) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:212` |
 | [`fluent_community/course_lesson_api_response`](#fluent-community-course-lesson-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:219` |
@@ -34,13 +35,13 @@ description: "Courses filter hooks for FluentCommunity."
 | [`fluent_community/course/can_view_lesson`](#fluent-community-course-can-view-lesson) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:302` |
 | [`fluent_community/course/exportable_student_row`](#fluent-community-course-exportable-student-row) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:1020` |
 | [`fluent_community/course/lesson_access_info`](#fluent-community-course-lesson-access-info) | Core | 1 | `fluent-community/Modules/Course/Services/CourseHelper.php:303` |
-| [`fluent_community/course/lesson_completion_response`](#fluent-community-course-lesson-completion-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:478` |
+| [`fluent_community/course/lesson_completion_response`](#fluent-community-course-lesson-completion-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:496` |
 | [`fluent_community/course/meta_fields`](#fluent-community-course-meta-fields) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseAdminController.php:1492` |
 | [`fluent_community/course/processed`](#fluent-community-course-processed) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:257` |
 | [`fluent_community/courses_api_response`](#fluent-community-courses-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:104` |
 | [`fluent_community/get_course_api_response`](#fluent-community-get-course-api-response) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:126` |
 | [`fluent_community/get_course_welcome_banner_settings`](#fluent-community-get-course-welcome-banner-settings) | <span class="pro-badge">PRO</span> | 1 | `fluent-community-pro/app/Http/Controllers/ProAdminController.php:548` |
-| [`fluent_community/is_allowed_to_complete_lesson`](#fluent-community-is-allowed-to-complete-lesson) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:450` |
+| [`fluent_community/is_allowed_to_complete_lesson`](#fluent-community-is-allowed-to-complete-lesson) | Core | 1 | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:468` |
 | [`fluent_community/lesson_video_gate/auto_complete_delay`](#fluent-community-lesson-video-gate-auto-complete-delay) | Core | 1 | `fluent-community/Modules/Course/Services/LessonVideoGateService.php:78` |
 | [`fluent_community/lesson_video_gate/default_threshold`](#fluent-community-lesson-video-gate-default-threshold) | Core | 1 | `fluent-community/Modules/Course/Services/LessonVideoGateService.php:85` |
 | [`fluent_community/lesson_view_json_ld`](#fluent-community-lesson-view-json-ld) | Core | 1 | `fluent-community/app/Hooks/Handlers/PortalHandler.php:1330` |
@@ -472,7 +473,7 @@ Unlike the directory listing, each entry has been through `CourseController::pro
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:648` | `[ 'courses' => $formattedCourses, 'total' => $courses->total(), ]` (array)<br>`$request->all()` (array) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:666` | `[ 'courses' => $formattedCourses, 'total' => $courses->total(), ]` (array)<br>`$request->all()` (array) |
 
 ### Example
 
@@ -521,6 +522,43 @@ To change the value, add a callback with `add_filter()` and return the value:
 add_filter('fluent_community/all_space_courses_api_response', function ($data, $requestData) {
     // Change $data here, using the other arguments if needed...
     return $data;
+}, 10, 2);
+```
+
+<a id="fluent-community-content-blocks-course-ratings"></a>
+
+## `fluent_community/content_blocks/course_ratings`
+
+- **Type:** filter
+- **Edition:** Core
+- **Call sites:** 1
+- **When it fires:** Supplies the ratings that the Course Catalog and Course Card blocks show on each course.
+
+Each block that shows ratings applies the filter once per render, with all the courses it is about to show. Return an array keyed by course id, where each value holds `average` (0 to 5) and `count` (number of reviews). Core drops entries with a count of 0 and clamps the average to 0–5. The blocks then print a star, the average and the count, with a full sentence for screen readers. With no callback the ratings do not show, and the block settings hide the Rating option. Pro answers this filter from its stored course review summaries, so a second handler only matters for another review source.
+
+### Parameters
+
+| # | Name | Type | Description |
+| --- | --- | --- | --- |
+| 1 | `$ratings` | `array` | Empty. Fill it with `[ course id => [ 'average' => float, 'count' => int ] ]`. |
+| 2 | `$courses` | `\FluentCommunity\Modules\Course\Model\Course[]` | The published courses the block renders, already limited to what the visitor may see. |
+
+**Return:** The ratings array. Courses missing from it show no rating.
+
+### Call Sites
+
+| Edition | Source | Parameters |
+| --- | --- | --- |
+| Core | `fluent-community/Modules/ContentBlocks/Services/CourseData.php:121` | `[]` (array)<br>`$list` (mixed) |
+
+### Example
+
+To change the value, add a callback with `add_filter()` and return the value:
+
+```php
+add_filter('fluent_community/content_blocks/course_ratings', function ($ratings, $courses) {
+    // Change $ratings here, using the other arguments if needed...
+    return $ratings;
 }, 10, 2);
 ```
 
@@ -975,7 +1013,7 @@ add_filter('fluent_community/course/lesson_access_info', function ($access, $les
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:478` | `array (3 keys: message, track, is_completed)` (array)<br>`$course` (Course)<br>`$lesson` (CourseLesson)<br>`$isCompleted` (mixed) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:496` | `array (3 keys: message, track, is_completed)` (array)<br>`$course` (Course)<br>`$lesson` (CourseLesson)<br>`$isCompleted` (mixed) |
 
 ### Example
 
@@ -1210,7 +1248,7 @@ It covers both directions: the third argument is `completed` or `incomplete`. A 
 
 | Edition | Source | Parameters |
 | --- | --- | --- |
-| Core | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:450` | `true` (bool)<br>`$lesson` (CourseLesson)<br>`$state` (mixed) |
+| Core | `fluent-community/Modules/Course/Http/Controllers/CourseController.php:468` | `true` (bool)<br>`$lesson` (CourseLesson)<br>`$state` (mixed) |
 
 ### Example
 

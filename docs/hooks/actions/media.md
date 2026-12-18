@@ -107,7 +107,7 @@ add_action('fluent_community/check_rate_limit/media_upload', function ($user) {
 | Edition | Source | Parameters |
 | --- | --- | --- |
 | Core | `fluent-community/app/Http/Controllers/FeedsController.php:1637` | `$currentUser` (User) |
-| Core | `fluent-community/app/Services/FeedsHelper.php:1161` | `$user` (User) |
+| Core | `fluent-community/app/Services/FeedsHelper.php:1238` | `$user` (User) |
 | Core | `fluent-community/Modules/FeaturesHandler.php:104` | `$user` (User) |
 
 ### Example
